@@ -1,32 +1,102 @@
 import Link from "next/link";
-import { skills } from "../../../../../lib/mock-platform";
+import { redirect } from "next/navigation";
+import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
+import { getSession } from "../../../../../lib/auth/session";
+import { marketplaceCatalog } from "../../../../../lib/marketplace/catalog";
+import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
 
-export default async function MarketplacePage({ params }: { params: Promise<{ guildId: string }> }) {
+export default async function MarketplacePage({
+  params,
+}: {
+  params: Promise<{ guildId: string }>;
+}) {
   const { guildId } = await params;
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  let context: Awaited<ReturnType<typeof resolveAuthorizedServer>>;
+  try {
+    context = await resolveAuthorizedServer(session, guildId);
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      redirect("/login?error=session_expired");
+    }
+    throw error;
+  }
+
+  if (!context.server) {
+    redirect("/servers");
+  }
+
+  const runtimeSkills = await context.client.listSkills(guildId);
+  const runtimeById = new Map(runtimeSkills.map((skill) => [skill.id, skill]));
 
   return (
     <>
-      <div className="eyebrow">Discover</div>
-      <h1>Skill Marketplace</h1>
-      <p className="muted">Official and community Skills available for this server.</p>
+      <div className="row">
+        <div>
+          <div className="eyebrow">{context.server.name}</div>
+          <h1>Skill Marketplace</h1>
+          <p className="muted">
+            Discover catalog Skills separately from the Runtime state installed on this server.
+          </p>
+        </div>
+        <Link className="button" href={"/servers/" + guildId + "/skills"}>
+          Back to My Skills
+        </Link>
+      </div>
+
       <div className="grid section">
-        {skills.map((skill) => (
-          <div className="card" key={skill.id}>
-            <div className="row">
-              <strong>{skill.name}</strong>
-              <span className={`badge ${skill.official ? "success" : ""}`}>{skill.official ? "Official" : "Community"}</span>
+        {marketplaceCatalog.map((entry) => {
+          const runtime = runtimeById.get(entry.id);
+          const installed = Boolean(runtime?.state.installed);
+
+          return (
+            <div className="card" key={entry.id}>
+              <div className="row">
+                <strong>{entry.name}</strong>
+                <span className={"badge " + (entry.publisherKind === "official" ? "success" : "")}>
+                  {entry.publisherKind === "official" ? "Official" : "Community"}
+                </span>
+              </div>
+
+              <p className="muted">{entry.description}</p>
+              <p className="muted">
+                by {entry.publisher} · catalog v{entry.version}
+              </p>
+
+              <div className="capabilities">
+                <span className="badge">
+                  {entry.releaseStatus === "available" ? "Available" : "Preview"}
+                </span>
+                {installed ? <span className="badge success">Installed in host</span> : null}
+                {runtime?.state.enabled ? <span className="badge">Enabled</span> : null}
+              </div>
+
+              <div className="actions section">
+                {installed ? (
+                  <>
+                    <Link className="button" href={"/servers/" + guildId + "/skills/" + entry.id}>
+                      View installed
+                    </Link>
+                    <Link className="button" href={"/servers/" + guildId + "/skills/marketplace/" + entry.id}>
+                      Catalog details
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    className={"button " + (entry.releaseStatus === "available" ? "primary" : "")}
+                    href={"/servers/" + guildId + "/skills/marketplace/" + entry.id}
+                  >
+                    {entry.releaseStatus === "available" ? "Review & Add" : "View preview"}
+                  </Link>
+                )}
+              </div>
             </div>
-            <p className="muted">{skill.description}</p>
-            <p className="muted">by {skill.publisher} · v{skill.version}</p>
-            <div className="actions">
-              {skill.state.installed ? (
-                <Link className="button" href={`/servers/${guildId}/skills/${skill.id}`}>View installed</Link>
-              ) : (
-                <button className="button primary">Review & Add</button>
-              )}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

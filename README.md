@@ -32,7 +32,8 @@ The first slice proves the information architecture before live backend wiring:
 - My Servers backed by live Discord authorization + GamerHQ Host intersection
 - server dashboard backed by live Host state
 - My Skills backed by live Runtime state
-- Marketplace
+- Marketplace backed by a catalog source separate from Runtime state
+- capability review before any future install action
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
@@ -138,8 +139,8 @@ npm run build
 
 ## Next slices
 
-1. replace remaining mock Marketplace presentation with a distinct catalog source
-2. implement installation capability review
+1. define a real package installation contract separate from Runtime enablement
+2. implement reviewed Add-to-Server installation through that contract
 3. add richer collection UX metadata where multiple real Skills need it
 4. improve resource filtering/display only when real Skills require more metadata
 
@@ -206,3 +207,30 @@ Discord snowflake IDs remain strings throughout the web client.
 The resource endpoints are read-only presentation helpers. They do not replace
 Skill-side validation of whether a selected channel or role is allowed for a
 specific operation.
+
+
+## Marketplace catalog boundary
+
+The Marketplace catalog is intentionally separate from live GamerHQ Runtime
+state.
+
+Catalog state answers:
+
+- is this Skill discoverable?
+- who publishes it?
+- which version is presented?
+- which platform capabilities does it request?
+- is it available or only a preview?
+
+Runtime state answers:
+
+- is the Skill package present in the host?
+- is it enabled for this guild?
+- is it configured?
+- is it healthy?
+
+The Marketplace page joins these two sources only by stable Skill ID.
+
+The current capability-review screen intentionally does not fake installation.
+A future Add-to-Server action requires a dedicated package-install contract
+separate from the existing Runtime enable/disable contract.
