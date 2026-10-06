@@ -98,12 +98,28 @@ export type ManagementSection = {
   fields: ManagementField[];
 };
 
+export type ManagementDocumentBinding = {
+  readPath?: string | null;
+  writePath?: string | null;
+  revisionPath?: string | null;
+  expectedRevisionKey?: string | null;
+};
+
 export type ManagementSchema = {
   version: "1";
   readContract: string;
   writeContract: string;
+  document?: ManagementDocumentBinding | null;
   sections: ManagementSection[];
 };
+
+export type ManagementSaveResult =
+  | { ok: true; message: string }
+  | {
+      ok: false;
+      kind: "auth" | "conflict" | "validation" | "unsupported" | "error";
+      message: string;
+    };
 
 export type SkillConfiguration = {
   revision: number;
