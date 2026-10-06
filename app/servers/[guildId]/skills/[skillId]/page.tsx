@@ -6,6 +6,7 @@ import { getSession } from "../../../../../lib/auth/session";
 import {
   GamerHQApiError,
   managementResponseToConfiguration,
+  type SkillDetail,
 } from "../../../../../lib/gamerhq-api";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
 
@@ -34,7 +35,7 @@ export default async function SkillPage({
     redirect("/servers");
   }
 
-  let skill;
+  let skill: SkillDetail;
   try {
     skill = await context.client.getSkill(guildId, skillId);
   } catch (error) {
@@ -48,7 +49,7 @@ export default async function SkillPage({
     ? await context.client.getManagementSchema(guildId, skillId)
     : null;
 
-  const config = schema
+  const config = schema && skill.state.enabled
     ? managementResponseToConfiguration(
         await context.client.callManagement(
           guildId,
@@ -98,6 +99,13 @@ export default async function SkillPage({
         <div className="eyebrow">Generic configuration</div>
         {schema && config ? (
           <SchemaRenderer schema={schema} config={config} />
+        ) : schema && !skill.state.enabled ? (
+          <div className="card">
+            <h2>Enable this Skill to configure it</h2>
+            <p className="muted">
+              The schema is available, but GamerHQ does not route management calls to a disabled Skill.
+            </p>
+          </div>
         ) : (
           <div className="card">
             <h2>No Management UI Schema</h2>
