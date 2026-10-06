@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
 import { getSession } from "../../lib/auth/session";
 import { skills } from "../../lib/mock-platform";
+import type { ServerSummary } from "../../lib/platform-types";
 import { createAuthorizedPlatformClient } from "../../lib/server-platform";
 
 export default async function DashboardPage() {
@@ -11,7 +12,7 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  let servers;
+  let servers: ServerSummary[];
   try {
     const { client } = await createAuthorizedPlatformClient(session);
     servers = await client.listServers();
