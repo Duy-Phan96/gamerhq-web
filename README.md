@@ -34,8 +34,8 @@ The first slice proves the information architecture before live backend wiring:
 - My Skills backed by live Runtime state
 - Marketplace
 - Available / Installed / Enabled / Configured / Healthy states
-- capability display
-- generic Management UI Schema V1 renderer
+- capability display from live Skill detail
+- generic Management UI Schema V1 renderer backed by live schema/read contracts
 - revision-aware Review step
 - Progression as the first schema-backed reference Skill
 - Recurring Posts intentionally shown without a custom page until its schema is connected
@@ -130,9 +130,9 @@ npm run build
 
 ## Next slices
 
-1. connect Skill detail and Management UI Schema to the Host API
-2. connect schema read/write calls with revision-safe save
-3. wire enable / disable through the Host API with explicit review UX
+1. connect schema write calls with revision-safe Review / Confirm
+2. wire enable / disable through the Host API with explicit review UX
+3. replace remaining mock Marketplace presentation with a distinct catalog source
 4. connect Recurring Posts to Management UI Schema V1
 5. connect Marketplace/catalog state separately from Runtime registry state
 6. connect schema reads/writes to versioned Management APIs
