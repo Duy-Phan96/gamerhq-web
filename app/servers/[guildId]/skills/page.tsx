@@ -11,7 +11,7 @@ export default async function SkillsPage({ params }: { params: Promise<{ guildId
     redirect("/login");
   }
 
-  let context;
+  let context: Awaited<ReturnType<typeof resolveAuthorizedServer>>;
   try {
     context = await resolveAuthorizedServer(session, guildId);
   } catch (error) {
