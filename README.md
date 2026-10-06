@@ -162,3 +162,9 @@ Its collection schema supplies:
 - max item count.
 
 This is the first concrete proof that the web architecture can adapt to a new Skill through declarative contracts rather than Skill-specific frontend code.
+
+
+Collection-driven Skills can declare CRUD operations and item field types in
+Management UI Schema V1. The web renderer uses those contracts to build the
+list/create/edit/pause/delete affordances; it does not encode Recurring Posts
+business rules.
