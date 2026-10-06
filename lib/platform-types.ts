@@ -121,6 +121,10 @@ export type ManagementSaveResult =
       message: string;
     };
 
+export type SkillLifecycleResult =
+  | { ok: true; message: string }
+  | { ok: false; kind: "auth" | "blocked" | "error"; message: string };
+
 export type SkillConfiguration = {
   revision: number;
   values: Record<string, unknown>;

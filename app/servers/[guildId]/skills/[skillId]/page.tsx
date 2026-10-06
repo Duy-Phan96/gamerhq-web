@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SchemaRenderer } from "../../../../../components/schema-renderer";
-import { saveManagementDocument } from "./actions";
+import { SkillEnableControl } from "../../../../../components/skill-enable-control";
+import {
+  saveManagementDocument,
+  setSkillEnabledAction,
+} from "./actions";
 import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../lib/auth/session";
 import {
@@ -66,6 +70,7 @@ export default async function SkillPage({
     schema?.document?.writePath && config
       ? saveManagementDocument.bind(null, guildId, skillId, config.revision)
       : undefined;
+  const lifecycleAction = setSkillEnabledAction.bind(null, guildId, skillId);
 
   return (
     <>
@@ -87,6 +92,15 @@ export default async function SkillPage({
         <div className="status"><strong>Healthy</strong><span>{skill.state.healthy ? "Yes" : "No"}</span></div>
         <div className="status"><strong>Version</strong><span>{skill.version}</span></div>
       </div>
+
+      <section className="section">
+        <SkillEnableControl
+          skillName={skill.name}
+          enabled={skill.state.enabled}
+          missingCapabilities={skill.missingCapabilities}
+          action={lifecycleAction}
+        />
+      </section>
 
       <section className="card section">
         <h2>Requested capabilities</h2>

@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../lib/auth/session";
 import { GamerHQApiError } from "../../../../../lib/gamerhq-api";
-import type { ManagementSaveResult } from "../../../../../lib/platform-types";
+import type {
+  ManagementSaveResult,
+  SkillLifecycleResult,
+} from "../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
 
 function setValueAtPath(
@@ -125,6 +128,85 @@ export async function saveManagementDocument(
       ok: false,
       kind: "error",
       message: "GamerHQ could not save this configuration.",
+    };
+  }
+}
+
+
+export async function setSkillEnabledAction(
+  guildId: string,
+  skillId: string,
+  enabled: boolean,
+): Promise<SkillLifecycleResult> {
+  const session = await getSession();
+  if (!session) {
+    return {
+      ok: false,
+      kind: "auth",
+      message: "Your GamerHQ session expired. Sign in again before changing this Skill.",
+    };
+  }
+
+  try {
+    const context = await resolveAuthorizedServer(session, guildId);
+    if (!context.server) {
+      return {
+        ok: false,
+        kind: "auth",
+        message: "You are not authorized to manage this GamerHQ server.",
+      };
+    }
+
+    const current = await context.client.getSkill(guildId, skillId);
+    if (current.state.enabled === enabled) {
+      return {
+        ok: true,
+        message: enabled ? "This Skill is already enabled." : "This Skill is already disabled.",
+      };
+    }
+
+    if (enabled && current.missingCapabilities.length > 0) {
+      return {
+        ok: false,
+        kind: "blocked",
+        message:
+          "This Skill cannot be enabled until its missing host capabilities are available.",
+      };
+    }
+
+    await context.client.setSkillEnabled(guildId, skillId, enabled);
+
+    revalidatePath(`/servers/${guildId}`);
+    revalidatePath(`/servers/${guildId}/skills`);
+    revalidatePath(`/servers/${guildId}/skills/${skillId}`);
+
+    return {
+      ok: true,
+      message: enabled
+        ? "Skill enabled successfully."
+        : "Skill disabled. Its configuration remains stored for later re-enable.",
+    };
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      return {
+        ok: false,
+        kind: "auth",
+        message: "Your Discord session expired. Sign in again before changing this Skill.",
+      };
+    }
+
+    if (error instanceof GamerHQApiError) {
+      return {
+        ok: false,
+        kind: "blocked",
+        message: error.message,
+      };
+    }
+
+    return {
+      ok: false,
+      kind: "error",
+      message: "GamerHQ could not change this Skill right now.",
     };
   }
 }

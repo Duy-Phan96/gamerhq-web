@@ -37,6 +37,7 @@ The first slice proves the information architecture before live backend wiring:
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
 - live revision-safe Review / Confirm save flow
+- reviewed enable / disable lifecycle control backed by live Runtime state
 - Progression as the first schema-backed reference Skill
 - Recurring Posts intentionally shown without a custom page until its schema is connected
 
@@ -135,11 +136,10 @@ npm run build
 
 ## Next slices
 
-1. wire enable / disable through the Host API with explicit review UX
-2. complete generic collection create/edit/pause/delete actions
-3. add live Discord channel/role option contracts for schema selectors
-4. replace remaining mock Marketplace presentation with a distinct catalog source
-5. implement installation capability review
+1. complete generic collection create/edit/pause/delete actions
+2. add live Discord channel/role option contracts for schema selectors
+3. replace remaining mock Marketplace presentation with a distinct catalog source
+4. implement installation capability review
 
 
 ## Integration contract
