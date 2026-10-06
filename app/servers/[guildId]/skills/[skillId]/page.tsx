@@ -58,6 +58,7 @@ export default async function SkillPage({
           schema.readContract,
           {},
         ),
+        schema,
       )
     : null;
 
