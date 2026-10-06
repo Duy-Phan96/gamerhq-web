@@ -71,9 +71,25 @@ export default async function MarketplacePage({
                 <span className="badge">
                   {entry.releaseStatus === "available" ? "Available" : "Preview"}
                 </span>
-                {installed ? <span className="badge success">Installed in host</span> : null}
+                <span className={"badge " + (entry.provenance.reviewStatus === "platform-reviewed" ? "success" : "")}>
+                  {entry.provenance.reviewStatus === "platform-reviewed" ? "Platform reviewed" : "Preview only"}
+                </span>
+                <span className="badge">
+                  {entry.provenance.installPolicy === "host-pinned"
+                    ? "Host pinned"
+                    : entry.provenance.installPolicy === "host-builtin"
+                      ? "Built in"
+                      : "Not installable"}
+                </span>
+                {installed ? <span className="badge success">Added to server</span> : null}
                 {runtime?.state.enabled ? <span className="badge">Enabled</span> : null}
               </div>
+
+              {runtime && runtime.version !== entry.version ? (
+                <p className="muted">
+                  Catalog version {entry.version} · host runtime version {runtime.version}
+                </p>
+              ) : null}
 
               <div className="actions section">
                 {installed ? (
