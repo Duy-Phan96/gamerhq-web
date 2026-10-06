@@ -35,7 +35,7 @@ The first slice proves the information architecture before live backend wiring:
 - Marketplace backed by a catalog source separate from Runtime state
 - capability review before Add-to-Server
 - real per-guild Add-to-Server for host-available Skill packages
-- configure-before-enable lifecycle
+- configure-before-enable lifecycle enforced by authoritative Runtime state enforced by live authoritative state
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
@@ -103,8 +103,10 @@ The live management write path now ensures:
 - expected revisions are sent when declared
 - stale writes surface as a conflict/reload state instead of overwriting newer changes
 
-The remaining live backend integration must ensure:
-- capability review happens before installation
+The live Skill lifecycle now also ensures:
+- installed disabled Skills remain configurable through Management APIs
+- enabling is blocked until the authoritative Host reports configured=true
+- disabling never deletes Skill-owned configuration
 
 ## Local development
 
