@@ -262,3 +262,13 @@ The renderer can use those hints for:
 
 The browser does not choose the describe contract or response path. Both come
 from the authoritative Management UI Schema.
+
+
+## Collection edit freshness
+
+Generic collection Edit uses the schema-declared `getContract` before opening
+the editor when one is available. The response is normalized through
+`itemReadPath`.
+
+This keeps compact list projections separate from full editable item data and
+avoids assuming that a list card contains every writable field.
