@@ -148,21 +148,46 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
 }
 
 
+function valueAtPath(value: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((current, part) => {
+    if (!current || typeof current !== "object" || Array.isArray(current)) {
+      return undefined;
+    }
+    return (current as Record<string, unknown>)[part];
+  }, value);
+}
+
 export function managementResponseToConfiguration(
   response: ManagementResponse,
+  schema?: ManagementSchema | null,
 ): SkillConfiguration {
-  const embedded = response.config;
-  const values =
-    embedded && typeof embedded === "object" && !Array.isArray(embedded)
-      ? (embedded as Record<string, unknown>)
-      : response;
+  const configuredReadPath = schema?.document?.readPath ?? null;
+  const configuredValues = configuredReadPath
+    ? valueAtPath(response, configuredReadPath)
+    : undefined;
+  const legacyEmbedded = response.config;
 
+  const valuesCandidate =
+    configuredValues ??
+    (legacyEmbedded && typeof legacyEmbedded === "object" && !Array.isArray(legacyEmbedded)
+      ? legacyEmbedded
+      : response);
+
+  const values =
+    valuesCandidate && typeof valuesCandidate === "object" && !Array.isArray(valuesCandidate)
+      ? (valuesCandidate as Record<string, unknown>)
+      : {};
+
+  const revisionPath = schema?.document?.revisionPath ?? null;
+  const configuredRevision = revisionPath ? valueAtPath(values, revisionPath) : undefined;
   const candidateRevision =
-    typeof values.revision === "number"
-      ? values.revision
-      : typeof response.revision === "number"
-        ? response.revision
-        : 0;
+    typeof configuredRevision === "number"
+      ? configuredRevision
+      : typeof values.revision === "number"
+        ? values.revision
+        : typeof response.revision === "number"
+          ? response.revision
+          : 0;
 
   return {
     revision: candidateRevision,
