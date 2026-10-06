@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SchemaRenderer } from "../../../../../components/schema-renderer";
-import { progressionConfig, progressionSchema, skills } from "../../../../../lib/mock-platform";
+import { progressionConfig, progressionSchema, recurringPostsConfig, recurringPostsSchema, skills } from "../../../../../lib/mock-platform";
 
 export default async function SkillPage({
   params,
@@ -9,7 +9,12 @@ export default async function SkillPage({
 }) {
   const { guildId, skillId } = await params;
   const skill = skills.find((item) => item.id === skillId) ?? skills[0];
-  const supportsPrototypeSchema = skill.id === "progression";
+  const schemaEntry =
+    skill.id === "progression"
+      ? { schema: progressionSchema, config: progressionConfig }
+      : skill.id === "recurring-posts"
+        ? { schema: recurringPostsSchema, config: recurringPostsConfig }
+        : null;
 
   return (
     <>
@@ -39,8 +44,8 @@ export default async function SkillPage({
 
       <section className="section">
         <div className="eyebrow">Generic configuration</div>
-        {supportsPrototypeSchema ? (
-          <SchemaRenderer schema={progressionSchema} config={progressionConfig} />
+        {schemaEntry ? (
+          <SchemaRenderer schema={schemaEntry.schema} config={schemaEntry.config} />
         ) : (
           <div className="card">
             <h2>Schema not connected yet</h2>
