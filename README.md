@@ -29,7 +29,7 @@ The first slice proves the information architecture before live backend wiring:
 
 - real server-side Discord OAuth entry with PKCE/state protection
 - user dashboard
-- My Servers
+- My Servers backed by live Discord authorization + GamerHQ Host intersection
 - server dashboard
 - My Skills
 - Marketplace
@@ -84,8 +84,12 @@ The live authentication boundary now ensures:
 - Discord tokens are sealed inside the server-readable HttpOnly session cookie
 - browser React code never receives Discord access or refresh tokens
 
+The live server authorization path now ensures:
+- manageable Discord guilds are resolved only on the server
+- only guilds also connected to the GamerHQ Host are returned to My Servers
+- the browser never supplies the trusted authorized-guild list
+
 The remaining live backend integration must ensure:
-- only manageable guilds are exposed to the signed-in user
 - every Skill action is explicitly guild-scoped
 - capability review happens before installation
 - writes preserve revision/stale-state protection
@@ -107,7 +111,9 @@ http://localhost:3000/api/auth/discord/callback
 ```
 
 Generate a long random `SESSION_SECRET` and keep `DISCORD_CLIENT_SECRET` server-only.
-Never prefix either secret with `NEXT_PUBLIC_`.
+Configure `GAMERHQ_HOST_API_URL` and set `GAMERHQ_HOST_API_SECRET` to the same
+server-to-server secret configured as `GAMERHQ_WEB_API_SECRET` on the GamerHQ Host.
+Never prefix any of these secrets with `NEXT_PUBLIC_`.
 
 Checks:
 
@@ -124,9 +130,9 @@ npm run build
 
 ## Next slices
 
-1. derive My Servers from the authenticated Discord user
-2. intersect manageable Discord guilds with GamerHQ-connected guilds through the Host API
-3. connect My Skills to real server-scoped state
+1. connect My Skills to real server-scoped state
+2. connect Skill detail and Management UI Schema to the Host API
+3. connect schema read/write calls with revision-safe save
 4. connect Recurring Posts to Management UI Schema V1
 5. connect Marketplace/catalog state separately from Runtime registry state
 6. connect schema reads/writes to versioned Management APIs
