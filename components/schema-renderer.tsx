@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
+  DiscordChannelResource,
+  DiscordRoleResource,
   ManagementCollectionActionResult,
   ManagementCollectionOperationName,
   ManagementCollectionSchema,
@@ -198,14 +200,70 @@ function ScheduleInput({
   );
 }
 
+function DiscordResourceSelect({
+  field,
+  value,
+  onChange,
+  disabled = false,
+  channels,
+  roles,
+}: {
+  field: ManagementField;
+  value: unknown;
+  onChange: (value: string | null) => void;
+  disabled?: boolean;
+  channels: DiscordChannelResource[];
+  roles: DiscordRoleResource[];
+}) {
+  const current = value === null || value === undefined ? "" : String(value);
+  const channelMode = field.type === "discord_channel";
+  const known = channelMode
+    ? channels.some((item) => item.id === current)
+    : roles.some((item) => item.id === current);
+
+  return (
+    <div className="field">
+      <label>{field.label}</label>
+      <select
+        value={current}
+        disabled={disabled}
+        onChange={(event) => onChange(event.currentTarget.value || null)}
+      >
+        <option value="">{channelMode ? "Select a channel" : "Select a role"}</option>
+        {current && !known ? (
+          <option value={current}>Unavailable ({current})</option>
+        ) : null}
+        {channelMode
+          ? channels.map((channel) => (
+              <option key={channel.id} value={channel.id}>
+                {(channel.categoryName ? channel.categoryName + " / " : "") + "#" + channel.name}
+              </option>
+            ))
+          : roles.map((role) => (
+              <option key={role.id} value={role.id}>
+                {role.name +
+                  (role.isDefault ? " (@everyone)" : "") +
+                  (role.managed ? " (managed)" : "")}
+              </option>
+            ))}
+      </select>
+      {field.description ? <span className="muted">{field.description}</span> : null}
+    </div>
+  );
+}
+
 function GenericItemInput({
   field,
   value,
   onChange,
+  discordChannels,
+  discordRoles,
 }: {
   field: ManagementField;
   value: unknown;
   onChange: (value: unknown) => void;
+  discordChannels: DiscordChannelResource[];
+  discordRoles: DiscordRoleResource[];
 }) {
   if (field.type === "boolean") {
     return (
@@ -253,14 +311,13 @@ function GenericItemInput({
 
   if (field.type === "discord_channel" || field.type === "discord_role") {
     return (
-      <div className="field">
-        <label>{field.label}</label>
-        <input
-          value={String(value ?? "")}
-          placeholder={field.type === "discord_channel" ? "Discord channel ID" : "Discord role ID"}
-          onChange={(event) => onChange(event.currentTarget.value)}
-        />
-      </div>
+      <DiscordResourceSelect
+        field={field}
+        value={value}
+        onChange={onChange}
+        channels={discordChannels}
+        roles={discordRoles}
+      />
     );
   }
 
@@ -292,10 +349,14 @@ function CollectionEditor({
   field,
   value,
   onAction,
+  discordChannels,
+  discordRoles,
 }: {
   field: ManagementField;
   value: unknown;
   onAction?: CollectionAction;
+  discordChannels: DiscordChannelResource[];
+  discordRoles: DiscordRoleResource[];
 }) {
   const router = useRouter();
   const collection = field.collection as ManagementCollectionSchema | undefined | null;
@@ -444,6 +505,8 @@ function CollectionEditor({
                       : current,
                   )
                 }
+                discordChannels={discordChannels}
+                discordRoles={discordRoles}
               />
             ))}
           </div>
@@ -590,12 +653,16 @@ function GenericField({
   editable,
   onChange,
   onCollectionAction,
+  discordChannels,
+  discordRoles,
 }: {
   field: ManagementField;
   value: unknown;
   editable: boolean;
   onChange: (value: unknown) => void;
   onCollectionAction?: CollectionAction;
+  discordChannels: DiscordChannelResource[];
+  discordRoles: DiscordRoleResource[];
 }) {
   if (field.type === "boolean") {
     const checked = Boolean(value);
@@ -690,23 +757,27 @@ function GenericField({
 
   if (field.type === "discord_channel" || field.type === "discord_role") {
     return (
-      <div className="field">
-        <label>{field.label}</label>
-        <input
-          value={value === null || value === undefined ? "" : String(value)}
-          disabled={!editable}
-          placeholder={field.type === "discord_channel" ? "Discord channel ID" : "Discord role ID"}
-          onChange={(event) => onChange(event.currentTarget.value || null)}
-        />
-        <span className="muted">
-          Live Discord resource selectors require a separate host resource contract; the current ID is preserved safely.
-        </span>
-      </div>
+      <DiscordResourceSelect
+        field={field}
+        value={value}
+        disabled={!editable}
+        onChange={onChange}
+        channels={discordChannels}
+        roles={discordRoles}
+      />
     );
   }
 
   if (field.type === "collection") {
-    return <CollectionEditor field={field} value={value} onAction={onCollectionAction} />;
+    return (
+      <CollectionEditor
+        field={field}
+        value={value}
+        onAction={onCollectionAction}
+        discordChannels={discordChannels}
+        discordRoles={discordRoles}
+      />
+    );
   }
 
   return (
@@ -727,11 +798,15 @@ export function SchemaRenderer({
   config,
   onSaveDocument,
   onCollectionAction,
+  discordChannels = [],
+  discordRoles = [],
 }: {
   schema: ManagementSchema;
   config: SkillConfiguration;
   onSaveDocument?: SaveDocumentAction;
   onCollectionAction?: CollectionAction;
+  discordChannels?: DiscordChannelResource[];
+  discordRoles?: DiscordRoleResource[];
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Record<string, unknown>>(
@@ -821,6 +896,8 @@ export function SchemaRenderer({
                       setSaveResult(null);
                     }}
                     onCollectionAction={onCollectionAction}
+                    discordChannels={discordChannels}
+                    discordRoles={discordRoles}
                   />
                 );
               })}
