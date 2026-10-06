@@ -9,11 +9,13 @@ type LifecycleAction = (enabled: boolean) => Promise<SkillLifecycleResult>;
 export function SkillEnableControl({
   skillName,
   enabled,
+  configured,
   missingCapabilities,
   action,
 }: {
   skillName: string;
   enabled: boolean;
+  configured: boolean;
   missingCapabilities: string[];
   action: LifecycleAction;
 }) {
@@ -22,7 +24,9 @@ export function SkillEnableControl({
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<SkillLifecycleResult | null>(null);
   const targetEnabled = !enabled;
-  const blocked = targetEnabled && missingCapabilities.length > 0;
+  const blockedByConfiguration = targetEnabled && !configured;
+  const blockedByCapabilities = targetEnabled && missingCapabilities.length > 0;
+  const blocked = blockedByConfiguration || blockedByCapabilities;
 
   async function confirm() {
     setPending(true);
@@ -51,6 +55,9 @@ export function SkillEnableControl({
         >
           {enabled ? "Disable Skill" : "Enable Skill"}
         </button>
+        {!enabled && !configured ? (
+          <p className="muted">Configure this Skill before enabling Runtime execution.</p>
+        ) : null}
         {result ? <p className="muted">{result.message}</p> : null}
       </div>
     );
@@ -66,12 +73,19 @@ export function SkillEnableControl({
           : "Disabling stops Runtime execution for this server. Skill-owned configuration is kept so it can be restored when re-enabled."}
       </p>
 
-      {blocked ? (
+      {blockedByConfiguration ? (
         <div className="section">
-          <strong>Cannot enable yet</strong>
+          <strong>Configure first</strong>
           <p className="muted">
-            Missing host capabilities: {missingCapabilities.join(", ")}
+            Save a valid configuration before enabling Runtime execution for this server.
           </p>
+        </div>
+      ) : null}
+
+      {blockedByCapabilities ? (
+        <div className="section">
+          <strong>Missing host capabilities</strong>
+          <p className="muted">{missingCapabilities.join(", ")}</p>
         </div>
       ) : null}
 
