@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SchemaRenderer } from "../../../../../../components/schema-renderer";
-import { progressionConfig, progressionSchema, skills } from "../../../../../../lib/mock-platform";
+import { SchemaRenderer } from "../../../../../components/schema-renderer";
+import { progressionConfig, progressionSchema, skills } from "../../../../../lib/mock-platform";
 
 export default async function SkillPage({
   params,
