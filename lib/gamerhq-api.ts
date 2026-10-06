@@ -1,4 +1,9 @@
-import type { ManagementSchema, ServerSummary, SkillSummary } from "./platform-types";
+import type {
+  ManagementSchema,
+  ServerSummary,
+  SkillConfiguration,
+  SkillSummary,
+} from "./platform-types";
 
 export type ApiErrorPayload = {
   code: string;
@@ -140,4 +145,27 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
       },
     );
   }
+}
+
+
+export function managementResponseToConfiguration(
+  response: ManagementResponse,
+): SkillConfiguration {
+  const embedded = response.config;
+  const values =
+    embedded && typeof embedded === "object" && !Array.isArray(embedded)
+      ? (embedded as Record<string, unknown>)
+      : response;
+
+  const candidateRevision =
+    typeof values.revision === "number"
+      ? values.revision
+      : typeof response.revision === "number"
+        ? response.revision
+        : 0;
+
+  return {
+    revision: candidateRevision,
+    values,
+  };
 }
