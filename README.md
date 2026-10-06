@@ -35,7 +35,7 @@ The first slice proves the information architecture before live backend wiring:
 - Marketplace backed by a catalog source separate from Runtime state
 - capability review before Add-to-Server
 - real per-guild Add-to-Server for host-available Skill packages
-- configure-before-enable lifecycle enforced by authoritative Runtime state enforced by live authoritative state
+- configure-before-enable lifecycle enforced by authoritative Runtime state
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
@@ -146,7 +146,6 @@ npm run build
 
 1. define host package deployment/orchestration for catalog Skills not present in a host
 2. improve resource filtering/display only when real Skills require more metadata
-3. expand Marketplace provenance/review metadata
 
 
 ## Integration contract
@@ -225,6 +224,10 @@ Catalog state answers:
 - which version is presented?
 - which platform capabilities does it request?
 - is it available or only a preview?
+- where does it come from?
+- was it platform-reviewed?
+- is it built in, host-pinned, or preview-only?
+- which immutable external commit was reviewed when applicable?
 
 Runtime state answers:
 
@@ -274,3 +277,21 @@ the editor when one is available. The response is normalized through
 
 This keeps compact list projections separate from full editable item data and
 avoids assuming that a list card contains every writable field.
+
+
+## Marketplace provenance
+
+Marketplace provenance is catalog presentation metadata, not Runtime state.
+
+Each catalog entry may describe:
+
+- source kind: built-in, external package, or concept;
+- source repository;
+- package distribution name;
+- platform review status;
+- installation policy;
+- immutable reviewed commit for pinned external Skills.
+
+For installed Skills, the Marketplace also compares the catalog version with the
+live Host Runtime version. A mismatch is shown explicitly rather than silently
+treating catalog and Runtime state as the same thing.
