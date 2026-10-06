@@ -93,6 +93,67 @@ export default async function MarketplaceSkillPage({
       </div>
 
       <section className="card section">
+        <div className="eyebrow">Provenance & review</div>
+        <h2>Where this Skill comes from</h2>
+        <div className="section">
+          <div className="row">
+            <strong>Source</strong>
+            <span className="muted">
+              {entry.provenance.sourceKind === "built-in"
+                ? "Built into the current host"
+                : entry.provenance.sourceKind === "external-package"
+                  ? "External Skill package"
+                  : "Catalog concept"}
+            </span>
+          </div>
+          <div className="row">
+            <strong>Review</strong>
+            <span className="muted">
+              {entry.provenance.reviewStatus === "platform-reviewed"
+                ? "Reviewed by the platform team"
+                : "Preview only — not approved for installation"}
+            </span>
+          </div>
+          <div className="row">
+            <strong>Install policy</strong>
+            <span className="muted">
+              {entry.provenance.installPolicy === "host-pinned"
+                ? "Immutable reviewed package pinned by the host"
+                : entry.provenance.installPolicy === "host-builtin"
+                  ? "Ships with the host deployment"
+                  : "Cannot be installed"}
+            </span>
+          </div>
+          {entry.provenance.sourceRepository ? (
+            <div className="row">
+              <strong>Repository</strong>
+              <span className="muted">{entry.provenance.sourceRepository}</span>
+            </div>
+          ) : null}
+          {entry.provenance.distribution ? (
+            <div className="row">
+              <strong>Distribution</strong>
+              <span className="muted">{entry.provenance.distribution}</span>
+            </div>
+          ) : null}
+          {entry.provenance.reviewedCommit ? (
+            <div className="row">
+              <strong>Reviewed commit</strong>
+              <span className="muted">{entry.provenance.reviewedCommit.slice(0, 12)}</span>
+            </div>
+          ) : null}
+          {runtime && runtime.version !== entry.version ? (
+            <div className="row">
+              <strong>Version mismatch</strong>
+              <span className="muted">
+                Catalog v{entry.version} · current host v{runtime.version}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="card section">
         <div className="eyebrow">Capability review</div>
         <h2>What this Skill requests</h2>
         <p className="muted">
@@ -119,7 +180,7 @@ export default async function MarketplaceSkillPage({
         {installed && runtime ? (
           <>
             <p className="muted">
-              This Skill package is already installed in the GamerHQ Host and is visible to this server.
+              This Skill has already been added to this Discord server. Runtime and lifecycle state remain authoritative in GamerHQ.
             </p>
             <div className="actions">
               <Link className="button primary" href={"/servers/" + guildId + "/skills/" + entry.id}>
