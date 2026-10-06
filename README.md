@@ -36,7 +36,7 @@ The first slice proves the information architecture before live backend wiring:
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
-- revision-aware Review step
+- live revision-safe Review / Confirm save flow
 - Progression as the first schema-backed reference Skill
 - Recurring Posts intentionally shown without a custom page until its schema is connected
 
@@ -89,10 +89,15 @@ The live server authorization path now ensures:
 - only guilds also connected to the GamerHQ Host are returned to My Servers
 - the browser never supplies the trusted authorized-guild list
 
+The live management write path now ensures:
+- every document-style Skill write is explicitly guild-scoped
+- the BFF reloads the authoritative schema before saving
+- write payload shape comes from schema document bindings, not Skill-specific frontend code
+- expected revisions are sent when declared
+- stale writes surface as a conflict/reload state instead of overwriting newer changes
+
 The remaining live backend integration must ensure:
-- every Skill action is explicitly guild-scoped
 - capability review happens before installation
-- writes preserve revision/stale-state protection
 
 ## Local development
 
@@ -130,14 +135,11 @@ npm run build
 
 ## Next slices
 
-1. connect schema write calls with revision-safe Review / Confirm
-2. wire enable / disable through the Host API with explicit review UX
-3. replace remaining mock Marketplace presentation with a distinct catalog source
-4. connect Recurring Posts to Management UI Schema V1
-5. connect Marketplace/catalog state separately from Runtime registry state
-6. connect schema reads/writes to versioned Management APIs
-7. implement installation capability review
-8. add a richer generic collection editor after two real Skills need it
+1. wire enable / disable through the Host API with explicit review UX
+2. complete generic collection create/edit/pause/delete actions
+3. add live Discord channel/role option contracts for schema selectors
+4. replace remaining mock Marketplace presentation with a distinct catalog source
+5. implement installation capability review
 
 
 ## Integration contract
