@@ -105,11 +105,11 @@ export async function saveManagementDocument(
     }
 
     const skill = await context.client.getSkill(guildId, skillId);
-    if (!skill.state.enabled) {
+    if (!skill.state.installed) {
       return {
         ok: false,
         kind: "unsupported",
-        message: "Enable this Skill before changing its configuration.",
+        message: "Add this Skill to the server before changing its configuration.",
       };
     }
 
@@ -215,6 +215,14 @@ export async function setSkillEnabledAction(
       };
     }
 
+    if (enabled && !current.state.configured) {
+      return {
+        ok: false,
+        kind: "blocked",
+        message: "Configure this Skill before enabling it.",
+      };
+    }
+
     if (enabled && current.missingCapabilities.length > 0) {
       return {
         ok: false,
@@ -289,11 +297,11 @@ export async function runCollectionOperation(
     }
 
     const skill = await context.client.getSkill(guildId, skillId);
-    if (!skill.state.enabled) {
+    if (!skill.state.installed) {
       return {
         ok: false,
         kind: "unsupported",
-        message: "Enable this Skill before changing its collection data.",
+        message: "Add this Skill to the server before changing its collection data.",
       };
     }
 
