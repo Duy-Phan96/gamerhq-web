@@ -557,6 +557,39 @@ function CollectionEditor({
     await execute(editor.mode === "create" ? "create" : "update", payload);
   }
 
+  async function beginEdit(
+    itemId: unknown,
+    fallback: Record<string, unknown>,
+  ) {
+    if (!ops.getContract) {
+      setEditor({
+        mode: "edit",
+        itemId,
+        draft: buildItemDraft(collectionSchema.itemFields, fallback),
+      });
+      return;
+    }
+
+    const fetched = await execute("get", identityPayload(itemId));
+    if (!fetched.ok || !fetched.data) {
+      return;
+    }
+
+    const candidate = collectionSchema.itemReadPath
+      ? valueAtPath(fetched.data, collectionSchema.itemReadPath)
+      : fetched.data;
+    const source =
+      candidate && typeof candidate === "object" && !Array.isArray(candidate)
+        ? (candidate as Record<string, unknown>)
+        : fallback;
+
+    setEditor({
+      mode: "edit",
+      itemId,
+      draft: buildItemDraft(collectionSchema.itemFields, source),
+    });
+  }
+
   async function beginDelete(itemId: unknown, title: string) {
     if (!ops.deletePreviewContract) {
       setDeleteState({ itemId, title });
@@ -718,13 +751,7 @@ function CollectionEditor({
                       <button
                         className="button"
                         disabled={pending}
-                        onClick={() =>
-                          setEditor({
-                            mode: "edit",
-                            itemId,
-                            draft: buildItemDraft(collectionSchema.itemFields, itemRecord),
-                          })
-                        }
+                        onClick={() => beginEdit(itemId, itemRecord)}
                       >
                         Edit
                       </button>
