@@ -33,7 +33,9 @@ The first slice proves the information architecture before live backend wiring:
 - server dashboard backed by live Host state
 - My Skills backed by live Runtime state
 - Marketplace backed by a catalog source separate from Runtime state
-- capability review before any future install action
+- capability review before Add-to-Server
+- real per-guild Add-to-Server for host-available Skill packages
+- configure-before-enable lifecycle
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display from live Skill detail
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
@@ -139,10 +141,10 @@ npm run build
 
 ## Next slices
 
-1. define a real package installation contract separate from Runtime enablement
-2. implement reviewed Add-to-Server installation through that contract
-3. add richer collection UX metadata where multiple real Skills need it
-4. improve resource filtering/display only when real Skills require more metadata
+1. define host package deployment/orchestration for catalog Skills not present in a host
+2. add richer collection UX metadata where multiple real Skills need it
+3. improve resource filtering/display only when real Skills require more metadata
+4. expand Marketplace provenance/review metadata
 
 
 ## Integration contract
@@ -231,6 +233,12 @@ Runtime state answers:
 
 The Marketplace page joins these two sources only by stable Skill ID.
 
-The current capability-review screen intentionally does not fake installation.
-A future Add-to-Server action requires a dedicated package-install contract
-separate from the existing Runtime enable/disable contract.
+The capability-review screen uses a dedicated per-guild Add-to-Server contract
+separate from Runtime enable/disable.
+
+The Add action succeeds only when the Skill package is already present in the
+current host deployment. It never downloads arbitrary Marketplace code at
+runtime.
+
+After Add, Management APIs are available while the Skill is still disabled so
+the user can configure it before enabling execution.

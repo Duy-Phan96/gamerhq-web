@@ -46,6 +46,7 @@ export interface GamerHQPlatformClient {
   listDiscordRoles(guildId: string): Promise<DiscordRoleResource[]>;
   listSkills(guildId: string): Promise<SkillDetail[]>;
   getSkill(guildId: string, skillId: string): Promise<SkillDetail>;
+  installSkill(guildId: string, skillId: string): Promise<SkillDetail>;
   getManagementSchema(guildId: string, skillId: string): Promise<ManagementSchema | null>;
   callManagement(
     guildId: string,
@@ -122,6 +123,13 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
   async getSkill(guildId: string, skillId: string): Promise<SkillDetail> {
     return this.request<SkillDetail>(
       `/api/v1/servers/${encodeURIComponent(guildId)}/skills/${encodeURIComponent(skillId)}`,
+    );
+  }
+
+  async installSkill(guildId: string, skillId: string): Promise<SkillDetail> {
+    return this.request<SkillDetail>(
+      `/api/v1/servers/${encodeURIComponent(guildId)}/skills/${encodeURIComponent(skillId)}/install`,
+      { method: "POST" },
     );
   }
 

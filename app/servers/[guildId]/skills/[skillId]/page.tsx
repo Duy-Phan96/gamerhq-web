@@ -66,7 +66,7 @@ export default async function SkillPage({
     ? await context.client.getManagementSchema(guildId, skillId)
     : null;
 
-  const config = schema && skill.state.enabled
+  const config = schema && skill.state.installed
     ? managementResponseToConfiguration(
         await context.client.callManagement(
           guildId,
@@ -149,11 +149,11 @@ export default async function SkillPage({
             discordChannels={discordChannels}
             discordRoles={discordRoles}
           />
-        ) : schema && !skill.state.enabled ? (
+        ) : schema && !skill.state.installed ? (
           <div className="card">
-            <h2>Enable this Skill to configure it</h2>
+            <h2>Add this Skill before configuring it</h2>
             <p className="muted">
-              The schema is available, but GamerHQ does not route management calls to a disabled Skill.
+              The package is available in the host, but this Skill has not been added to this server yet.
             </p>
           </div>
         ) : (
