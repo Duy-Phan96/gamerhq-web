@@ -39,6 +39,23 @@ export type ServerSummary = {
   manageable: boolean;
 };
 
+export type DiscordChannelResource = {
+  id: string;
+  name: string;
+  kind: string;
+  position: number;
+  categoryId: string | null;
+  categoryName: string | null;
+};
+
+export type DiscordRoleResource = {
+  id: string;
+  name: string;
+  position: number;
+  managed: boolean;
+  isDefault: boolean;
+};
+
 export type ManagementFieldType =
   | "boolean"
   | "integer"
