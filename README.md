@@ -1,5 +1,7 @@
 # GamerHQ Web
 
+> **Main platform:** [Duy-Phan96/GamerHQ](https://github.com/Duy-Phan96/GamerHQ). This repository is the user-facing web client, not a second GamerHQ backend.
+
 User-facing web dashboard and Skill Marketplace for the GamerHQ Skill Platform.
 
 ## Product model
@@ -113,3 +115,12 @@ npm run build
 6. connect schema reads/writes to versioned Management APIs
 7. implement installation capability review
 8. add a richer generic collection editor after two real Skills need it
+
+
+## Integration contract
+
+See [docs/integration-contract.md](docs/integration-contract.md).
+
+The authoritative Host Web API contract is defined in the main GamerHQ
+repository. This project keeps a matching typed client in
+`lib/gamerhq-api.ts`.
