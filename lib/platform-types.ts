@@ -10,17 +10,31 @@ export type SkillSummary = {
   id: string;
   name: string;
   description: string;
-  publisher: string;
   version: string;
-  official: boolean;
   state: SkillState;
   capabilities: string[];
+};
+
+/**
+ * Marketplace/catalog presentation metadata is intentionally separate from the
+ * authoritative Runtime Skill status returned by GamerHQ Host Web API V1.
+ */
+export type MarketplaceSkillPresentation = {
+  publisher: string;
+  official: boolean;
+};
+
+/**
+ * iconText is a web-only presentation helper. The authoritative host server
+ * projection intentionally returns only server identity/state.
+ */
+export type ServerPresentation = {
+  iconText: string;
 };
 
 export type ServerSummary = {
   id: string;
   name: string;
-  iconText: string;
   memberCount: number;
   manageable: boolean;
 };
@@ -38,21 +52,27 @@ export type ManagementFieldType =
   | "schedule"
   | "collection";
 
+export type ManagementFieldOption = {
+  value: string;
+  label: string;
+};
+
 export type ManagementField = {
   key: string;
   label: string;
   type: ManagementFieldType;
   configPath: string;
-  description?: string;
-  minimum?: number;
-  maximum?: number;
-  options?: { value: string; label: string }[];
+  description?: string | null;
+  required?: boolean;
+  minimum?: number | null;
+  maximum?: number | null;
+  options?: ManagementFieldOption[] | null;
 };
 
 export type ManagementSection = {
   id: string;
   title: string;
-  description?: string;
+  description?: string | null;
   fields: ManagementField[];
 };
 
