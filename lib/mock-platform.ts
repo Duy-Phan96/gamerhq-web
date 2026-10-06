@@ -59,7 +59,7 @@ export const skills: Array<SkillSummary & MarketplaceSkillPresentation> = [
     name: "Recurring Posts",
     description: "Schedule recurring community messages without a Skill-owned loop.",
     publisher: "GamerHQ",
-    version: "1.2.1",
+    version: "1.2.3",
     official: true,
     state: {
       available: true,

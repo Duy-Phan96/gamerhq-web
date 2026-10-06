@@ -1,5 +1,17 @@
 export type MarketplacePublisherKind = "official" | "community";
 export type MarketplaceReleaseStatus = "available" | "preview";
+export type MarketplaceSourceKind = "built-in" | "external-package" | "concept";
+export type MarketplaceReviewStatus = "platform-reviewed" | "preview-only";
+export type MarketplaceInstallPolicy = "host-builtin" | "host-pinned" | "preview-only";
+
+export type MarketplaceProvenance = {
+  sourceKind: MarketplaceSourceKind;
+  sourceRepository?: string;
+  distribution?: string;
+  reviewedCommit?: string;
+  reviewStatus: MarketplaceReviewStatus;
+  installPolicy: MarketplaceInstallPolicy;
+};
 
 export type MarketplaceCatalogEntry = {
   id: string;
@@ -11,6 +23,7 @@ export type MarketplaceCatalogEntry = {
   releaseStatus: MarketplaceReleaseStatus;
   capabilities: string[];
   tags: string[];
+  provenance: MarketplaceProvenance;
 };
 
 export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
@@ -31,6 +44,12 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
       "discord.roles.manage",
     ],
     tags: ["community", "progression", "engagement"],
+    provenance: {
+      sourceKind: "built-in",
+      sourceRepository: "Duy-Phan96/GamerHQ",
+      reviewStatus: "platform-reviewed",
+      installPolicy: "host-builtin",
+    },
   },
   {
     id: "recurring-posts",
@@ -38,7 +57,7 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
     description: "Schedule recurring community messages through the shared platform scheduler.",
     publisher: "Platform Team",
     publisherKind: "official",
-    version: "1.2.1",
+    version: "1.2.3",
     releaseStatus: "available",
     capabilities: [
       "discord.channels.read",
@@ -49,6 +68,14 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
       "audit.write",
     ],
     tags: ["automation", "moderation", "community"],
+    provenance: {
+      sourceKind: "external-package",
+      sourceRepository: "Duy-Phan96/gamerhq-skill-recurring-posts",
+      distribution: "gamerhq-skill-recurring-posts",
+      reviewedCommit: "7656616a3259d70bc09ac10446cb0965d9ec6a6c",
+      reviewStatus: "platform-reviewed",
+      installPolicy: "host-pinned",
+    },
   },
   {
     id: "music-quiz",
@@ -63,6 +90,11 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
       "discord.messages.send",
     ],
     tags: ["games", "community"],
+    provenance: {
+      sourceKind: "concept",
+      reviewStatus: "preview-only",
+      installPolicy: "preview-only",
+    },
   },
 ];
 
