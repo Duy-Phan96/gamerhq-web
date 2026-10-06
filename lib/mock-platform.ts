@@ -59,7 +59,7 @@ export const skills: Array<SkillSummary & MarketplaceSkillPresentation> = [
     name: "Recurring Posts",
     description: "Schedule recurring community messages without a Skill-owned loop.",
     publisher: "GamerHQ",
-    version: "1.1.0",
+    version: "1.2.0",
     official: true,
     state: {
       available: true,
@@ -174,5 +174,85 @@ export const progressionConfig: SkillConfiguration = {
     "announcements.achievement": true,
     "announcements.reward": true,
     "announcements.template": "🏆 {member} unlocked **{achievement_name}**!",
+  },
+};
+
+
+export const recurringPostsSchema: ManagementSchema = {
+  version: "1",
+  readContract: "recurring-posts.list.v1",
+  writeContract: "recurring-posts.create.v1",
+  sections: [
+    {
+      id: "recurring-posts",
+      title: "Recurring Posts",
+      description: "Create and manage scheduled Discord messages.",
+      fields: [
+        {
+          key: "posts",
+          label: "Recurring Posts",
+          type: "collection",
+          configPath: "posts",
+          collection: {
+            operations: {
+              listContract: "recurring-posts.list.v1",
+              createContract: "recurring-posts.create.v1",
+              getContract: "recurring-posts.get.v1",
+              validateContract: "recurring-posts.validate.v1",
+              updateContract: "recurring-posts.update.v1",
+              setActiveContract: "recurring-posts.set-active.v1",
+              deletePreviewContract: "recurring-posts.delete-preview.v1",
+              deleteContract: "recurring-posts.delete.v1",
+            },
+            itemFields: [
+              { key: "name", label: "Name", type: "string", configPath: "name", required: true },
+              { key: "channel", label: "Destination channel", type: "discord_channel", configPath: "channelId", required: true },
+              { key: "content", label: "Message", type: "long_text", configPath: "content", required: true },
+              { key: "schedule", label: "Schedule", type: "schedule", configPath: "schedule", required: true },
+              { key: "active", label: "Active", type: "boolean", configPath: "active" },
+            ],
+            itemIdPath: "id",
+            titlePath: "managementSummary.title",
+            statusPath: "status",
+            summaryPath: "managementSummary.compact",
+            maxItems: 20,
+          },
+        },
+      ],
+    },
+  ],
+};
+
+export const recurringPostsConfig: SkillConfiguration = {
+  revision: 0,
+  values: {
+    posts: [
+      {
+        id: "rules-reminder",
+        name: "Rules reminder",
+        active: true,
+        status: "active",
+        channelId: "general",
+        content: "Please remember the community rules.",
+        schedule: { type: "interval", seconds: 10800 },
+        managementSummary: {
+          title: "Rules reminder",
+          compact: "Active · Every 3 hours",
+        },
+      },
+      {
+        id: "weekly-event",
+        name: "Weekly event reminder",
+        active: false,
+        status: "paused",
+        channelId: "announcements",
+        content: "Community event starts soon.",
+        schedule: { type: "weekly", weekday: 5, hour: 18, minute: 0, timezone: "Europe/Berlin" },
+        managementSummary: {
+          title: "Weekly event reminder",
+          compact: "Paused · Saturday at 18:00 (Europe/Berlin)",
+        },
+      },
+    ],
   },
 };
