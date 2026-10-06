@@ -16,7 +16,8 @@ function valueAtPath(value: unknown, path: string): unknown {
 }
 
 function fieldValue(config: SkillConfiguration, field: ManagementField) {
-  return config.values[field.configPath];
+  const nested = valueAtPath(config.values, field.configPath);
+  return nested === undefined ? config.values[field.configPath] : nested;
 }
 
 function GenericItemInput({ field }: { field: ManagementField }) {
