@@ -59,7 +59,7 @@ export const skills: Array<SkillSummary & MarketplaceSkillPresentation> = [
     name: "Recurring Posts",
     description: "Schedule recurring community messages without a Skill-owned loop.",
     publisher: "GamerHQ",
-    version: "1.2.0",
+    version: "1.2.1",
     official: true,
     state: {
       available: true,
@@ -212,6 +212,7 @@ export const recurringPostsSchema: ManagementSchema = {
               { key: "active", label: "Active", type: "boolean", configPath: "active" },
             ],
             itemIdPath: "id",
+            itemIdPayloadKey: "postId",
             titlePath: "managementSummary.title",
             statusPath: "status",
             summaryPath: "managementSummary.compact",
