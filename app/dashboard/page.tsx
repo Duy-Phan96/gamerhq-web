@@ -1,12 +1,25 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
 import { getSession } from "../../lib/auth/session";
-import { servers, skills } from "../../lib/mock-platform";
+import { skills } from "../../lib/mock-platform";
+import { createAuthorizedPlatformClient } from "../../lib/server-platform";
 
 export default async function DashboardPage() {
   const session = await getSession();
   if (!session) {
     redirect("/login");
+  }
+
+  let servers;
+  try {
+    const { client } = await createAuthorizedPlatformClient(session);
+    servers = await client.listServers();
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      redirect("/login?error=session_expired");
+    }
+    throw error;
   }
 
   const installed = skills.filter((skill) => skill.state.installed).length;
@@ -20,8 +33,8 @@ export default async function DashboardPage() {
           <div className="eyebrow">User dashboard</div>
           <h1>Welcome back, {displayName}</h1>
           <p className="muted">
-            Discord authentication is live. Server and Skill cards remain typed prototype data
-            until the next Host API integration slice.
+            Server access is live and authorization is resolved server-side through Discord
+            and the GamerHQ Host. Skill summary cards remain prototype data in this slice.
           </p>
         </div>
         <div className="actions">
@@ -33,21 +46,27 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid">
-        <div className="card"><div className="eyebrow">Servers</div><h2>{servers.length}</h2><p className="muted">Prototype server data</p></div>
-        <div className="card"><div className="eyebrow">Installed Skills</div><h2>{installed}</h2><p className="muted">Across this prototype server</p></div>
-        <div className="card"><div className="eyebrow">Enabled Skills</div><h2>{enabled}</h2><p className="muted">Currently active</p></div>
+        <div className="card"><div className="eyebrow">Servers</div><h2>{servers.length}</h2><p className="muted">Connected and manageable</p></div>
+        <div className="card"><div className="eyebrow">Installed Skills</div><h2>{installed}</h2><p className="muted">Prototype Skill summary</p></div>
+        <div className="card"><div className="eyebrow">Enabled Skills</div><h2>{enabled}</h2><p className="muted">Prototype Skill summary</p></div>
       </div>
 
       <section className="section">
         <div className="row"><h2>My Servers</h2><Link className="button" href="/servers">View all</Link></div>
-        <div className="grid">
-          {servers.map((server) => (
-            <Link className="card" key={server.id} href={`/servers/${server.id}`}>
-              <div className="row"><strong>{server.name}</strong><span className="badge success">Prototype</span></div>
-              <p className="muted">{server.memberCount} members</p>
-            </Link>
-          ))}
-        </div>
+        {servers.length === 0 ? (
+          <div className="card">
+            <p className="muted">No GamerHQ-connected Discord server is currently manageable by this account.</p>
+          </div>
+        ) : (
+          <div className="grid">
+            {servers.map((server) => (
+              <Link className="card" key={server.id} href={`/servers/${server.id}`}>
+                <div className="row"><strong>{server.name}</strong><span className="badge success">Manage</span></div>
+                <p className="muted">{server.memberCount} members</p>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </>
   );
