@@ -1,30 +1,67 @@
 import Link from "next/link";
-import { servers, skills } from "../../../lib/mock-platform";
+import { redirect } from "next/navigation";
+import { DiscordSessionExpiredError } from "../../../lib/auth/discord-guilds";
+import { getSession } from "../../../lib/auth/session";
+import { resolveAuthorizedServer } from "../../../lib/server-platform";
 
 export default async function ServerPage({ params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params;
-  const server = servers.find((item) => item.id === guildId) ?? servers[0];
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  let context;
+  try {
+    context = await resolveAuthorizedServer(session, guildId);
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      redirect("/login?error=session_expired");
+    }
+    throw error;
+  }
+
+  if (!context.server) {
+    redirect("/servers");
+  }
+
+  const skills = await context.client.listSkills(guildId);
   const installed = skills.filter((skill) => skill.state.installed);
+  const enabled = installed.filter((skill) => skill.state.enabled).length;
 
   return (
     <>
       <div className="eyebrow">Server dashboard</div>
-      <h1>{server.name}</h1>
-      <p className="muted">{server.memberCount} members · server scope is explicit for every Skill action.</p>
+      <h1>{context.server.name}</h1>
+      <p className="muted">
+        {context.server.memberCount} members · {installed.length} installed Skills · {enabled} enabled
+      </p>
       <div className="actions">
-        <Link className="button primary" href={`/servers/${server.id}/skills`}>My Skills</Link>
-        <Link className="button" href={`/servers/${server.id}/skills/marketplace`}>Marketplace</Link>
+        <Link className="button primary" href={`/servers/${guildId}/skills`}>My Skills</Link>
+        <Link className="button" href={`/servers/${guildId}/skills/marketplace`}>Marketplace</Link>
       </div>
+
       <section className="section">
         <h2>Installed Skills</h2>
-        <div className="grid">
-          {installed.map((skill) => (
-            <Link className="card" key={skill.id} href={`/servers/${server.id}/skills/${skill.id}`}>
-              <div className="row"><strong>{skill.name}</strong><span className="badge success">Enabled</span></div>
-              <p className="muted">{skill.description}</p>
-            </Link>
-          ))}
-        </div>
+        {installed.length === 0 ? (
+          <div className="card">
+            <p className="muted">No Skills are currently installed for this server.</p>
+          </div>
+        ) : (
+          <div className="grid">
+            {installed.map((skill) => (
+              <Link className="card" key={skill.id} href={`/servers/${guildId}/skills/${skill.id}`}>
+                <div className="row">
+                  <strong>{skill.name}</strong>
+                  <span className={`badge ${skill.state.healthy ? "success" : ""}`}>
+                    {skill.state.enabled ? "Enabled" : "Disabled"}
+                  </span>
+                </div>
+                <p className="muted">{skill.description}</p>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </>
   );
