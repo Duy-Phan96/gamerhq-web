@@ -1,5 +1,7 @@
 import type {
   ManagementSchema,
+  MarketplaceSkillPresentation,
+  ServerPresentation,
   ServerSummary,
   SkillConfiguration,
   SkillSummary,
@@ -11,7 +13,7 @@ export const currentUser = {
   discordTag: "duy",
 };
 
-export const servers: ServerSummary[] = [
+export const servers: Array<ServerSummary & ServerPresentation> = [
   {
     id: "gamerhq",
     name: "GamerHQ",
@@ -28,7 +30,7 @@ export const servers: ServerSummary[] = [
   },
 ];
 
-export const skills: SkillSummary[] = [
+export const skills: Array<SkillSummary & MarketplaceSkillPresentation> = [
   {
     id: "progression",
     name: "Progression & Achievements",
