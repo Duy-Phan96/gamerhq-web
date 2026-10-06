@@ -2,21 +2,114 @@
 
 User-facing web dashboard and Skill Marketplace for the GamerHQ Skill Platform.
 
-## Prototype goals
+## Product model
 
-- Discord account sign-in
+```text
+Discord Account
+      ↓
+GamerHQ User
+      ↓
+My Servers
+      ↓
+Selected Server
+      ↓
+My Skills / Marketplace
+      ↓
+Generic Skill Configuration
+```
+
+Skill installation, enablement and configuration are server-scoped. The web app
+must not create a second source of truth for Runtime enablement or Skill config.
+
+## Prototype V1
+
+The first slice proves the information architecture before live backend wiring:
+
+- mock Discord sign-in entry
+- user dashboard
 - My Servers
-- server-scoped My Skills
-- Skill Marketplace
+- server dashboard
+- My Skills
+- Marketplace
 - Available / Installed / Enabled / Configured / Healthy states
-- generic Skill configuration renderer driven by GamerHQ Management UI Schema V1
+- capability display
+- generic Management UI Schema V1 renderer
+- revision-aware Review step
+- Progression as the first schema-backed reference Skill
+- Recurring Posts intentionally shown without a custom page until its schema is connected
 
-The web application is a client of GamerHQ host/platform APIs. It must not import
-private Skill implementation code or create a second Skill configuration source
-of truth.
+## Architecture boundary
 
-## Status
+The web app is a client of GamerHQ host/platform APIs.
 
-Early architecture prototype. The first slice uses typed mock host data so the
-information architecture and generic schema renderer can be built before live
-Discord OAuth and GamerHQ Host API endpoints are connected.
+It must not import:
+
+- GamerHQ bot cogs
+- GamerHQ database helpers
+- private Skill implementations
+- Discord.py
+- arbitrary frontend code supplied by Marketplace Skills
+
+The target flow is:
+
+```text
+Skill manifest
+→ Management UI Schema V1
+→ gamerhq-web generic renderer
+→ versioned read/write Management APIs
+→ Skill-owned config
+```
+
+## Skill states
+
+These are intentionally separate:
+
+- **Available** — discoverable in Marketplace
+- **Installed** — added to the selected server
+- **Enabled** — Runtime may execute it
+- **Configured** — required setup is complete
+- **Healthy** — host/runtime checks pass
+
+## Security direction
+
+Marketplace Skills provide declarative schemas, not arbitrary React/JavaScript
+executed inside the GamerHQ dashboard.
+
+The future live backend must also ensure:
+
+- Discord OAuth is exchanged server-side
+- only manageable guilds are exposed to the signed-in user
+- every Skill action is explicitly guild-scoped
+- capability review happens before installation
+- writes preserve revision/stale-state protection
+
+## Local development
+
+```bash
+npm install
+npm run dev
+```
+
+Checks:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Current dependency baseline
+
+- Next.js 16.3.8
+- React 19.3.0
+- TypeScript 5.9.x
+
+## Next slices
+
+1. connect Recurring Posts to Management UI Schema V1
+2. define GamerHQ Host Web API contracts
+3. replace mock sign-in with Discord OAuth
+4. derive My Servers from the authenticated Discord user
+5. connect My Skills / Marketplace to real server-scoped state
+6. connect schema reads/writes to versioned Management APIs
+7. implement installation capability review
+8. add a richer generic collection editor after two real Skills need it
