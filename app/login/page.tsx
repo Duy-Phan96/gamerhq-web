@@ -1,15 +1,33 @@
 import Link from "next/link";
 
-export default function LoginPage() {
+const errorMessages: Record<string, string> = {
+  discord_denied: "Discord sign-in was cancelled.",
+  invalid_oauth_callback: "The Discord callback was incomplete. Please try again.",
+  invalid_oauth_state: "The sign-in session expired or could not be verified. Please try again.",
+  token_exchange_failed: "Discord could not complete sign-in. Please try again.",
+  discord_profile_failed: "Discord signed you in, but GamerHQ could not load your profile.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const message = error ? errorMessages[error] ?? "Discord sign-in failed. Please try again." : null;
+
   return (
     <section className="hero">
-      <div className="eyebrow">Authentication prototype</div>
+      <div className="eyebrow">Secure account access</div>
       <h1>Sign in with Discord</h1>
       <p className="muted">
-        OAuth is intentionally mocked in this first slice. The next backend slice
-        will exchange Discord OAuth securely on the server and derive manageable guilds.
+        GamerHQ uses Discord to identify you and, in the next integration slice,
+        determine which connected servers you are allowed to manage.
       </p>
-      <Link className="button primary" href="/dashboard">Mock Discord sign-in</Link>
+      {message ? <p className="badge">{message}</p> : null}
+      <Link className="button primary" href="/api/auth/discord/start">
+        Continue with Discord
+      </Link>
     </section>
   );
 }

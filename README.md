@@ -27,7 +27,7 @@ must not create a second source of truth for Runtime enablement or Skill config.
 
 The first slice proves the information architecture before live backend wiring:
 
-- mock Discord sign-in entry
+- real server-side Discord OAuth entry with PKCE/state protection
 - user dashboard
 - My Servers
 - server dashboard
@@ -77,9 +77,14 @@ These are intentionally separate:
 Marketplace Skills provide declarative schemas, not arbitrary React/JavaScript
 executed inside the GamerHQ dashboard.
 
-The future live backend must also ensure:
+The live authentication boundary now ensures:
 
 - Discord OAuth is exchanged server-side
+- OAuth state and PKCE verifier are stored only in an encrypted HttpOnly cookie
+- Discord tokens are sealed inside the server-readable HttpOnly session cookie
+- browser React code never receives Discord access or refresh tokens
+
+The remaining live backend integration must ensure:
 - only manageable guilds are exposed to the signed-in user
 - every Skill action is explicitly guild-scoped
 - capability review happens before installation
@@ -87,10 +92,22 @@ The future live backend must also ensure:
 
 ## Local development
 
+Copy the example environment and configure a Discord application redirect:
+
 ```bash
+cp .env.example .env.local
 npm install
 npm run dev
 ```
+
+For local Discord OAuth, configure the exact redirect URI:
+
+```text
+http://localhost:3000/api/auth/discord/callback
+```
+
+Generate a long random `SESSION_SECRET` and keep `DISCORD_CLIENT_SECRET` server-only.
+Never prefix either secret with `NEXT_PUBLIC_`.
 
 Checks:
 
@@ -107,11 +124,11 @@ npm run build
 
 ## Next slices
 
-1. connect Recurring Posts to Management UI Schema V1
-2. define GamerHQ Host Web API contracts
-3. replace mock sign-in with Discord OAuth
-4. derive My Servers from the authenticated Discord user
-5. connect My Skills / Marketplace to real server-scoped state
+1. derive My Servers from the authenticated Discord user
+2. intersect manageable Discord guilds with GamerHQ-connected guilds through the Host API
+3. connect My Skills to real server-scoped state
+4. connect Recurring Posts to Management UI Schema V1
+5. connect Marketplace/catalog state separately from Runtime registry state
 6. connect schema reads/writes to versioned Management APIs
 7. implement installation capability review
 8. add a richer generic collection editor after two real Skills need it
