@@ -39,6 +39,7 @@ The first slice proves the information architecture before live backend wiring:
 - live revision-safe Review / Confirm save flow
 - reviewed enable / disable lifecycle control backed by live Runtime state
 - live generic collection Create / Validate / Edit / Pause-Resume / Delete flows
+- live Discord channel/role selectors driven by authorized Host resources
 - Progression as the first document-style schema-backed reference Skill
 - Recurring Posts as the second CRUD-collection reference Skill, without a custom React page
 
@@ -137,10 +138,10 @@ npm run build
 
 ## Next slices
 
-1. add live Discord channel/role option contracts for schema selectors
-2. replace remaining mock Marketplace presentation with a distinct catalog source
-3. implement installation capability review
-4. add richer collection UX metadata where multiple real Skills need it
+1. replace remaining mock Marketplace presentation with a distinct catalog source
+2. implement installation capability review
+3. add richer collection UX metadata where multiple real Skills need it
+4. improve resource filtering/display only when real Skills require more metadata
 
 
 ## Integration contract
@@ -189,3 +190,19 @@ server-side, and only then calls the GamerHQ Host API.
 Item identity is also schema-driven: `itemIdPath` reads the ID from returned
 items while `itemIdPayloadKey` controls how that ID is sent back to public
 Management APIs.
+
+
+## Discord resource selectors
+
+Management UI fields of type `discord_channel` and `discord_role` are rendered
+from live, server-scoped resources returned by the GamerHQ Host Web API.
+
+The web client requests channels or roles only when the active Skill schema
+actually contains the corresponding field type, including nested collection item
+fields.
+
+Discord snowflake IDs remain strings throughout the web client.
+
+The resource endpoints are read-only presentation helpers. They do not replace
+Skill-side validation of whether a selected channel or role is allowed for a
+specific operation.

@@ -14,7 +14,18 @@ import {
   managementResponseToConfiguration,
   type SkillDetail,
 } from "../../../../../lib/gamerhq-api";
+import type { ManagementFieldType, ManagementSchema } from "../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+
+function schemaUsesFieldType(schema: ManagementSchema, type: ManagementFieldType) {
+  return schema.sections.some((section) =>
+    section.fields.some(
+      (field) =>
+        field.type === type ||
+        field.collection?.itemFields.some((itemField) => itemField.type === type),
+    ),
+  );
+}
 
 export default async function SkillPage({
   params,
@@ -66,6 +77,15 @@ export default async function SkillPage({
         schema,
       )
     : null;
+
+  const discordChannels =
+    schema && config && schemaUsesFieldType(schema, "discord_channel")
+      ? await context.client.listDiscordChannels(guildId)
+      : [];
+  const discordRoles =
+    schema && config && schemaUsesFieldType(schema, "discord_role")
+      ? await context.client.listDiscordRoles(guildId)
+      : [];
 
   const saveDocumentAction =
     schema?.document?.writePath && config
@@ -126,6 +146,8 @@ export default async function SkillPage({
             config={config}
             onSaveDocument={saveDocumentAction}
             onCollectionAction={collectionAction}
+            discordChannels={discordChannels}
+            discordRoles={discordRoles}
           />
         ) : schema && !skill.state.enabled ? (
           <div className="card">

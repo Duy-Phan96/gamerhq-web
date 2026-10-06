@@ -1,4 +1,6 @@
 import type {
+  DiscordChannelResource,
+  DiscordRoleResource,
   ManagementSchema,
   ServerSummary,
   SkillConfiguration,
@@ -40,6 +42,8 @@ export type ManagementResponse = Record<string, unknown>;
 
 export interface GamerHQPlatformClient {
   listServers(): Promise<ServerSummary[]>;
+  listDiscordChannels(guildId: string): Promise<DiscordChannelResource[]>;
+  listDiscordRoles(guildId: string): Promise<DiscordRoleResource[]>;
   listSkills(guildId: string): Promise<SkillDetail[]>;
   getSkill(guildId: string, skillId: string): Promise<SkillDetail>;
   getManagementSchema(guildId: string, skillId: string): Promise<ManagementSchema | null>;
@@ -92,6 +96,20 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
   async listServers(): Promise<ServerSummary[]> {
     const response = await this.request<{ servers: ServerSummary[] }>("/api/v1/me/servers");
     return response.servers;
+  }
+
+  async listDiscordChannels(guildId: string): Promise<DiscordChannelResource[]> {
+    const response = await this.request<{ channels: DiscordChannelResource[] }>(
+      `/api/v1/servers/${encodeURIComponent(guildId)}/resources/channels`,
+    );
+    return response.channels;
+  }
+
+  async listDiscordRoles(guildId: string): Promise<DiscordRoleResource[]> {
+    const response = await this.request<{ roles: DiscordRoleResource[] }>(
+      `/api/v1/servers/${encodeURIComponent(guildId)}/resources/roles`,
+    );
+    return response.roles;
   }
 
   async listSkills(guildId: string): Promise<SkillDetail[]> {
