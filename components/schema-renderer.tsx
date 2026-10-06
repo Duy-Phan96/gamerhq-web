@@ -324,10 +324,11 @@ function CollectionEditor({
     );
   }
 
-  const ops = collection.operations;
+  const collectionSchema = collection;
+  const ops = collectionSchema.operations;
 
   function identityPayload(itemId: unknown) {
-    return { [collection.itemIdPayloadKey]: itemId };
+    return { [collectionSchema.itemIdPayloadKey]: itemId };
   }
 
   async function execute(
@@ -397,7 +398,7 @@ function CollectionEditor({
         <div>
           <label>{field.label}</label>
           <div className="muted">
-            {items.length}{collection.maxItems ? " / " + collection.maxItems : ""} configured
+            {items.length}{collectionSchema.maxItems ? " / " + collectionSchema.maxItems : ""} configured
           </div>
         </div>
         <button
@@ -407,7 +408,7 @@ function CollectionEditor({
             setEditor((current) =>
               current?.mode === "create"
                 ? null
-                : { mode: "create", draft: buildItemDraft(collection.itemFields) },
+                : { mode: "create", draft: buildItemDraft(collectionSchema.itemFields) },
             )
           }
         >
@@ -428,7 +429,7 @@ function CollectionEditor({
           </div>
 
           <div className="fields">
-            {collection.itemFields.map((itemField) => (
+            {collectionSchema.itemFields.map((itemField) => (
               <GenericItemInput
                 key={itemField.configPath}
                 field={itemField}
@@ -516,13 +517,13 @@ function CollectionEditor({
                 item && typeof item === "object" && !Array.isArray(item)
                   ? (item as Record<string, unknown>)
                   : {};
-              const itemId = valueAtPath(itemRecord, collection.itemIdPath);
-              const title = String(valueAtPath(itemRecord, collection.titlePath) ?? "Item " + (index + 1));
-              const status = collection.statusPath
-                ? String(valueAtPath(itemRecord, collection.statusPath) ?? "")
+              const itemId = valueAtPath(itemRecord, collectionSchema.itemIdPath);
+              const title = String(valueAtPath(itemRecord, collectionSchema.titlePath) ?? "Item " + (index + 1));
+              const status = collectionSchema.statusPath
+                ? String(valueAtPath(itemRecord, collectionSchema.statusPath) ?? "")
                 : "";
-              const summary = collection.summaryPath
-                ? String(valueAtPath(itemRecord, collection.summaryPath) ?? "")
+              const summary = collectionSchema.summaryPath
+                ? String(valueAtPath(itemRecord, collectionSchema.summaryPath) ?? "")
                 : "";
               const active = Boolean(valueAtPath(itemRecord, "active"));
 
@@ -542,7 +543,7 @@ function CollectionEditor({
                           setEditor({
                             mode: "edit",
                             itemId,
-                            draft: buildItemDraft(collection.itemFields, itemRecord),
+                            draft: buildItemDraft(collectionSchema.itemFields, itemRecord),
                           })
                         }
                       >
