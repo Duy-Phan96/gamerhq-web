@@ -141,3 +141,30 @@ See [docs/integration-contract.md](docs/integration-contract.md).
 The authoritative Host Web API contract is defined in the main GamerHQ
 repository. This project keeps a matching typed client in
 `lib/gamerhq-api.ts`.
+
+
+## Collection schema proof
+
+The generic renderer now supports two substantially different reference Skills:
+
+- Progression & Achievements — document-style configuration with revision-safe save.
+- Recurring Posts — CRUD collection configuration with list/create/get/validate/update/pause/delete contracts.
+
+Both use the same Skill detail route and the same generic `SchemaRenderer`.
+
+Recurring Posts does not have a dedicated React configuration page.
+
+Its collection schema supplies:
+
+- item fields;
+- list/create/update/delete operation contracts;
+- display paths;
+- max item count.
+
+This is the first concrete proof that the web architecture can adapt to a new Skill through declarative contracts rather than Skill-specific frontend code.
+
+
+Collection-driven Skills can declare CRUD operations and item field types in
+Management UI Schema V1. The web renderer uses those contracts to build the
+list/create/edit/pause/delete affordances; it does not encode Recurring Posts
+business rules.

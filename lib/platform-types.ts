@@ -57,6 +57,27 @@ export type ManagementFieldOption = {
   label: string;
 };
 
+export type ManagementCollectionOperations = {
+  listContract: string;
+  createContract: string;
+  getContract?: string | null;
+  validateContract?: string | null;
+  updateContract?: string | null;
+  setActiveContract?: string | null;
+  deletePreviewContract?: string | null;
+  deleteContract?: string | null;
+};
+
+export type ManagementCollectionSchema = {
+  operations: ManagementCollectionOperations;
+  itemFields: ManagementField[];
+  itemIdPath: string;
+  titlePath: string;
+  statusPath?: string | null;
+  summaryPath?: string | null;
+  maxItems?: number | null;
+};
+
 export type ManagementField = {
   key: string;
   label: string;
@@ -67,6 +88,7 @@ export type ManagementField = {
   minimum?: number | null;
   maximum?: number | null;
   options?: ManagementFieldOption[] | null;
+  collection?: ManagementCollectionSchema | null;
 };
 
 export type ManagementSection = {
