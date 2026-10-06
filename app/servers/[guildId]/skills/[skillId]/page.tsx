@@ -169,6 +169,7 @@ export default async function SkillPage({
         <SkillEnableControl
           skillName={skill.name}
           enabled={skill.state.enabled}
+          configured={skill.state.configured}
           missingCapabilities={skill.missingCapabilities}
           action={lifecycleAction}
         />
