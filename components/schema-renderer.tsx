@@ -10,6 +10,7 @@ import type {
   ManagementCollectionSchema,
   ManagementField,
   ManagementSaveResult,
+  ManagementScheduleHints,
   ManagementSchema,
   SkillConfiguration,
 } from "../lib/platform-types";
@@ -98,21 +99,107 @@ function buildItemDraft(
   return draft;
 }
 
+const FALLBACK_SCHEDULE_HINTS: ManagementScheduleHints = {
+  interval: {
+    label: "Interval",
+    fields: {
+      seconds: {
+        label: "Every N minutes",
+        required: true,
+        minimumInput: 1,
+        inputUnit: "minutes",
+        payloadUnit: "seconds",
+      },
+    },
+  },
+  daily: {
+    label: "Daily",
+    fields: {
+      hour: { label: "Hour", required: true, min: 0, max: 23 },
+      minute: { label: "Minute", required: true, min: 0, max: 59 },
+      timezone: { label: "Timezone", required: true, help: "Use an IANA timezone." },
+    },
+  },
+  weekly: {
+    label: "Weekly",
+    fields: {
+      weekday: {
+        label: "Day",
+        required: true,
+        options: [
+          { value: 0, label: "Monday" },
+          { value: 1, label: "Tuesday" },
+          { value: 2, label: "Wednesday" },
+          { value: 3, label: "Thursday" },
+          { value: 4, label: "Friday" },
+          { value: 5, label: "Saturday" },
+          { value: 6, label: "Sunday" },
+        ],
+      },
+      hour: { label: "Hour", required: true, min: 0, max: 23 },
+      minute: { label: "Minute", required: true, min: 0, max: 59 },
+      timezone: { label: "Timezone", required: true, help: "Use an IANA timezone." },
+    },
+  },
+};
+
+function defaultScheduleForMode(
+  mode: string,
+  hints: ManagementScheduleHints,
+): Record<string, unknown> {
+  const modeHint = hints[mode];
+  const preset = modeHint?.presets?.[0]?.schedule;
+  if (preset) {
+    return structuredClone(preset);
+  }
+
+  const next: Record<string, unknown> = { type: mode };
+  for (const [key, field] of Object.entries(modeHint?.fields ?? {})) {
+    if (field.options?.length) {
+      next[key] = field.options[0].value;
+      continue;
+    }
+    if (field.minimumInput !== undefined) {
+      next[key] =
+        field.inputUnit === "minutes" && field.payloadUnit === "seconds"
+          ? field.minimumInput * 60
+          : field.minimumInput;
+      continue;
+    }
+    if (field.min !== undefined) {
+      next[key] = field.min;
+      continue;
+    }
+    next[key] = key === "timezone" ? "UTC" : "";
+  }
+  return next;
+}
+
 function ScheduleInput({
   value,
   onChange,
+  hints,
 }: {
   value: unknown;
   onChange: (value: Record<string, unknown>) => void;
+  hints?: ManagementScheduleHints;
 }) {
+  const scheduleHints =
+    hints && Object.keys(hints).length > 0 ? hints : FALLBACK_SCHEDULE_HINTS;
+  const modes = Object.entries(scheduleHints);
+  const fallbackMode = modes[0]?.[0] ?? "interval";
   const schedule =
     value && typeof value === "object" && !Array.isArray(value)
       ? (value as Record<string, unknown>)
-      : { type: "interval", seconds: 3600 };
-  const type = String(schedule.type ?? "interval");
+      : defaultScheduleForMode(fallbackMode, scheduleHints);
+  const type =
+    typeof schedule.type === "string" && scheduleHints[schedule.type]
+      ? schedule.type
+      : fallbackMode;
+  const activeHint = scheduleHints[type] ?? {};
 
-  function update(patch: Record<string, unknown>) {
-    onChange({ ...schedule, ...patch });
+  function updateField(key: string, nextValue: unknown) {
+    onChange({ ...schedule, type, [key]: nextValue });
   }
 
   return (
@@ -121,81 +208,104 @@ function ScheduleInput({
         <label>Type</label>
         <select
           value={type}
-          onChange={(event) => {
-            const next = event.currentTarget.value;
-            if (next === "interval") onChange({ type: "interval", seconds: 3600 });
-            if (next === "daily") onChange({ type: "daily", hour: 9, minute: 0, timezone: "UTC" });
-            if (next === "weekly") onChange({ type: "weekly", weekday: 0, hour: 9, minute: 0, timezone: "UTC" });
-          }}
+          onChange={(event) =>
+            onChange(defaultScheduleForMode(event.currentTarget.value, scheduleHints))
+          }
         >
-          <option value="interval">Interval</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
+          {modes.map(([mode, modeHint]) => (
+            <option key={mode} value={mode}>
+              {modeHint.label ?? mode}
+            </option>
+          ))}
         </select>
       </div>
 
-      {type === "interval" ? (
-        <div className="field">
-          <label>Every N minutes</label>
-          <input
-            type="number"
-            min={1}
-            value={Math.max(1, Math.round(Number(schedule.seconds ?? 3600) / 60))}
-            onChange={(event) => update({ seconds: Number(event.currentTarget.value || 1) * 60 })}
-          />
+      {activeHint.presets?.length ? (
+        <div className="field" style={{ gridColumn: "1 / -1" }}>
+          <label>Quick choices</label>
+          <div className="actions">
+            {activeHint.presets.map((preset) => (
+              <button
+                className="button"
+                key={preset.label}
+                type="button"
+                onClick={() => onChange(structuredClone(preset.schedule))}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
-      {type === "weekly" ? (
-        <div className="field">
-          <label>Weekday</label>
-          <select
-            value={String(schedule.weekday ?? 0)}
-            onChange={(event) => update({ weekday: Number(event.currentTarget.value) })}
-          >
-            <option value="0">Monday</option>
-            <option value="1">Tuesday</option>
-            <option value="2">Wednesday</option>
-            <option value="3">Thursday</option>
-            <option value="4">Friday</option>
-            <option value="5">Saturday</option>
-            <option value="6">Sunday</option>
-          </select>
-        </div>
-      ) : null}
+      {Object.entries(activeHint.fields ?? {}).map(([key, fieldHint]) => {
+        const rawValue = schedule[key];
 
-      {type === "daily" || type === "weekly" ? (
-        <>
-          <div className="field">
-            <label>Hour</label>
+        if (fieldHint.options?.length) {
+          return (
+            <div className="field" key={key}>
+              <label>{fieldHint.label ?? key}</label>
+              <select
+                value={String(rawValue ?? fieldHint.options[0]?.value ?? "")}
+                onChange={(event) => {
+                  const option = fieldHint.options?.find(
+                    (candidate) => String(candidate.value) === event.currentTarget.value,
+                  );
+                  updateField(key, option?.value ?? event.currentTarget.value);
+                }}
+              >
+                {fieldHint.options.map((option) => (
+                  <option key={String(option.value)} value={String(option.value)}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              {fieldHint.help ? <span className="muted">{fieldHint.help}</span> : null}
+            </div>
+          );
+        }
+
+        const unitConverted =
+          fieldHint.inputUnit === "minutes" && fieldHint.payloadUnit === "seconds";
+        const numeric =
+          typeof rawValue === "number" ||
+          fieldHint.min !== undefined ||
+          fieldHint.max !== undefined ||
+          fieldHint.minimumInput !== undefined;
+
+        if (numeric) {
+          const displayNumber = unitConverted
+            ? Math.round(Number(rawValue ?? 0) / 60)
+            : Number(rawValue ?? fieldHint.minimumInput ?? fieldHint.min ?? 0);
+          return (
+            <div className="field" key={key}>
+              <label>{fieldHint.label ?? key}</label>
+              <input
+                type="number"
+                min={fieldHint.minimumInput ?? fieldHint.min}
+                max={fieldHint.max}
+                value={displayNumber}
+                onChange={(event) => {
+                  const entered = Number(event.currentTarget.value);
+                  updateField(key, unitConverted ? entered * 60 : entered);
+                }}
+              />
+              {fieldHint.help ? <span className="muted">{fieldHint.help}</span> : null}
+            </div>
+          );
+        }
+
+        return (
+          <div className="field" key={key}>
+            <label>{fieldHint.label ?? key}</label>
             <input
-              type="number"
-              min={0}
-              max={23}
-              value={String(schedule.hour ?? 9)}
-              onChange={(event) => update({ hour: Number(event.currentTarget.value) })}
+              value={String(rawValue ?? "")}
+              onChange={(event) => updateField(key, event.currentTarget.value)}
             />
+            {fieldHint.help ? <span className="muted">{fieldHint.help}</span> : null}
           </div>
-          <div className="field">
-            <label>Minute</label>
-            <input
-              type="number"
-              min={0}
-              max={59}
-              value={String(schedule.minute ?? 0)}
-              onChange={(event) => update({ minute: Number(event.currentTarget.value) })}
-            />
-          </div>
-          <div className="field">
-            <label>Timezone</label>
-            <input
-              value={String(schedule.timezone ?? "UTC")}
-              placeholder="Europe/Berlin"
-              onChange={(event) => update({ timezone: event.currentTarget.value })}
-            />
-          </div>
-        </>
-      ) : null}
+        );
+      })}
     </div>
   );
 }
@@ -258,12 +368,14 @@ function GenericItemInput({
   onChange,
   discordChannels,
   discordRoles,
+  scheduleHints,
 }: {
   field: ManagementField;
   value: unknown;
   onChange: (value: unknown) => void;
   discordChannels: DiscordChannelResource[];
   discordRoles: DiscordRoleResource[];
+  scheduleHints?: ManagementScheduleHints;
 }) {
   if (field.type === "boolean") {
     return (
@@ -327,6 +439,7 @@ function GenericItemInput({
         <label>{field.label}</label>
         <ScheduleInput
           value={value}
+          hints={scheduleHints}
           onChange={(schedule) => onChange(schedule)}
         />
       </div>
@@ -351,12 +464,14 @@ function CollectionEditor({
   onAction,
   discordChannels,
   discordRoles,
+  scheduleHints,
 }: {
   field: ManagementField;
   value: unknown;
   onAction?: CollectionAction;
   discordChannels: DiscordChannelResource[];
   discordRoles: DiscordRoleResource[];
+  scheduleHints?: ManagementScheduleHints;
 }) {
   const router = useRouter();
   const collection = field.collection as ManagementCollectionSchema | undefined | null;
@@ -507,6 +622,7 @@ function CollectionEditor({
                 }
                 discordChannels={discordChannels}
                 discordRoles={discordRoles}
+                scheduleHints={scheduleHints}
               />
             ))}
           </div>
@@ -655,6 +771,7 @@ function GenericField({
   onCollectionAction,
   discordChannels,
   discordRoles,
+  collectionScheduleHints,
 }: {
   field: ManagementField;
   value: unknown;
@@ -663,6 +780,7 @@ function GenericField({
   onCollectionAction?: CollectionAction;
   discordChannels: DiscordChannelResource[];
   discordRoles: DiscordRoleResource[];
+  collectionScheduleHints: Record<string, ManagementScheduleHints>;
 }) {
   if (field.type === "boolean") {
     const checked = Boolean(value);
@@ -776,6 +894,7 @@ function GenericField({
         onAction={onCollectionAction}
         discordChannels={discordChannels}
         discordRoles={discordRoles}
+        scheduleHints={collectionScheduleHints[field.configPath]}
       />
     );
   }
@@ -800,6 +919,7 @@ export function SchemaRenderer({
   onCollectionAction,
   discordChannels = [],
   discordRoles = [],
+  collectionScheduleHints = {},
 }: {
   schema: ManagementSchema;
   config: SkillConfiguration;
@@ -807,6 +927,7 @@ export function SchemaRenderer({
   onCollectionAction?: CollectionAction;
   discordChannels?: DiscordChannelResource[];
   discordRoles?: DiscordRoleResource[];
+  collectionScheduleHints?: Record<string, ManagementScheduleHints>;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Record<string, unknown>>(
@@ -898,6 +1019,7 @@ export function SchemaRenderer({
                     onCollectionAction={onCollectionAction}
                     discordChannels={discordChannels}
                     discordRoles={discordRoles}
+                    collectionScheduleHints={collectionScheduleHints}
                   />
                 );
               })}
