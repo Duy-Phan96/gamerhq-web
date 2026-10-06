@@ -1,6 +1,6 @@
 # GamerHQ Web
 
-> **Main platform:** [Duy-Phan96/GamerHQ](https://github.com/Duy-Phan96/GamerHQ). This repository is the user-facing web client, not a second GamerHQ backend.
+> **Current main platform implementation:** [Duy-Phan96/GamerHQ](https://github.com/Duy-Phan96/GamerHQ). GamerHQ is the first reference customer/default gaming consumer of the architecture, not the long-term platform boundary. This repository is the user-facing web client, not a second backend.
 
 User-facing web dashboard and Skill Marketplace for the GamerHQ Skill Platform.
 

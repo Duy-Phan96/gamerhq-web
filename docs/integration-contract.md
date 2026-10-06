@@ -192,3 +192,53 @@ Examples:
 
 When a web feature exposes a missing platform contract, define that contract in
 GamerHQ first, then consume it here.
+
+
+## Platform neutrality and GamerHQ as first customer
+
+The GamerHQ community is the first real consumer of the platform, not the
+platform itself.
+
+The long-term model is:
+
+```text
+Neutral Platform
+├── Runtime / SDK
+├── Host API
+├── Web dashboard
+├── Marketplace
+└── Skill ecosystem
+        ↑
+        │
+   GamerHQ
+   first reference customer
+```
+
+The web application must therefore avoid hard-coding GamerHQ-specific:
+
+- server names;
+- channel names;
+- categories;
+- roles;
+- gaming-only navigation assumptions;
+- Skill availability.
+
+GamerHQ may remain the default Gaming template and may also temporarily host
+platform support/community areas, but those are product choices rather than
+platform requirements.
+
+A future user should be able to sign in and manage unrelated Discord
+communities through the same dashboard.
+
+GamerHQ-specific defaults should eventually be expressed as templates and
+installed Skills, not as assumptions inside the generic renderer or API client.
+
+When a web feature needs behavior that only GamerHQ currently exposes, first ask
+whether that behavior belongs in:
+
+1. a reusable Skill;
+2. a generic host contract;
+3. a GamerHQ Gaming template;
+4. truly GamerHQ-specific presentation.
+
+Do not silently push GamerHQ-specific business logic into shared web code.
