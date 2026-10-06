@@ -72,6 +72,7 @@ export type ManagementCollectionSchema = {
   operations: ManagementCollectionOperations;
   itemFields: ManagementField[];
   itemIdPath: string;
+  itemIdPayloadKey: string;
   titlePath: string;
   statusPath?: string | null;
   summaryPath?: string | null;
@@ -129,3 +130,25 @@ export type SkillConfiguration = {
   revision: number;
   values: Record<string, unknown>;
 };
+
+
+export type ManagementCollectionOperationName =
+  | "create"
+  | "validate"
+  | "get"
+  | "update"
+  | "setActive"
+  | "deletePreview"
+  | "delete";
+
+export type ManagementCollectionActionResult =
+  | {
+      ok: true;
+      message: string;
+      data?: Record<string, unknown>;
+    }
+  | {
+      ok: false;
+      kind: "auth" | "validation" | "unsupported" | "error";
+      message: string;
+    };
