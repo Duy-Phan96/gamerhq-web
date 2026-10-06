@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
 import { getSession } from "../../lib/auth/session";
+import type { ServerSummary } from "../../lib/platform-types";
 import { createAuthorizedPlatformClient } from "../../lib/server-platform";
 
 export default async function ServersPage() {
@@ -10,7 +11,7 @@ export default async function ServersPage() {
     redirect("/login");
   }
 
-  let servers;
+  let servers: ServerSummary[];
   try {
     const { client } = await createAuthorizedPlatformClient(session);
     servers = await client.listServers();
