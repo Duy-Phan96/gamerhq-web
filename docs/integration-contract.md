@@ -126,8 +126,18 @@ GET Skill
 → revision-safe save
 ```
 
-A stale revision must surface as a review/reload state, not silently overwrite a
-newer Discord or web change.
+For document-style forms, optional schema document bindings describe the
+read path, write path, revision path and expected-revision payload key. The web
+client must derive the Management API payload from those bindings rather than
+hard-coding a Skill-specific shape.
+
+The save action re-checks the Discord session, guild authorization, current Skill
+state and current Management UI Schema on the server before calling the declared
+write contract.
+
+A stale revision is returned by the Host API as HTTP 409 with machine code
+`management_conflict`. The UI surfaces that as a reload/review state instead of
+silently overwriting a newer Discord or web change.
 
 ## Marketplace boundary
 
