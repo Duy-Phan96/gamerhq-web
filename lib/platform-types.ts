@@ -169,3 +169,12 @@ export type ManagementCollectionActionResult =
       kind: "auth" | "validation" | "unsupported" | "error";
       message: string;
     };
+
+
+export type SkillInstallResult =
+  | { ok: true; message: string }
+  | {
+      ok: false;
+      kind: "auth" | "unavailable" | "preview" | "error";
+      message: string;
+    };
