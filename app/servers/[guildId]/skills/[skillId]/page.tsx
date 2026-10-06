@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SchemaRenderer } from "../../../../../components/schema-renderer";
-import { progressionConfig, progressionSchema, recurringPostsConfig, recurringPostsSchema, skills } from "../../../../../lib/mock-platform";
+import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
+import { getSession } from "../../../../../lib/auth/session";
+import {
+  GamerHQApiError,
+  managementResponseToConfiguration,
+} from "../../../../../lib/gamerhq-api";
+import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
 
 export default async function SkillPage({
   params,
@@ -8,19 +15,57 @@ export default async function SkillPage({
   params: Promise<{ guildId: string; skillId: string }>;
 }) {
   const { guildId, skillId } = await params;
-  const skill = skills.find((item) => item.id === skillId) ?? skills[0];
-  const schemaEntry =
-    skill.id === "progression"
-      ? { schema: progressionSchema, config: progressionConfig }
-      : skill.id === "recurring-posts"
-        ? { schema: recurringPostsSchema, config: recurringPostsConfig }
-        : null;
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  let context: Awaited<ReturnType<typeof resolveAuthorizedServer>>;
+  try {
+    context = await resolveAuthorizedServer(session, guildId);
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      redirect("/login?error=session_expired");
+    }
+    throw error;
+  }
+
+  if (!context.server) {
+    redirect("/servers");
+  }
+
+  let skill;
+  try {
+    skill = await context.client.getSkill(guildId, skillId);
+  } catch (error) {
+    if (error instanceof GamerHQApiError && error.status === 404) {
+      redirect(`/servers/${guildId}/skills`);
+    }
+    throw error;
+  }
+
+  const schema = skill.managementSchemaAvailable
+    ? await context.client.getManagementSchema(guildId, skillId)
+    : null;
+
+  const config = schema
+    ? managementResponseToConfiguration(
+        await context.client.callManagement(
+          guildId,
+          skillId,
+          schema.readContract,
+          {},
+        ),
+      )
+    : null;
 
   return (
     <>
       <div className="row">
         <div>
-          <div className="eyebrow">{skill.official ? "Official GamerHQ Skill" : "Community Skill"}</div>
+          <div className="eyebrow">
+            {skill.source.kind === "built-in" ? "Built-in GamerHQ Skill" : "External Skill"}
+          </div>
           <h1>{skill.name}</h1>
           <p className="muted">{skill.description}</p>
         </div>
@@ -38,20 +83,27 @@ export default async function SkillPage({
       <section className="card section">
         <h2>Requested capabilities</h2>
         <div className="capabilities">
-          {skill.capabilities.map((capability) => <span className="badge" key={capability}>{capability}</span>)}
+          {skill.capabilities.map((capability) => (
+            <span className="badge" key={capability}>{capability}</span>
+          ))}
         </div>
+        {skill.missingCapabilities.length > 0 ? (
+          <p className="muted">
+            Missing host capabilities: {skill.missingCapabilities.join(", ")}
+          </p>
+        ) : null}
       </section>
 
       <section className="section">
         <div className="eyebrow">Generic configuration</div>
-        {schemaEntry ? (
-          <SchemaRenderer schema={schemaEntry.schema} config={schemaEntry.config} />
+        {schema && config ? (
+          <SchemaRenderer schema={schema} config={config} />
         ) : (
           <div className="card">
-            <h2>Schema not connected yet</h2>
+            <h2>No Management UI Schema</h2>
             <p className="muted">
-              This page intentionally has no custom per-Skill frontend. Once this Skill exposes Management UI Schema V1,
-              the same renderer will build its form.
+              This Skill does not currently expose a generic web configuration schema.
+              No Skill-specific React page is used as a fallback.
             </p>
           </div>
         )}
