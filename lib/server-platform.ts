@@ -35,3 +35,18 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
     client: new HttpGamerHQPlatformClient(baseUrl, trustedFetch),
   };
 }
+
+
+export async function resolveAuthorizedServer(
+  session: GamerHQSession,
+  guildId: string,
+) {
+  const context = await createAuthorizedPlatformClient(session);
+  if (!context.authorizedGuildIds.includes(guildId)) {
+    return { ...context, server: null };
+  }
+
+  const servers = await context.client.listServers();
+  const server = servers.find((item) => item.id === guildId) ?? null;
+  return { ...context, server };
+}

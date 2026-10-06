@@ -30,8 +30,8 @@ The first slice proves the information architecture before live backend wiring:
 - real server-side Discord OAuth entry with PKCE/state protection
 - user dashboard
 - My Servers backed by live Discord authorization + GamerHQ Host intersection
-- server dashboard
-- My Skills
+- server dashboard backed by live Host state
+- My Skills backed by live Runtime state
 - Marketplace
 - Available / Installed / Enabled / Configured / Healthy states
 - capability display
@@ -130,9 +130,9 @@ npm run build
 
 ## Next slices
 
-1. connect My Skills to real server-scoped state
-2. connect Skill detail and Management UI Schema to the Host API
-3. connect schema read/write calls with revision-safe save
+1. connect Skill detail and Management UI Schema to the Host API
+2. connect schema read/write calls with revision-safe save
+3. wire enable / disable through the Host API with explicit review UX
 4. connect Recurring Posts to Management UI Schema V1
 5. connect Marketplace/catalog state separately from Runtime registry state
 6. connect schema reads/writes to versioned Management APIs
