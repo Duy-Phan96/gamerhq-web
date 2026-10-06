@@ -43,6 +43,7 @@ The first slice proves the information architecture before live backend wiring:
 - reviewed enable / disable lifecycle control backed by live Runtime state
 - live generic collection Create / Validate / Edit / Pause-Resume / Delete flows
 - live Discord channel/role selectors driven by authorized Host resources
+- schema-driven schedule modes, presets and constraints loaded from Skill describe contracts
 - Progression as the first document-style schema-backed reference Skill
 - Recurring Posts as the second CRUD-collection reference Skill, without a custom React page
 
@@ -142,9 +143,8 @@ npm run build
 ## Next slices
 
 1. define host package deployment/orchestration for catalog Skills not present in a host
-2. add richer collection UX metadata where multiple real Skills need it
-3. improve resource filtering/display only when real Skills require more metadata
-4. expand Marketplace provenance/review metadata
+2. improve resource filtering/display only when real Skills require more metadata
+3. expand Marketplace provenance/review metadata
 
 
 ## Integration contract
@@ -242,3 +242,23 @@ runtime.
 
 After Add, Management APIs are available while the Skill is still disabled so
 the user can configure it before enabling execution.
+
+
+## Schema-driven schedule hints
+
+Collection Skills may declare a `describeContract` plus `scheduleHintsPath`.
+The server-side page calls that contract and follows the declared path before
+passing portable schedule metadata into the generic renderer.
+
+The renderer can use those hints for:
+
+- supported schedule modes;
+- human-readable mode and field labels;
+- quick presets;
+- numeric minimum/maximum values;
+- select options such as weekdays;
+- help text;
+- input/payload unit conversion such as minutes → seconds.
+
+The browser does not choose the describe contract or response path. Both come
+from the authoritative Management UI Schema.

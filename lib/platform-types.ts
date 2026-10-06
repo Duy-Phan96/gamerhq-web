@@ -78,6 +78,7 @@ export type ManagementCollectionOperations = {
   listContract: string;
   createContract: string;
   getContract?: string | null;
+  describeContract?: string | null;
   validateContract?: string | null;
   updateContract?: string | null;
   setActiveContract?: string | null;
@@ -90,11 +91,38 @@ export type ManagementCollectionSchema = {
   itemFields: ManagementField[];
   itemIdPath: string;
   itemIdPayloadKey: string;
+  itemReadPath?: string | null;
+  scheduleHintsPath?: string | null;
   titlePath: string;
   statusPath?: string | null;
   summaryPath?: string | null;
   maxItems?: number | null;
 };
+
+export type ManagementSchedulePreset = {
+  label: string;
+  schedule: Record<string, unknown>;
+};
+
+export type ManagementScheduleFieldHint = {
+  label?: string;
+  required?: boolean;
+  help?: string;
+  min?: number;
+  max?: number;
+  minimumInput?: number;
+  inputUnit?: string;
+  payloadUnit?: string;
+  options?: Array<{ value: string | number; label: string }>;
+};
+
+export type ManagementScheduleModeHint = {
+  label?: string;
+  presets?: ManagementSchedulePreset[];
+  fields?: Record<string, ManagementScheduleFieldHint>;
+};
+
+export type ManagementScheduleHints = Record<string, ManagementScheduleModeHint>;
 
 export type ManagementField = {
   key: string;

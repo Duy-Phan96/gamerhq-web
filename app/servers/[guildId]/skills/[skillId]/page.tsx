@@ -14,8 +14,21 @@ import {
   managementResponseToConfiguration,
   type SkillDetail,
 } from "../../../../../lib/gamerhq-api";
-import type { ManagementFieldType, ManagementSchema } from "../../../../../lib/platform-types";
+import type {
+  ManagementFieldType,
+  ManagementScheduleHints,
+  ManagementSchema,
+} from "../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+
+function valueAtPath(value: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((current, part) => {
+    if (!current || typeof current !== "object" || Array.isArray(current)) {
+      return undefined;
+    }
+    return (current as Record<string, unknown>)[part];
+  }, value);
+}
 
 function schemaUsesFieldType(schema: ManagementSchema, type: ManagementFieldType) {
   return schema.sections.some((section) =>
@@ -87,6 +100,43 @@ export default async function SkillPage({
       ? await context.client.listDiscordRoles(guildId)
       : [];
 
+  const collectionScheduleHints: Record<string, ManagementScheduleHints> = {};
+  if (schema && config) {
+    const hintBindings = schema.sections.flatMap((section) =>
+      section.fields.flatMap((field) => {
+        const collection = field.collection;
+        const describeContract = collection?.operations.describeContract;
+        const scheduleHintsPath = collection?.scheduleHintsPath;
+        return field.type === "collection" &&
+          collection &&
+          describeContract &&
+          scheduleHintsPath
+          ? [{
+              collectionPath: field.configPath,
+              describeContract,
+              scheduleHintsPath,
+            }]
+          : [];
+      }),
+    );
+
+    await Promise.all(
+      hintBindings.map(async (binding) => {
+        const response = await context.client.callManagement(
+          guildId,
+          skillId,
+          binding.describeContract,
+          {},
+        );
+        const candidate = valueAtPath(response, binding.scheduleHintsPath);
+        if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+          collectionScheduleHints[binding.collectionPath] =
+            candidate as ManagementScheduleHints;
+        }
+      }),
+    );
+  }
+
   const saveDocumentAction =
     schema?.document?.writePath && config
       ? saveManagementDocument.bind(null, guildId, skillId, config.revision)
@@ -148,6 +198,7 @@ export default async function SkillPage({
             onCollectionAction={collectionAction}
             discordChannels={discordChannels}
             discordRoles={discordRoles}
+            collectionScheduleHints={collectionScheduleHints}
           />
         ) : schema && !skill.state.installed ? (
           <div className="card">
