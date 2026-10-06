@@ -4,6 +4,8 @@ import { DiscordSessionExpiredError } from "../../../../../../lib/auth/discord-g
 import { getSession } from "../../../../../../lib/auth/session";
 import { getMarketplaceEntry } from "../../../../../../lib/marketplace/catalog";
 import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
+import { AddSkillButton } from "./add-skill-button";
+import { installMarketplaceSkill } from "./actions";
 
 const capabilityDescriptions: Record<string, string> = {
   "storage.skill": "Store configuration and state inside this Skill's isolated storage namespace.",
@@ -49,6 +51,8 @@ export default async function MarketplaceSkillPage({
   const runtimeSkills = await context.client.listSkills(guildId);
   const runtime = runtimeSkills.find((skill) => skill.id === entry.id) ?? null;
   const installed = Boolean(runtime?.state.installed);
+  const reviewedCapabilities = runtime?.capabilities ?? entry.capabilities;
+  const installAction = installMarketplaceSkill.bind(null, guildId, skillId);
 
   return (
     <>
@@ -97,7 +101,7 @@ export default async function MarketplaceSkillPage({
         </p>
 
         <div className="section">
-          {entry.capabilities.map((capability) => (
+          {reviewedCapabilities.map((capability) => (
             <div className="row" key={capability}>
               <strong>{capability}</strong>
               <span className="muted">
@@ -128,15 +132,25 @@ export default async function MarketplaceSkillPage({
             This catalog entry is a preview and cannot be added yet.
           </p>
         ) : (
-          <>
-            <p className="muted">
-              Capability review is ready. The platform does not yet expose a package-install contract,
-              so this screen intentionally does not fake an installation.
-            </p>
-            <button className="button primary" disabled>
-              Add to server — install contract required
-            </button>
-          </>
+          runtime ? (
+            <>
+              <p className="muted">
+                This Skill package is available in the current host deployment but has not been
+                added to this Discord server yet.
+              </p>
+              <AddSkillButton action={installAction} skillName={entry.name} />
+            </>
+          ) : (
+            <>
+              <p className="muted">
+                This Skill is in the Marketplace catalog, but its package is not installed in the
+                current host deployment yet. Add-to-Server cannot download arbitrary code at runtime.
+              </p>
+              <button className="button primary" disabled>
+                Host package unavailable
+              </button>
+            </>
+          )
         )}
       </section>
     </>
