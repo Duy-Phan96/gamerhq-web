@@ -38,8 +38,9 @@ The first slice proves the information architecture before live backend wiring:
 - generic Management UI Schema V1 renderer backed by live schema/read contracts
 - live revision-safe Review / Confirm save flow
 - reviewed enable / disable lifecycle control backed by live Runtime state
-- Progression as the first schema-backed reference Skill
-- Recurring Posts intentionally shown without a custom page until its schema is connected
+- live generic collection Create / Validate / Edit / Pause-Resume / Delete flows
+- Progression as the first document-style schema-backed reference Skill
+- Recurring Posts as the second CRUD-collection reference Skill, without a custom React page
 
 ## Architecture boundary
 
@@ -136,10 +137,10 @@ npm run build
 
 ## Next slices
 
-1. complete generic collection create/edit/pause/delete actions
-2. add live Discord channel/role option contracts for schema selectors
-3. replace remaining mock Marketplace presentation with a distinct catalog source
-4. implement installation capability review
+1. add live Discord channel/role option contracts for schema selectors
+2. replace remaining mock Marketplace presentation with a distinct catalog source
+3. implement installation capability review
+4. add richer collection UX metadata where multiple real Skills need it
 
 
 ## Integration contract
@@ -176,3 +177,15 @@ Collection-driven Skills can declare CRUD operations and item field types in
 Management UI Schema V1. The web renderer uses those contracts to build the
 list/create/edit/pause/delete affordances; it does not encode Recurring Posts
 business rules.
+
+
+## Collection operation security
+
+Collection actions do not accept arbitrary Management contract IDs from browser
+code. The server action receives a collection path plus a symbolic operation,
+reloads the authoritative Management UI Schema, resolves the declared contract
+server-side, and only then calls the GamerHQ Host API.
+
+Item identity is also schema-driven: `itemIdPath` reads the ID from returned
+items while `itemIdPayloadKey` controls how that ID is sent back to public
+Management APIs.

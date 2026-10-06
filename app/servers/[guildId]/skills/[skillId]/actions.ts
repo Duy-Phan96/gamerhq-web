@@ -5,10 +5,60 @@ import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guil
 import { getSession } from "../../../../../lib/auth/session";
 import { GamerHQApiError } from "../../../../../lib/gamerhq-api";
 import type {
+  ManagementCollectionActionResult,
+  ManagementCollectionOperationName,
   ManagementSaveResult,
+  ManagementSchema,
   SkillLifecycleResult,
 } from "../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+
+function findCollectionField(schema: ManagementSchema, collectionPath: string) {
+  for (const section of schema.sections) {
+    for (const field of section.fields) {
+      if (
+        field.type === "collection" &&
+        field.configPath === collectionPath &&
+        field.collection
+      ) {
+        return field;
+      }
+    }
+  }
+  return null;
+}
+
+function collectionContract(
+  schema: ManagementSchema,
+  collectionPath: string,
+  operation: ManagementCollectionOperationName,
+) {
+  const field = findCollectionField(schema, collectionPath);
+  const collection = field?.collection;
+  if (!collection) {
+    return null;
+  }
+
+  const contracts = collection.operations;
+  const contract =
+    operation === "create"
+      ? contracts.createContract
+      : operation === "validate"
+        ? contracts.validateContract
+        : operation === "get"
+          ? contracts.getContract
+          : operation === "update"
+            ? contracts.updateContract
+            : operation === "setActive"
+              ? contracts.setActiveContract
+              : operation === "deletePreview"
+                ? contracts.deletePreviewContract
+                : operation === "delete"
+                  ? contracts.deleteContract
+                  : null;
+
+  return contract ? { field, collection, contract } : null;
+}
 
 function setValueAtPath(
   target: Record<string, unknown>,
@@ -207,6 +257,125 @@ export async function setSkillEnabledAction(
       ok: false,
       kind: "error",
       message: "GamerHQ could not change this Skill right now.",
+    };
+  }
+}
+
+
+export async function runCollectionOperation(
+  guildId: string,
+  skillId: string,
+  collectionPath: string,
+  operation: ManagementCollectionOperationName,
+  payload: Record<string, unknown>,
+): Promise<ManagementCollectionActionResult> {
+  const session = await getSession();
+  if (!session) {
+    return {
+      ok: false,
+      kind: "auth",
+      message: "Your GamerHQ session expired. Sign in again before changing this collection.",
+    };
+  }
+
+  try {
+    const context = await resolveAuthorizedServer(session, guildId);
+    if (!context.server) {
+      return {
+        ok: false,
+        kind: "auth",
+        message: "You are not authorized to manage this GamerHQ server.",
+      };
+    }
+
+    const skill = await context.client.getSkill(guildId, skillId);
+    if (!skill.state.enabled) {
+      return {
+        ok: false,
+        kind: "unsupported",
+        message: "Enable this Skill before changing its collection data.",
+      };
+    }
+
+    const schema = await context.client.getManagementSchema(guildId, skillId);
+    if (!schema) {
+      return {
+        ok: false,
+        kind: "unsupported",
+        message: "This Skill does not expose a Management UI Schema.",
+      };
+    }
+
+    const binding = collectionContract(schema, collectionPath, operation);
+    if (!binding) {
+      return {
+        ok: false,
+        kind: "unsupported",
+        message: "This collection does not expose the requested operation.",
+      };
+    }
+
+    const result = await context.client.callManagement(
+      guildId,
+      skillId,
+      binding.contract,
+      payload,
+    );
+
+    revalidatePath(`/servers/${guildId}`);
+    revalidatePath(`/servers/${guildId}/skills`);
+    revalidatePath(`/servers/${guildId}/skills/${skillId}`);
+
+    return {
+      ok: true,
+      message:
+        operation === "create"
+          ? "Item created successfully."
+          : operation === "update"
+            ? "Item updated successfully."
+            : operation === "setActive"
+              ? "Item status updated successfully."
+              : operation === "delete"
+                ? "Item deleted successfully."
+                : operation === "deletePreview"
+                  ? "Delete preview loaded."
+                  : operation === "validate"
+                    ? "Preview validated successfully."
+                    : "Operation completed successfully.",
+      data: result,
+    };
+  } catch (error) {
+    if (error instanceof DiscordSessionExpiredError) {
+      return {
+        ok: false,
+        kind: "auth",
+        message: "Your Discord session expired. Sign in again before continuing.",
+      };
+    }
+
+    if (error instanceof GamerHQApiError) {
+      if (
+        error.status === 400 &&
+        (error.code === "management_rejected" || error.code === "invalid_request")
+      ) {
+        return {
+          ok: false,
+          kind: "validation",
+          message: error.message,
+        };
+      }
+
+      return {
+        ok: false,
+        kind: "error",
+        message: error.message,
+      };
+    }
+
+    return {
+      ok: false,
+      kind: "error",
+      message: "GamerHQ could not complete this collection operation.",
     };
   }
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { SchemaRenderer } from "../../../../../components/schema-renderer";
 import { SkillEnableControl } from "../../../../../components/skill-enable-control";
 import {
+  runCollectionOperation,
   saveManagementDocument,
   setSkillEnabledAction,
 } from "./actions";
@@ -71,6 +72,7 @@ export default async function SkillPage({
       ? saveManagementDocument.bind(null, guildId, skillId, config.revision)
       : undefined;
   const lifecycleAction = setSkillEnabledAction.bind(null, guildId, skillId);
+  const collectionAction = runCollectionOperation.bind(null, guildId, skillId);
 
   return (
     <>
@@ -123,6 +125,7 @@ export default async function SkillPage({
             schema={schema}
             config={config}
             onSaveDocument={saveDocumentAction}
+            onCollectionAction={collectionAction}
           />
         ) : schema && !skill.state.enabled ? (
           <div className="card">

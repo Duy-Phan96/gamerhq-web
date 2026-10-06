@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
+  ManagementCollectionActionResult,
+  ManagementCollectionOperationName,
   ManagementCollectionSchema,
   ManagementField,
   ManagementSaveResult,
@@ -13,6 +15,12 @@ import type {
 type SaveDocumentAction = (
   draft: Record<string, unknown>,
 ) => Promise<ManagementSaveResult>;
+
+type CollectionAction = (
+  collectionPath: string,
+  operation: ManagementCollectionOperationName,
+  payload: Record<string, unknown>,
+) => Promise<ManagementCollectionActionResult>;
 
 function valueAtPath(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, part) => {
@@ -63,14 +71,153 @@ function displayValue(value: unknown) {
   return text.length > 120 ? text.slice(0, 117) + "..." : text;
 }
 
-function GenericItemInput({ field }: { field: ManagementField }) {
+
+function defaultValueForField(field: ManagementField): unknown {
+  if (field.type === "boolean") return true;
+  if (field.type === "integer") return field.minimum ?? 0;
+  if (field.type === "schedule") return { type: "interval", seconds: 3600 };
+  if (field.type === "multi_select") return [];
+  return "";
+}
+
+function buildItemDraft(
+  fields: ManagementField[],
+  source?: Record<string, unknown>,
+) {
+  let draft: Record<string, unknown> = {};
+  for (const field of fields) {
+    const existing = source ? valueAtPath(source, field.configPath) : undefined;
+    draft = setValueAtPath(
+      draft,
+      field.configPath,
+      existing === undefined ? defaultValueForField(field) : existing,
+    );
+  }
+  return draft;
+}
+
+function ScheduleInput({
+  value,
+  onChange,
+}: {
+  value: unknown;
+  onChange: (value: Record<string, unknown>) => void;
+}) {
+  const schedule =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : { type: "interval", seconds: 3600 };
+  const type = String(schedule.type ?? "interval");
+
+  function update(patch: Record<string, unknown>) {
+    onChange({ ...schedule, ...patch });
+  }
+
+  return (
+    <div className="fields">
+      <div className="field">
+        <label>Type</label>
+        <select
+          value={type}
+          onChange={(event) => {
+            const next = event.currentTarget.value;
+            if (next === "interval") onChange({ type: "interval", seconds: 3600 });
+            if (next === "daily") onChange({ type: "daily", hour: 9, minute: 0, timezone: "UTC" });
+            if (next === "weekly") onChange({ type: "weekly", weekday: 0, hour: 9, minute: 0, timezone: "UTC" });
+          }}
+        >
+          <option value="interval">Interval</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+        </select>
+      </div>
+
+      {type === "interval" ? (
+        <div className="field">
+          <label>Every N minutes</label>
+          <input
+            type="number"
+            min={1}
+            value={Math.max(1, Math.round(Number(schedule.seconds ?? 3600) / 60))}
+            onChange={(event) => update({ seconds: Number(event.currentTarget.value || 1) * 60 })}
+          />
+        </div>
+      ) : null}
+
+      {type === "weekly" ? (
+        <div className="field">
+          <label>Weekday</label>
+          <select
+            value={String(schedule.weekday ?? 0)}
+            onChange={(event) => update({ weekday: Number(event.currentTarget.value) })}
+          >
+            <option value="0">Monday</option>
+            <option value="1">Tuesday</option>
+            <option value="2">Wednesday</option>
+            <option value="3">Thursday</option>
+            <option value="4">Friday</option>
+            <option value="5">Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </div>
+      ) : null}
+
+      {type === "daily" || type === "weekly" ? (
+        <>
+          <div className="field">
+            <label>Hour</label>
+            <input
+              type="number"
+              min={0}
+              max={23}
+              value={String(schedule.hour ?? 9)}
+              onChange={(event) => update({ hour: Number(event.currentTarget.value) })}
+            />
+          </div>
+          <div className="field">
+            <label>Minute</label>
+            <input
+              type="number"
+              min={0}
+              max={59}
+              value={String(schedule.minute ?? 0)}
+              onChange={(event) => update({ minute: Number(event.currentTarget.value) })}
+            />
+          </div>
+          <div className="field">
+            <label>Timezone</label>
+            <input
+              value={String(schedule.timezone ?? "UTC")}
+              placeholder="Europe/Berlin"
+              onChange={(event) => update({ timezone: event.currentTarget.value })}
+            />
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function GenericItemInput({
+  field,
+  value,
+  onChange,
+}: {
+  field: ManagementField;
+  value: unknown;
+  onChange: (value: unknown) => void;
+}) {
   if (field.type === "boolean") {
     return (
       <div className="field">
         <label>{field.label}</label>
         <label className="checkbox">
-          <input type="checkbox" defaultChecked />
-          <span>Enabled</span>
+          <input
+            type="checkbox"
+            checked={Boolean(value)}
+            onChange={(event) => onChange(event.currentTarget.checked)}
+          />
+          <span>{Boolean(value) ? "Enabled" : "Disabled"}</span>
         </label>
       </div>
     );
@@ -80,7 +227,13 @@ function GenericItemInput({ field }: { field: ManagementField }) {
     return (
       <div className="field">
         <label>{field.label}</label>
-        <input type="number" min={field.minimum ?? undefined} max={field.maximum ?? undefined} />
+        <input
+          type="number"
+          value={String(value ?? "")}
+          min={field.minimum ?? undefined}
+          max={field.maximum ?? undefined}
+          onChange={(event) => onChange(Number(event.currentTarget.value))}
+        />
       </div>
     );
   }
@@ -89,30 +242,36 @@ function GenericItemInput({ field }: { field: ManagementField }) {
     return (
       <div className="field">
         <label>{field.label}</label>
-        <textarea placeholder={field.description ?? undefined} />
+        <textarea
+          value={String(value ?? "")}
+          placeholder={field.description ?? undefined}
+          onChange={(event) => onChange(event.currentTarget.value)}
+        />
       </div>
     );
   }
 
-  if (field.type === "discord_channel") {
+  if (field.type === "discord_channel" || field.type === "discord_role") {
     return (
       <div className="field">
         <label>{field.label}</label>
-        <input placeholder="Discord channel ID" />
-        <span className="muted">Live channel options will be supplied by a future host resource contract.</span>
+        <input
+          value={String(value ?? "")}
+          placeholder={field.type === "discord_channel" ? "Discord channel ID" : "Discord role ID"}
+          onChange={(event) => onChange(event.currentTarget.value)}
+        />
       </div>
     );
   }
 
   if (field.type === "schedule") {
     return (
-      <div className="field">
+      <div className="field" style={{ gridColumn: "1 / -1" }}>
         <label>{field.label}</label>
-        <select defaultValue="interval">
-          <option value="interval">Interval</option>
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-        </select>
+        <ScheduleInput
+          value={value}
+          onChange={(schedule) => onChange(schedule)}
+        />
       </div>
     );
   }
@@ -120,15 +279,39 @@ function GenericItemInput({ field }: { field: ManagementField }) {
   return (
     <div className="field">
       <label>{field.label}</label>
-      <input placeholder={field.description ?? undefined} />
+      <input
+        value={String(value ?? "")}
+        placeholder={field.description ?? undefined}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      />
     </div>
   );
 }
 
-function CollectionEditor({ field, value }: { field: ManagementField; value: unknown }) {
-  const [creating, setCreating] = useState(false);
+function CollectionEditor({
+  field,
+  value,
+  onAction,
+}: {
+  field: ManagementField;
+  value: unknown;
+  onAction?: CollectionAction;
+}) {
+  const router = useRouter();
   const collection = field.collection as ManagementCollectionSchema | undefined | null;
   const items = Array.isArray(value) ? value : [];
+  const [editor, setEditor] = useState<{
+    mode: "create" | "edit";
+    itemId?: unknown;
+    draft: Record<string, unknown>;
+  } | null>(null);
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState<ManagementCollectionActionResult | null>(null);
+  const [deleteState, setDeleteState] = useState<{
+    itemId: unknown;
+    title: string;
+    preview?: Record<string, unknown>;
+  } | null>(null);
 
   if (!collection) {
     return (
@@ -141,7 +324,73 @@ function CollectionEditor({ field, value }: { field: ManagementField; value: unk
     );
   }
 
-  const ops = collection.operations;
+  const collectionSchema = collection;
+  const ops = collectionSchema.operations;
+
+  function identityPayload(itemId: unknown) {
+    return { [collectionSchema.itemIdPayloadKey]: itemId };
+  }
+
+  async function execute(
+    operation: ManagementCollectionOperationName,
+    payload: Record<string, unknown>,
+  ) {
+    if (!onAction) {
+      return {
+        ok: false,
+        kind: "unsupported",
+        message: "Live collection actions are not connected.",
+      } satisfies ManagementCollectionActionResult;
+    }
+
+    setPending(true);
+    setResult(null);
+    try {
+      const next = await onAction(field.configPath, operation, payload);
+      setResult(next);
+      if (next.ok && ["create", "update", "setActive", "delete"].includes(operation)) {
+        setEditor(null);
+        if (operation === "delete") setDeleteState(null);
+        router.refresh();
+      }
+      return next;
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function previewDraft() {
+    if (!editor || !ops.validateContract) return;
+    const payload = {
+      ...(editor.mode === "edit" && editor.itemId !== undefined
+        ? identityPayload(editor.itemId)
+        : {}),
+      ...editor.draft,
+    };
+    await execute("validate", payload);
+  }
+
+  async function saveDraft() {
+    if (!editor) return;
+    const payload = {
+      ...(editor.mode === "edit" && editor.itemId !== undefined
+        ? identityPayload(editor.itemId)
+        : {}),
+      ...editor.draft,
+    };
+    await execute(editor.mode === "create" ? "create" : "update", payload);
+  }
+
+  async function beginDelete(itemId: unknown, title: string) {
+    if (!ops.deletePreviewContract) {
+      setDeleteState({ itemId, title });
+      return;
+    }
+    const preview = await execute("deletePreview", identityPayload(itemId));
+    if (preview.ok) {
+      setDeleteState({ itemId, title, preview: preview.data });
+    }
+  }
 
   return (
     <div className="field" style={{ gridColumn: "1 / -1" }}>
@@ -149,31 +398,111 @@ function CollectionEditor({ field, value }: { field: ManagementField; value: unk
         <div>
           <label>{field.label}</label>
           <div className="muted">
-            {items.length}{collection.maxItems ? " / " + collection.maxItems : ""} configured
+            {items.length}{collectionSchema.maxItems ? " / " + collectionSchema.maxItems : ""} configured
           </div>
         </div>
-        <button className="button primary" onClick={() => setCreating((value) => !value)}>
-          {creating ? "Close" : "Create"}
+        <button
+          className="button primary"
+          disabled={!onAction || pending}
+          onClick={() =>
+            setEditor((current) =>
+              current?.mode === "create"
+                ? null
+                : { mode: "create", draft: buildItemDraft(collectionSchema.itemFields) },
+            )
+          }
+        >
+          {editor?.mode === "create" ? "Close" : "Create"}
         </button>
       </div>
 
-      {creating ? (
+      {editor ? (
         <div className="card section">
           <div className="row">
             <div>
-              <div className="eyebrow">Generic create flow</div>
-              <h3>New item</h3>
+              <div className="eyebrow">Generic {editor.mode} flow</div>
+              <h3>{editor.mode === "create" ? "New item" : "Edit item"}</h3>
             </div>
-            <span className="badge">{ops.createContract}</span>
+            <span className="badge">
+              {editor.mode === "create" ? ops.createContract : ops.updateContract}
+            </span>
           </div>
+
           <div className="fields">
-            {collection.itemFields.map((itemField) => (
-              <GenericItemInput key={itemField.configPath} field={itemField} />
+            {collectionSchema.itemFields.map((itemField) => (
+              <GenericItemInput
+                key={itemField.configPath}
+                field={itemField}
+                value={valueAtPath(editor.draft, itemField.configPath)}
+                onChange={(nextValue) =>
+                  setEditor((current) =>
+                    current
+                      ? {
+                          ...current,
+                          draft: setValueAtPath(current.draft, itemField.configPath, nextValue),
+                        }
+                      : current,
+                  )
+                }
+              />
             ))}
           </div>
+
           <div className="actions section">
-            {ops.validateContract ? <button className="button">Preview / Validate</button> : null}
-            <button className="button primary">Review create</button>
+            {ops.validateContract ? (
+              <button className="button" disabled={pending} onClick={previewDraft}>
+                {pending ? "Working..." : "Preview / Validate"}
+              </button>
+            ) : null}
+            <button
+              className="button primary"
+              disabled={pending || (editor.mode === "edit" && !ops.updateContract)}
+              onClick={saveDraft}
+            >
+              {pending
+                ? "Saving..."
+                : editor.mode === "create"
+                  ? "Create item"
+                  : "Save changes"}
+            </button>
+            <button className="button" disabled={pending} onClick={() => setEditor(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {result ? (
+        <div className="card section">
+          <strong>{result.ok ? "Done" : "Could not complete operation"}</strong>
+          <p className="muted">{result.message}</p>
+          {result.ok && result.data ? (
+            <pre className="collection">{JSON.stringify(result.data, null, 2)}</pre>
+          ) : null}
+        </div>
+      ) : null}
+
+      {deleteState ? (
+        <div className="card section">
+          <h3>Delete {deleteState.title}?</h3>
+          <p className="muted">
+            The Skill's delete-preview contract has been checked when available.
+            Confirming will call only the delete contract declared by this collection schema.
+          </p>
+          {deleteState.preview ? (
+            <pre className="collection">{JSON.stringify(deleteState.preview, null, 2)}</pre>
+          ) : null}
+          <div className="actions">
+            <button
+              className="button primary"
+              disabled={pending || !ops.deleteContract}
+              onClick={() => execute("delete", identityPayload(deleteState.itemId))}
+            >
+              {pending ? "Deleting..." : "Confirm delete"}
+            </button>
+            <button className="button" disabled={pending} onClick={() => setDeleteState(null)}>
+              Cancel
+            </button>
           </div>
         </div>
       ) : null}
@@ -184,39 +513,72 @@ function CollectionEditor({ field, value }: { field: ManagementField; value: unk
         ) : (
           <div className="grid">
             {items.map((item, index) => {
-              const title = String(valueAtPath(item, collection.titlePath) ?? "Item " + (index + 1));
-              const status = collection.statusPath
-                ? String(valueAtPath(item, collection.statusPath) ?? "")
+              const itemRecord =
+                item && typeof item === "object" && !Array.isArray(item)
+                  ? (item as Record<string, unknown>)
+                  : {};
+              const itemId = valueAtPath(itemRecord, collectionSchema.itemIdPath);
+              const title = String(valueAtPath(itemRecord, collectionSchema.titlePath) ?? "Item " + (index + 1));
+              const status = collectionSchema.statusPath
+                ? String(valueAtPath(itemRecord, collectionSchema.statusPath) ?? "")
                 : "";
-              const summary = collection.summaryPath
-                ? String(valueAtPath(item, collection.summaryPath) ?? "")
+              const summary = collectionSchema.summaryPath
+                ? String(valueAtPath(itemRecord, collectionSchema.summaryPath) ?? "")
                 : "";
-              const active = Boolean(valueAtPath(item, "active"));
+              const active = Boolean(valueAtPath(itemRecord, "active"));
 
               return (
-                <div className="card" key={String(valueAtPath(item, collection.itemIdPath) ?? index)}>
+                <div className="card" key={String(itemId ?? index)}>
                   <div className="row">
                     <strong>{title}</strong>
                     {status ? <span className={"badge " + (active ? "success" : "warning")}>{status}</span> : null}
                   </div>
                   {summary ? <p className="muted">{summary}</p> : null}
                   <div className="actions">
-                    {ops.getContract && ops.updateContract ? <button className="button">Edit</button> : null}
-                    {ops.setActiveContract ? <button className="button">{active ? "Pause" : "Resume"}</button> : null}
-                    {ops.deletePreviewContract && ops.deleteContract ? <button className="button">Delete</button> : null}
+                    {ops.getContract && ops.updateContract && itemId !== undefined ? (
+                      <button
+                        className="button"
+                        disabled={pending}
+                        onClick={() =>
+                          setEditor({
+                            mode: "edit",
+                            itemId,
+                            draft: buildItemDraft(collectionSchema.itemFields, itemRecord),
+                          })
+                        }
+                      >
+                        Edit
+                      </button>
+                    ) : null}
+                    {ops.setActiveContract && itemId !== undefined ? (
+                      <button
+                        className="button"
+                        disabled={pending}
+                        onClick={() =>
+                          execute("setActive", {
+                            ...identityPayload(itemId),
+                            active: !active,
+                          })
+                        }
+                      >
+                        {active ? "Pause" : "Resume"}
+                      </button>
+                    ) : null}
+                    {ops.deleteContract && itemId !== undefined ? (
+                      <button
+                        className="button"
+                        disabled={pending}
+                        onClick={() => beginDelete(itemId, title)}
+                      >
+                        Delete
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-      </div>
-
-      <div className="capabilities">
-        <span className="badge">list: {ops.listContract}</span>
-        <span className="badge">create: {ops.createContract}</span>
-        {ops.updateContract ? <span className="badge">update: {ops.updateContract}</span> : null}
-        {ops.deleteContract ? <span className="badge">delete: {ops.deleteContract}</span> : null}
       </div>
     </div>
   );
@@ -227,11 +589,13 @@ function GenericField({
   value,
   editable,
   onChange,
+  onCollectionAction,
 }: {
   field: ManagementField;
   value: unknown;
   editable: boolean;
   onChange: (value: unknown) => void;
+  onCollectionAction?: CollectionAction;
 }) {
   if (field.type === "boolean") {
     const checked = Boolean(value);
@@ -342,7 +706,7 @@ function GenericField({
   }
 
   if (field.type === "collection") {
-    return <CollectionEditor field={field} value={value} />;
+    return <CollectionEditor field={field} value={value} onAction={onCollectionAction} />;
   }
 
   return (
@@ -362,10 +726,12 @@ export function SchemaRenderer({
   schema,
   config,
   onSaveDocument,
+  onCollectionAction,
 }: {
   schema: ManagementSchema;
   config: SkillConfiguration;
   onSaveDocument?: SaveDocumentAction;
+  onCollectionAction?: CollectionAction;
 }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Record<string, unknown>>(
@@ -454,6 +820,7 @@ export function SchemaRenderer({
                       );
                       setSaveResult(null);
                     }}
+                    onCollectionAction={onCollectionAction}
                   />
                 );
               })}
