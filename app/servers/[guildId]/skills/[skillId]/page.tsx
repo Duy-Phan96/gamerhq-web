@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SchemaRenderer } from "../../../../../components/schema-renderer";
+import { saveManagementDocument } from "./actions";
 import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../lib/auth/session";
 import {
@@ -60,6 +61,11 @@ export default async function SkillPage({
       )
     : null;
 
+  const saveDocumentAction =
+    schema?.document?.writePath && config
+      ? saveManagementDocument.bind(null, guildId, skillId, config.revision)
+      : undefined;
+
   return (
     <>
       <div className="row">
@@ -98,7 +104,11 @@ export default async function SkillPage({
       <section className="section">
         <div className="eyebrow">Generic configuration</div>
         {schema && config ? (
-          <SchemaRenderer schema={schema} config={config} />
+          <SchemaRenderer
+            schema={schema}
+            config={config}
+            onSaveDocument={saveDocumentAction}
+          />
         ) : schema && !skill.state.enabled ? (
           <div className="card">
             <h2>Enable this Skill to configure it</h2>
