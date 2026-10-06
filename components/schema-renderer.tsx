@@ -32,7 +32,12 @@ function GenericField({
     return (
       <div className="field">
         <label>{field.label}</label>
-        <input\n          type="number"\n          defaultValue={Number(value ?? 0)}\n          min={field.minimum ?? undefined}\n          max={field.maximum ?? undefined}\n        />
+        <input
+          type="number"
+          defaultValue={Number(value ?? 0)}
+          min={field.minimum ?? undefined}
+          max={field.maximum ?? undefined}
+        />
       </div>
     );
   }
