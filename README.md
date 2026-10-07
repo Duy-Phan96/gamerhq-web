@@ -144,8 +144,7 @@ npm run build
 
 ## Next slices
 
-1. define host package deployment/orchestration for catalog Skills not present in a host
-2. improve resource filtering/display only when real Skills require more metadata
+1. improve resource filtering/display only when real Skills require more metadata
 
 
 ## Integration contract
@@ -244,6 +243,12 @@ separate from Runtime enable/disable.
 The Add action succeeds only when the Skill package is already present in the
 current host deployment. It never downloads arbitrary Marketplace code at
 runtime.
+
+The GamerHQ Host now owns the reviewed package-deployment boundary for external
+Skills. Approved executable packages are represented by immutable reviewed pins
+in the Host release/deployment flow, validated before image/release work. The
+web application does not install packages and does not become a second package
+registry.
 
 After Add, Management APIs are available while the Skill is still disabled so
 the user can configure it before enabling execution.
