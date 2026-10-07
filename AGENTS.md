@@ -2,12 +2,100 @@
 
 This repository owns the GamerHQ web client and web UX. It consumes public GamerHQ Host/API contracts and must not become a second source of truth for Skill installation, enablement or Skill-owned configuration.
 
-## Repository ownership and handoffs
+## Repository ownership
 
-This repository owns only the GamerHQ web client and web UX.
+One repository = one autonomous worker / one clear responsibility.
+
+### REPOSITORY OWNERSHIP
+
+Repository:
+`Duy-Phan96/gamerhq-web`
+
+This project owns:
+- Discord login and session UX;
+- My Servers, server dashboard, My Skills and Marketplace UI;
+- schema-driven Skill configuration rendering;
+- browser/BFF interaction patterns;
+- the typed client for public GamerHQ Host/API contracts;
+- this repository's issues, branches, pull requests, tests, CI, versioning, releases and documentation.
+
+This project does NOT own:
+- `Duy-Phan96/GamerHQ` Host/Runtime/SDK internals or production infrastructure;
+- any `gamerhq-skill-*` implementation;
+- another repository's release process, branches, PRs or internal architecture.
+
+External public contracts consumed:
+- GamerHQ Host Web API;
+- Management UI Schema;
+- versioned Management APIs and Runtime/Skill lifecycle state exposed through public Host contracts.
+
+Other repositories currently required:
+- GamerHQ only as the provider of the public Host/API contracts consumed by this client.
+
+Outstanding handoffs:
+- none unless a web feature requires a missing upstream public contract.
+
+## Handoffs instead of cross-repository changes
 
 - Release the web application independently.
-- Consume public GamerHQ Host/API contracts; do not modify GamerHQ Host or Skill repositories from this project.
-- If a required Host API is missing, document the need and produce a handoff prompt for the GamerHQ repository.
-- The receiving repository decides if and how to implement the requested public contract.
+- Consume public GamerHQ Host/API contracts; never modify GamerHQ Host or Skill repositories from this project.
+- Read-only inspection of external public contracts, released versions, immutable commits and compatibility documentation is allowed.
+- If a required Host/Runtime/SDK or Skill contract is missing, finish all possible web work, identify the exact blocker and stop at a handoff.
+- The receiving repository owns its architecture and implementation decision.
 - Do not create a second source of truth for Host/Skill state.
+
+Use this handoff shape when another repository must change:
+
+```text
+HANDOFF REQUIRED
+
+FROM REPOSITORY:
+Duy-Phan96/gamerhq-web
+
+TARGET REPOSITORY:
+<owning repository>
+
+PROBLEM:
+<missing public capability or contract>
+
+WHY THIS BELONGS TO THE TARGET:
+<ownership / architecture boundary>
+
+REQUESTED OUTCOME:
+<required public behavior or contract>
+
+CURRENT CONTRACT / VERSION:
+<relevant API/schema/runtime version>
+
+ACCEPTANCE CRITERIA:
+- ...
+
+COMPATIBILITY / MIGRATION CONSTRAINTS:
+- ...
+
+SECURITY / CAPABILITY IMPACT:
+- ...
+
+NON-GOALS:
+- ...
+
+SOURCE PROJECT STATUS:
+<what is complete here and what remains blocked>
+
+WHEN COMPLETE:
+<released version / immutable commit / API this repo should consume>
+```
+
+## Independent releases
+
+A green gamerhq-web PR means this repository may be ready for review/release. It does not mean the GamerHQ production server should update.
+
+Use release states such as:
+- READY FOR REVIEW
+- READY FOR RELEASE
+- RELEASED
+- BLOCKED BY HANDOFF
+- WAITING FOR PUBLIC CONTRACT
+- COMPATIBLE WITH HOST API / SCHEMA VERSION
+
+Do not coordinate or control another repository's release lifecycle from this project.
