@@ -2,13 +2,13 @@
 
 ## Project ownership
 
-**GamerHQ is the main platform project.**
+**GamerHQ owns the Host / Runtime / SDK repository.**
 
 Repository:
 
 `Duy-Phan96/GamerHQ`
 
-It owns:
+It owns its public and private Host-side architecture, including:
 
 - Discord host integration;
 - Skill Runtime / SDK;
@@ -17,10 +17,10 @@ It owns:
 - Skill health;
 - capabilities;
 - Management UI Schema;
-- Skill-owned configuration;
+- Skill-owned configuration routing;
 - versioned Management API routing.
 
-**gamerhq-web is a web client project.**
+**gamerhq-web is an independent web client repository.**
 
 Repository:
 
@@ -39,9 +39,19 @@ It owns:
 
 It must not become a second source of truth.
 
+Neither repository owns the other's internal implementation or release lifecycle.
+
 ## Communication boundary
 
-The intended direction is:
+The intended dependency direction is:
+
+```text
+public GamerHQ Host/API contract
+    ↓
+gamerhq-web
+```
+
+At runtime the request path is:
 
 ```text
 gamerhq-web
@@ -57,11 +67,11 @@ Skill Management APIs
 Skill-owned configuration
 ```
 
-The web project must never import private Python Skill code.
+The web project must never import private Python Skill code or Host internals.
 
 ## API client
 
-`lib/gamerhq-api.ts` mirrors the GamerHQ Host Web API V1 contract.
+`lib/gamerhq-api.ts` mirrors the public GamerHQ Host Web API V1 contract.
 
 It supports:
 
@@ -141,9 +151,9 @@ silently overwriting a newer Discord or web change.
 
 ## Marketplace boundary
 
-The first Runtime API lists Skills installed in the GamerHQ host deployment.
+The current Runtime API exposes Skills available in the Host deployment.
 
-A future Marketplace catalog is separate.
+A Marketplace catalog is a separate concern.
 
 Keep these concepts distinct:
 
@@ -168,29 +178,23 @@ Management UI Schema version is:
 `1`
 
 Changing either shape incompatibly requires a new version rather than silently
-breaking the other repository.
+breaking the consumer.
+
+The Host and web client release independently. Compatibility is expressed through
+public contract versions, released versions and immutable commits, not by a central
+cross-repository release controller.
 
 ## Local prototype mode
 
-Until the HTTP transport and Discord OAuth BFF are connected, the web UI may use
-typed mock data.
+Until a required public integration is available, the web UI may use typed mock data
+for explicitly prototype-only surfaces.
 
 Mock data must remain behind the same platform concepts and must not introduce
-web-only business rules.
+web-only business rules or pretend that an unavailable upstream contract exists.
 
 ## Handoff rule
 
-Changes that require new authoritative behavior belong first in GamerHQ.
-
-Examples:
-
-- new Skill capability;
-- new Runtime state;
-- different enablement semantics;
-- new Management API;
-- new schema field type.
-
-Changes that only affect presentation belong in gamerhq-web.
+Changes that affect only presentation belong in gamerhq-web.
 
 Examples:
 
@@ -200,9 +204,28 @@ Examples:
 - responsive navigation;
 - form UX.
 
-When a web feature exposes a missing platform contract, define that contract in
-GamerHQ first, then consume it here.
+If a web feature requires authoritative behavior that the current public Host/API
+contract does not provide, gamerhq-web must not implement that behavior inside
+GamerHQ or another Skill repository.
 
+Instead:
+
+1. finish everything possible inside gamerhq-web;
+2. describe the missing public contract and why it is required;
+3. produce a `HANDOFF REQUIRED` prompt for the repository that owns that contract;
+4. stop the cross-repository portion of the work;
+5. consume the released public contract only after the owning repository provides it.
+
+Examples of upstream-owned requirements include:
+
+- new Skill capability;
+- new Runtime state;
+- different enablement semantics;
+- new Management API;
+- new schema field type.
+
+The handoff specifies the required public outcome and compatibility constraints.
+The receiving repository owns the implementation decision.
 
 ## Platform neutrality and GamerHQ as first customer
 
@@ -250,5 +273,8 @@ whether that behavior belongs in:
 2. a generic host contract;
 3. a GamerHQ Gaming template;
 4. truly GamerHQ-specific presentation.
+
+If the answer points outside gamerhq-web, create a handoff rather than modifying
+that repository from this project.
 
 Do not silently push GamerHQ-specific business logic into shared web code.
