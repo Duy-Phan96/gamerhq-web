@@ -331,6 +331,35 @@ function DiscordResourceSelect({
     ? channels.some((item) => item.id === current)
     : roles.some((item) => item.id === current);
 
+  const channelGroups = useMemo(() => {
+    const sorted = [...channels].sort((left, right) => {
+      const leftCategory = left.categoryName ?? "";
+      const rightCategory = right.categoryName ?? "";
+      const categoryOrder = leftCategory.localeCompare(rightCategory);
+      if (categoryOrder !== 0) return categoryOrder;
+      if (left.position !== right.position) return left.position - right.position;
+      return left.name.localeCompare(right.name);
+    });
+
+    const grouped = new Map<string, DiscordChannelResource[]>();
+    for (const channel of sorted) {
+      const key = channel.categoryName ?? "No category";
+      const group = grouped.get(key) ?? [];
+      group.push(channel);
+      grouped.set(key, group);
+    }
+    return Array.from(grouped.entries());
+  }, [channels]);
+
+  const sortedRoles = useMemo(
+    () =>
+      [...roles].sort((left, right) => {
+        if (left.position !== right.position) return right.position - left.position;
+        return left.name.localeCompare(right.name);
+      }),
+    [roles],
+  );
+
   return (
     <div className="field">
       <label>{field.label}</label>
@@ -344,12 +373,16 @@ function DiscordResourceSelect({
           <option value={current}>Unavailable ({current})</option>
         ) : null}
         {channelMode
-          ? channels.map((channel) => (
-              <option key={channel.id} value={channel.id}>
-                {(channel.categoryName ? channel.categoryName + " / " : "") + "#" + channel.name}
-              </option>
+          ? channelGroups.map(([categoryName, categoryChannels]) => (
+              <optgroup key={categoryName} label={categoryName}>
+                {categoryChannels.map((channel) => (
+                  <option key={channel.id} value={channel.id}>
+                    {"#" + channel.name + (channel.kind ? " · " + channel.kind : "")}
+                  </option>
+                ))}
+              </optgroup>
             ))
-          : roles.map((role) => (
+          : sortedRoles.map((role) => (
               <option key={role.id} value={role.id}>
                 {role.name +
                   (role.isDefault ? " (@everyone)" : "") +
@@ -358,6 +391,11 @@ function DiscordResourceSelect({
             ))}
       </select>
       {field.description ? <span className="muted">{field.description}</span> : null}
+      <span className="muted">
+        {channelMode
+          ? "Channels are grouped by category and shown in Discord order."
+          : "Roles are shown from highest to lowest Discord position."}
+      </span>
     </div>
   );
 }
