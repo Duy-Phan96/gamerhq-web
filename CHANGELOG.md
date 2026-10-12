@@ -26,17 +26,24 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - project status, strategic roadmap and documentation index;
 - deterministic npm lockfile and `npm ci` baseline;
 - automated authentication, authorization, Marketplace and management-policy tests;
+- direct server-action coverage for absent sessions, unauthorized guilds and successful revalidation paths;
 - ESLint Core Web Vitals and TypeScript quality gate;
-- contribution and release-governance guidance.
+- contribution and release-governance guidance;
+- self-hosted Next.js standalone Docker baseline with loopback-only Compose example;
+- public minimal `/api/health` liveness endpoint carrying the accepted web release identifier;
+- deployment, rollback and manual release-acceptance documentation;
+- reusable web release checklist.
 
 ### Changed
 
 - the user dashboard now aggregates live Host-backed Skill totals instead of mock counters;
 - primary navigation now contains only globally valid routes and no longer assumes a hard-coded guild;
 - Progression is represented as its reviewed external package rather than built-in Host code;
-- server actions route schema, lifecycle and Marketplace decisions through tested pure policy helpers;
+- server actions route schema, lifecycle and Marketplace decisions through tested policy and orchestration helpers;
+- the Host API client avoids TypeScript parameter properties so the lightweight Node test runner can load it directly;
 - the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
-- CI now requires install, lint, typecheck, tests and production build.
+- CI now requires install, lint, typecheck, tests, production build, production-container build and container health smoke test;
+- all local environment-file variants are ignored except the committed `.env.example` template.
 
 ### Fixed
 
@@ -50,9 +57,12 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - regression coverage protects session encryption, token tampering, minimum secret length and constant-time equality behavior;
 - regression coverage protects Discord owner, Administrator and Manage Server authorization policy;
+- server-action tests verify missing sessions and unauthorized guilds fail before Host reads or writes;
 - schema-declared Management contracts remain server-resolved rather than browser-selected;
 - preview-only Marketplace entries remain non-installable;
-- lifecycle tests protect configure-before-enable and missing-capability blocks.
+- lifecycle tests protect configure-before-enable and missing-capability blocks;
+- the deployment topology keeps the application container on loopback behind an HTTPS reverse proxy and reaches the Host API through a private network;
+- production credentials remain runtime-only and excluded from Docker build context and source control.
 
 ## Release process
 

@@ -1,0 +1,39 @@
+services:
+  gamerhq-web:
+    build:
+      context: .
+      args:
+        GAMERHQ_WEB_VERSION: ${GAMERHQ_WEB_VERSION:-local}
+    image: gamerhq-web:${GAMERHQ_WEB_VERSION:-local}
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      GAMERHQ_WEB_VERSION: ${GAMERHQ_WEB_VERSION:-local}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - gamerhq-private
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/api/health')
+          .then((response) => { if (!response.ok) process.exit(1); })
+          .catch(() => process.exit(1));
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    stop_grace_period: 20s
+
+networks:
+  gamerhq-private:
+    external: true
+    name: ${GAMERHQ_PRIVATE_NETWORK:?Set GAMERHQ_PRIVATE_NETWORK to the existing private Host network}

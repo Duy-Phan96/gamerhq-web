@@ -8,21 +8,21 @@
 
 `gamerhq-web` is the user-facing web client for the GamerHQ Skill Platform. It allows Discord administrators to authenticate, choose manageable servers, inspect and add Host-available Skills, configure them through declarative schemas, and control their lifecycle.
 
-The project is an **advanced Alpha / functional platform prototype**.
+The project is an **advanced Alpha with a reproducible self-hosted deployment baseline**.
 
-The core workflow is live rather than mock-driven, dependencies are reproducible, and the repository now enforces install, lint, typecheck, regression tests and production build in CI. Authentication, Discord authorization, Marketplace provenance, Management contract selection and Skill lifecycle policies have focused automated coverage.
+The core workflow is live rather than mock-driven. Dependencies are reproducible, and CI validates install, lint, typecheck, regression tests, the Next.js production build, the production container and its liveness endpoint. Authentication, Discord authorization, Marketplace provenance, Management contract selection, server-action boundaries and Skill lifecycle policies have focused automated coverage.
 
-The remaining work is primarily operational:
+The remaining work is primarily owner-controlled release acceptance:
 
-- direct server-action integration coverage for missing sessions and unauthorized guilds;
 - repository-level protection of `main`;
-- deployment-target selection;
-- deployment, rollback and acceptance documentation;
+- production domain, reverse proxy and private Docker-network configuration;
+- controlled Discord/Host acceptance in the target environment;
+- rollback rehearsal;
 - the first reviewed and tagged Web Alpha release.
 
 The immediate strategy remains:
 
-> Stabilize and release the existing core workflow before adding new platform surfaces.
+> Accept and release the existing core workflow before adding new platform surfaces.
 
 ## Repository responsibility
 
@@ -85,7 +85,9 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - server-side Discord guild lookup;
 - owner, Administrator and Manage Server permission checks;
 - server-side intersection with guilds connected to the GamerHQ Host;
-- per-request reauthorization for guild-scoped writes.
+- per-request reauthorization for guild-scoped writes;
+- tested rejection of absent sessions before guild resolution;
+- tested rejection of unauthorized guild contexts before Host reads or writes.
 
 ### Live platform integration
 
@@ -110,6 +112,7 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - tested server-side collection-contract resolution;
 - tested schema-driven document payload construction;
 - tested lifecycle and Host-error policies;
+- tested route revalidation after successful configuration, lifecycle and collection writes;
 - Progression as a document-style reference Skill;
 - Recurring Posts as a collection-style reference Skill.
 
@@ -122,7 +125,8 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - external package entries record immutable provenance;
 - Progression and Recurring Posts reflect accepted Host `main` package availability;
 - Awin Affiliate is visible only as a reviewed preview until an accepted Host release includes it;
-- catalog availability and provenance rules are documented and tested.
+- catalog availability and provenance rules are documented and tested;
+- Marketplace install authorization and affected-route revalidation are tested.
 
 ### Engineering baseline
 
@@ -133,8 +137,24 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - regression coverage for OAuth return paths, session cryptography and Discord management permissions;
 - regression coverage for Marketplace catalog and install policy;
 - regression coverage for Management contract routing, payloads, conflicts and lifecycle policy;
-- production build validation;
+- regression coverage for server-action session, authorization and revalidation boundaries;
+- Next.js production build validation;
+- production Docker image build validation;
+- production-container liveness smoke test;
 - read-only CI permissions in the final workflow.
+
+### Deployment baseline
+
+- Next.js standalone production output;
+- multi-stage non-root Docker image;
+- loopback-only Compose example;
+- explicit private Host-network requirement;
+- minimal no-cache `/api/health` liveness endpoint;
+- runtime release identifier;
+- production environment template without real credentials;
+- documented HTTPS reverse-proxy boundary;
+- documented manual acceptance and rollback procedure;
+- release checklist with explicit decision states.
 
 ### Documentation and governance
 
@@ -145,13 +165,11 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - Marketplace catalog governance;
 - contribution and pull-request workflow;
 - Unreleased changelog baseline;
-- concrete GitHub Issues for dependency, branch-protection, deployment and remaining test work.
+- deployment and rollback guide;
+- reusable release checklist;
+- concrete GitHub Issues for dependency, branch-protection and release acceptance work.
 
 ## Incomplete or provisional areas
-
-### Direct server-action integration tests
-
-Pure policy decisions are covered. Direct tests for absent sessions, unauthorized guild contexts and optional Next.js revalidation verification remain tracked in Issue #35.
 
 ### Repository settings
 
@@ -161,9 +179,11 @@ The complete Web Checks gate exists, but `main` is not yet protected by reposito
 
 The placeholder pages still exist in source code, but they are no longer presented as mature primary-navigation features. No account-preference or public Skill-submission scope has been approved.
 
-### Deployment and release
+### Deployment acceptance and first release
 
-No production deployment target has been accepted. Deployment, rollback, acceptance and the first tagged Web Alpha release are tracked in Issue #34.
+The first deployment topology and rollback process are documented and validated at container level. The production domain, exact reverse-proxy configuration, private Host network, Discord production callback, manual environment acceptance and first immutable tag remain tracked in Issue #34.
+
+No production deployment or tagged GitHub release has been completed.
 
 ### Dependency maintenance
 
@@ -173,15 +193,15 @@ ESLint 9.39.5 is pinned because the official Next.js 16.3.8 plugin chain is not 
 
 | Dimension | Rating | Assessment |
 | --- | ---: | --- |
-| Product maturity | 2/5 | Functional advanced Alpha; not yet deployed or release-operational |
+| Product maturity | 3/5 | Advanced Alpha with a reproducible image; no accepted live release yet |
 | Architecture | 4/5 | Clear Host/web/Skill boundaries and generic schema model |
 | Feature completeness | 4/5 | Primary management workflow exists; deferred surfaces remain intentionally out of scope |
-| Documentation | 4/5 | Product, contracts, status, roadmap, contribution and changelog are documented; deployment remains |
-| Code quality | 4/5 | Strict types, lint gate and tested policy modules; renderer complexity remains technical debt |
-| Testing | 3/5 | Critical pure policies are covered; direct server-action integration remains |
-| CI/CD | 3/5 | Deterministic install, lint, typecheck, tests and build; no deployment/release automation yet |
-| Security | 4/5 | Strong boundaries and targeted regression coverage; production acceptance still required |
-| Deployment | 1/5 | No accepted production target, rollback drill or live acceptance yet |
+| Documentation | 4/5 | Product, contracts, status, roadmap, contribution, deployment, rollback and release gates are documented |
+| Code quality | 4/5 | Strict types, lint gate and tested policy/action modules; renderer complexity remains technical debt |
+| Testing | 4/5 | Critical auth, Marketplace, Management, lifecycle and action boundaries are covered |
+| CI/CD | 4/5 | Deterministic checks plus production-image and health validation; no automatic production deployment |
+| Security | 4/5 | Strong boundaries and targeted regression coverage; live environment acceptance remains |
+| Deployment | 2/5 | Reproducible container and rollback procedure exist; domain, infrastructure and rehearsal remain |
 | User experience | 3/5 | Coherent core flow and safe navigation; real-user usability testing remains |
 | Business readiness | 2/5 | Clear value proposition; no controlled beta or operating evidence yet |
 
@@ -193,25 +213,21 @@ ESLint 9.39.5 is pinned because the official Next.js 16.3.8 plugin chain is not 
 
 ## Highest-impact weaknesses
 
-1. No accepted deployment and rollback baseline.
+1. No accepted live deployment, rollback rehearsal or tagged Web release.
 2. `main` does not yet enforce required checks through repository settings.
-3. Direct server-action authorization integration coverage is incomplete.
-4. No tagged Web release or controlled-beta acceptance evidence exists.
+3. Production domain, reverse proxy and private Host-network values remain owner decisions.
+4. No controlled-beta or real-user acceptance evidence exists.
 5. `components/schema-renderer.tsx` remains a large concentration of UI behavior.
 
 ## Current risks and technical debt
 
-### P1 — Production and release baseline
+### P1 — Production acceptance and first release
 
-Issue #34 must resolve the hosting target, Host API connectivity, HTTPS, OAuth callback, secrets, smoke tests, deployment and rollback before external testing.
+Issue #34 must complete the domain, Host API connectivity, HTTPS, OAuth callback, secrets, manual smoke tests, rollback rehearsal and accepted tag before external testing.
 
 ### P1 — Branch protection
 
 Issue #33 requires owner configuration so failing or unreviewed changes cannot reach `main`.
-
-### P1 — Direct action integration coverage
-
-Issue #35 retains the smaller remaining tests for absent sessions and unauthorized guild contexts.
 
 ### P2 — ESLint 10 compatibility
 
@@ -230,15 +246,16 @@ Continue:
 - server-side authorization;
 - Catalog/Runtime separation;
 - capability transparency;
-- independent repository releases and handoffs.
+- independent repository releases and handoffs;
+- immutable, explicitly accepted web deployments.
 
 Change now:
 
 - configure branch protection;
-- finish direct server-action integration tests;
-- decide and document the deployment target;
+- select the production domain and private network values;
+- configure the reverse proxy and Discord production callback;
 - rehearse deployment and rollback;
-- publish the first reviewed Alpha release.
+- publish the first reviewed Alpha release only after manual acceptance.
 
 Postpone:
 
@@ -247,14 +264,15 @@ Postpone:
 - AI Skill Builder;
 - enterprise multi-tenant features;
 - broad analytics;
-- complex account preferences.
+- complex account preferences;
+- multi-instance deployment until a single accepted instance has operating evidence.
 
 ## Current execution order
 
-1. Complete the remaining direct server-action integration slice in #35.
-2. Apply the owner repository rule in #33.
-3. Resolve deployment architecture and acceptance in #34.
-4. Prepare the first tagged Web Alpha release.
+1. Apply the owner repository rule in Issue #33.
+2. Configure the controlled environment described in Issue #34.
+3. Perform the manual acceptance and rollback rehearsal.
+4. Prepare and publish the first tagged Web Alpha release.
 5. Revisit renderer decomposition and ESLint 10 maintenance after the Alpha baseline.
 
 ## Status vocabulary
@@ -263,7 +281,10 @@ Use these states in project reports:
 
 - `READY FOR REVIEW`
 - `READY FOR RELEASE`
+- `READY FOR MANUAL ACCEPTANCE`
+- `ACCEPTED FOR RELEASE`
 - `RELEASED`
+- `ROLLED BACK`
 - `BLOCKED BY HANDOFF`
 - `WAITING FOR PUBLIC CONTRACT`
 - `COMPATIBLE WITH HOST API / SCHEMA VERSION`
