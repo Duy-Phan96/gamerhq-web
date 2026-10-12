@@ -11,6 +11,7 @@ Use this index to find the current project direction and the stable technical co
 
 - [Integration Contract](integration-contract.md) — ownership boundaries and public Host/API dependency model.
 - [Authentication Boundary](authentication.md) — Discord OAuth, session and authorization design.
+- [Marketplace Catalog Governance](marketplace-catalog.md) — catalog ownership, provenance, availability rules and synchronization workflow.
 
 ## Working rules
 
