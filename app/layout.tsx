@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "GamerHQ",
-  description: "GamerHQ Skill Platform prototype",
+  title: "GamerHQ Web",
+  description: "Manage Discord servers and Skills from the GamerHQ dashboard.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -13,14 +13,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="shell">
           <aside className="sidebar">
-            <div className="brand">GamerHQ</div>
-            <nav className="nav">
+            <Link className="brand" href="/">GamerHQ</Link>
+            <nav className="nav" aria-label="Primary navigation">
               <Link href="/dashboard">Overview</Link>
               <Link href="/servers">My Servers</Link>
-              <Link href="/servers/gamerhq/skills/marketplace">Marketplace</Link>
-              <Link href="/account">Account</Link>
-              <Link href="/developer">Developer</Link>
             </nav>
+            <p className="muted" style={{ fontSize: 12, lineHeight: 1.5, marginTop: 20 }}>
+              Choose a server to open its Skills and Marketplace.
+            </p>
           </aside>
           <main className="main">{children}</main>
         </div>
