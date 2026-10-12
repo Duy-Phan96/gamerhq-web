@@ -1,7 +1,9 @@
-import { DiscordSessionExpiredError } from "./auth/discord-guilds";
-import type { GamerHQSession } from "./auth/session";
-import { GamerHQApiError } from "./gamerhq-api";
-import type { GamerHQPlatformClient } from "./gamerhq-api";
+import { DiscordSessionExpiredError } from "./auth/discord-guilds.ts";
+import type { GamerHQSession } from "./auth/session.ts";
+import {
+  GamerHQApiError,
+  type GamerHQPlatformClient,
+} from "./gamerhq-api.ts";
 import {
   buildManagementDocumentPayload,
   collectionApiFailure,
@@ -9,13 +11,13 @@ import {
   managementSaveApiFailure,
   resolveCollectionBinding,
   skillLifecyclePreflight,
-} from "./management-policy";
-import type { MarketplaceCatalogEntry } from "./marketplace/catalog";
+} from "./management-policy.ts";
+import type { MarketplaceCatalogEntry } from "./marketplace/catalog.ts";
 import {
   installedSkillPreflight,
   marketplaceCatalogPreflight,
   marketplaceInstallApiFailure,
-} from "./marketplace/install-policy";
+} from "./marketplace/install-policy.ts";
 import type {
   ManagementCollectionActionResult,
   ManagementCollectionOperationName,
@@ -23,7 +25,7 @@ import type {
   ServerSummary,
   SkillInstallResult,
   SkillLifecycleResult,
-} from "./platform-types";
+} from "./platform-types.ts";
 
 export type AuthorizedServerActionContext = {
   server: ServerSummary | null;
