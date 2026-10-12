@@ -28,6 +28,14 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Validate deployment Compose
+        env:
+          GAMERHQ_PRIVATE_NETWORK: gamerhq-ci-private
+          GAMERHQ_WEB_VERSION: ci-${{ github.sha }}
+        run: |
+          cp .env.example .env.production
+          trap 'rm -f .env.production' EXIT
+          docker compose -f docker-compose.example.yml config --quiet
       - name: Build production container
         run: >-
           docker build
@@ -46,6 +54,7 @@ jobs:
             if response=$(curl --fail --silent http://127.0.0.1:3000/api/health); then
               echo "$response" | grep --fixed-strings '"status":"ok"'
               echo "$response" | grep --fixed-strings '"service":"gamerhq-web"'
+              echo "$response" | grep --fixed-strings "\"version\":\"ci-${GITHUB_SHA}\""
               exit 0
             fi
             sleep 1
