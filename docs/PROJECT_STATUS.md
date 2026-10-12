@@ -10,7 +10,7 @@
 
 The project is an **advanced Alpha with a reproducible self-hosted deployment baseline**.
 
-The core workflow is live rather than mock-driven. Dependencies are reproducible, and CI validates install, lint, typecheck, regression tests, the Next.js production build, the production container and its liveness endpoint. Authentication, Discord authorization, Marketplace provenance, Management contract selection, server-action boundaries and Skill lifecycle policies have focused automated coverage.
+The core workflow is live rather than mock-driven. Dependencies are reproducible, and CI validates install, lint, typecheck, regression tests, the Next.js production build, the production container, its liveness/security boundary and a container-side private Host preflight. Authentication, Discord authorization, Marketplace provenance, Management contract selection, server-action boundaries and Skill lifecycle policies have focused automated coverage.
 
 The remaining work is primarily owner-controlled release acceptance:
 
@@ -133,14 +133,16 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - committed npm lockfile and deterministic `npm ci` installation;
 - ESLint Core Web Vitals and TypeScript rules with zero-warning enforcement;
 - strict TypeScript checking;
-- dependency-free TypeScript tests through Node's built-in test runner;
+- dependency-free TypeScript/JavaScript tests through Node's built-in test runner;
 - regression coverage for OAuth return paths, session cryptography and Discord management permissions;
 - regression coverage for Marketplace catalog and install policy;
 - regression coverage for Management contract routing, payloads, conflicts and lifecycle policy;
 - regression coverage for server-action session, authorization and revalidation boundaries;
+- regression coverage for production environment validation, Host authentication rejection and empty-scope response policy;
 - Next.js production build validation;
 - production Docker image build validation;
-- production-container liveness smoke test;
+- production-container liveness and security-header smoke test;
+- production-container preflight against an isolated private-network Host mock;
 - read-only CI permissions in the final workflow.
 
 ### Deployment baseline
@@ -150,11 +152,14 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - loopback-only Compose example;
 - explicit private Host-network requirement;
 - minimal no-cache `/api/health` liveness endpoint;
+- private owner-run `scripts/production-preflight.mjs` command;
 - runtime release identifier;
 - production environment template without real credentials;
 - documented HTTPS reverse-proxy boundary;
 - documented manual acceptance and rollback procedure;
 - release checklist with explicit decision states.
+
+The production preflight validates configuration, rejects loopback Host origins and placeholder release identities, verifies that invalid Host credentials receive HTTP 401, and confirms that an authenticated empty guild scope returns no server data. It is not a public readiness endpoint and does not replace manual OAuth, guild, Skill or rollback acceptance.
 
 ### Documentation and governance
 
@@ -181,7 +186,7 @@ The placeholder pages still exist in source code, but they are no longer present
 
 ### Deployment acceptance and first release
 
-The first deployment topology and rollback process are documented and validated at container level. The production domain, exact reverse-proxy configuration, private Host network, Discord production callback, manual environment acceptance and first immutable tag remain tracked in Issue #34.
+The first deployment topology, private container preflight and rollback process are documented and validated in CI. The production domain, exact reverse-proxy configuration, accepted private Host network, Discord production callback, manual environment acceptance and first immutable tag remain tracked in Issue #34.
 
 No production deployment or tagged GitHub release has been completed.
 
@@ -198,10 +203,10 @@ ESLint 9.39.5 is pinned because the official Next.js 16.3.8 plugin chain is not 
 | Feature completeness | 4/5 | Primary management workflow exists; deferred surfaces remain intentionally out of scope |
 | Documentation | 4/5 | Product, contracts, status, roadmap, contribution, deployment, rollback and release gates are documented |
 | Code quality | 4/5 | Strict types, lint gate and tested policy/action modules; renderer complexity remains technical debt |
-| Testing | 4/5 | Critical auth, Marketplace, Management, lifecycle and action boundaries are covered |
-| CI/CD | 4/5 | Deterministic checks plus production-image and health validation; no automatic production deployment |
+| Testing | 4/5 | Critical auth, Marketplace, Management, lifecycle, action and production-preflight boundaries are covered |
+| CI/CD | 4/5 | Deterministic checks, image build, liveness/security checks and private-network preflight; no automatic production deployment |
 | Security | 4/5 | Strong boundaries and targeted regression coverage; live environment acceptance remains |
-| Deployment | 2/5 | Reproducible container and rollback procedure exist; domain, infrastructure and rehearsal remain |
+| Deployment | 2/5 | Reproducible container, preflight and rollback procedure exist; domain, infrastructure and rehearsal remain |
 | User experience | 3/5 | Coherent core flow and safe navigation; real-user usability testing remains |
 | Business readiness | 2/5 | Clear value proposition; no controlled beta or operating evidence yet |
 
@@ -223,7 +228,7 @@ ESLint 9.39.5 is pinned because the official Next.js 16.3.8 plugin chain is not 
 
 ### P1 — Production acceptance and first release
 
-Issue #34 must complete the domain, Host API connectivity, HTTPS, OAuth callback, secrets, manual smoke tests, rollback rehearsal and accepted tag before external testing.
+Issue #34 must complete the domain, Host API connectivity, HTTPS, OAuth callback, secrets, owner-run preflight, manual smoke tests, rollback rehearsal and accepted tag before external testing.
 
 ### P1 — Branch protection
 
@@ -254,6 +259,7 @@ Change now:
 - configure branch protection;
 - select the production domain and private network values;
 - configure the reverse proxy and Discord production callback;
+- run the production preflight in the accepted environment;
 - rehearse deployment and rollback;
 - publish the first reviewed Alpha release only after manual acceptance.
 
@@ -271,9 +277,10 @@ Postpone:
 
 1. Apply the owner repository rule in Issue #33.
 2. Configure the controlled environment described in Issue #34.
-3. Perform the manual acceptance and rollback rehearsal.
-4. Prepare and publish the first tagged Web Alpha release.
-5. Revisit renderer decomposition and ESLint 10 maintenance after the Alpha baseline.
+3. Run the container-side production preflight.
+4. Perform the manual acceptance and rollback rehearsal.
+5. Prepare and publish the first tagged Web Alpha release.
+6. Revisit renderer decomposition and ESLint 10 maintenance after the Alpha baseline.
 
 ## Status vocabulary
 
