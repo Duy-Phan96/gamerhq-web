@@ -55,6 +55,8 @@ No credential may use a `NEXT_PUBLIC_*` environment-variable name.
 
 Discord OAuth runs through server-side route handlers with state and PKCE. A valid Discord identity does not grant access to every server.
 
+OAuth token exchange, profile lookup and guild lookup use a bounded server-side timeout. Discord timeout and network failures are converted into stable user-safe states without exposing tokens, authorization headers, socket details or internal addresses. Discord HTTP 401 during guild lookup remains a distinct expired-session condition.
+
 For each authorized flow, the server-side application:
 
 1. resolves the signed-in user's manageable Discord guilds;
@@ -157,7 +159,9 @@ Before an accepted release:
 - complete `RELEASE_CHECKLIST.md`;
 - run the production container preflight against the accepted private Host connection;
 - verify HTTPS, secure cookies and security response headers;
+- confirm Discord and Host timeout settings are within the supported range;
 - test unauthorized guild rejection and controlled Host failure behavior;
+- verify temporary Discord transport failures surface a user-safe state;
 - verify no secret or private response body appears in logs;
 - rehearse or verify rollback to the previous accepted image.
 
