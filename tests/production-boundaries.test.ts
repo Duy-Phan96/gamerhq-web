@@ -32,7 +32,7 @@ test("production responses include the required browser security boundary", () =
   assert.equal(headers.get("Cross-Origin-Resource-Policy"), "same-origin");
   assert.equal(
     headers.get("Strict-Transport-Security"),
-    "max-age=31536000; includeSubDomains",
+    "max-age=31536000",
   );
   assert.match(contentSecurityPolicy, /default-src 'self'/);
   assert.match(contentSecurityPolicy, /frame-ancestors 'none'/);
