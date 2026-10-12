@@ -6,13 +6,21 @@
 
 ## Executive summary
 
-`gamerhq-web` is the user-facing web client for the GamerHQ Skill Platform. It allows Discord administrators to authenticate, choose manageable servers, inspect and install host-available Skills, configure them through declarative schemas, and control their lifecycle.
+`gamerhq-web` is the user-facing web client for the GamerHQ Skill Platform. It allows Discord administrators to authenticate, choose manageable servers, inspect and add Host-available Skills, configure them through declarative schemas, and control their lifecycle.
 
-The project is currently an **advanced alpha / functional platform prototype**.
+The project is an **advanced Alpha / functional platform prototype**.
 
-The architecture is stronger than the engineering and release process. Core product flows are implemented, the primary dashboard uses live Host-backed Skill summaries, dependencies are reproducible, and the first security regression suite now protects session cryptography, OAuth return paths and Discord management permissions. The remaining stabilization work is broader test coverage, linting, deployment documentation, release governance and user-facing polish before a controlled beta.
+The core workflow is live rather than mock-driven, dependencies are reproducible, and the repository now enforces install, lint, typecheck, regression tests and production build in CI. Authentication, Discord authorization, Marketplace provenance, Management contract selection and Skill lifecycle policies have focused automated coverage.
 
-The immediate strategy is:
+The remaining work is primarily operational:
+
+- direct server-action integration coverage for missing sessions and unauthorized guilds;
+- repository-level protection of `main`;
+- deployment-target selection;
+- deployment, rollback and acceptance documentation;
+- the first reviewed and tagged Web Alpha release.
+
+The immediate strategy remains:
 
 > Stabilize and release the existing core workflow before adding new platform surfaces.
 
@@ -86,7 +94,7 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - dashboard Skill totals aggregated from live Host state across authorized servers;
 - My Skills backed by live Runtime state;
 - Skill detail and health state;
-- Add-to-Server for host-available packages;
+- Add-to-Server for Host-available packages;
 - configure-before-enable lifecycle;
 - reviewed enable and disable flow;
 - capability and missing-capability display.
@@ -99,6 +107,9 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - generic collection create, validate, read, edit, pause/resume and delete flows;
 - live Discord channel and role selectors;
 - schema-driven schedule modes, presets, limits and help text;
+- tested server-side collection-contract resolution;
+- tested schema-driven document payload construction;
+- tested lifecycle and Host-error policies;
 - Progression as a document-style reference Skill;
 - Recurring Posts as a collection-style reference Skill.
 
@@ -107,92 +118,108 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - Catalog presentation is distinct from Runtime state;
 - Marketplace actions do not download arbitrary code at runtime;
 - Add-to-Server succeeds only for packages already available in the Host deployment;
-- catalog/runtime version mismatches can be displayed explicitly.
+- catalog/runtime version mismatches can be displayed explicitly;
+- external package entries record immutable provenance;
+- Progression and Recurring Posts reflect accepted Host `main` package availability;
+- Awin Affiliate is visible only as a reviewed preview until an accepted Host release includes it;
+- catalog availability and provenance rules are documented and tested.
 
 ### Engineering baseline
 
-- strict TypeScript checking;
 - committed npm lockfile and deterministic `npm ci` installation;
+- ESLint Core Web Vitals and TypeScript rules with zero-warning enforcement;
+- strict TypeScript checking;
 - dependency-free TypeScript tests through Node's built-in test runner;
-- regression coverage for local return paths, Discord management permissions and session cryptography;
-- typecheck, test and production build validation in CI.
+- regression coverage for OAuth return paths, session cryptography and Discord management permissions;
+- regression coverage for Marketplace catalog and install policy;
+- regression coverage for Management contract routing, payloads, conflicts and lifecycle policy;
+- production build validation;
+- read-only CI permissions in the final workflow.
+
+### Documentation and governance
+
+- repository ownership and handoff rules;
+- evidence-based project status;
+- strategic milestone roadmap;
+- authentication and integration contracts;
+- Marketplace catalog governance;
+- contribution and pull-request workflow;
+- Unreleased changelog baseline;
+- concrete GitHub Issues for dependency, branch-protection, deployment and remaining test work.
 
 ## Incomplete or provisional areas
 
-### Test depth and linting
+### Direct server-action integration tests
 
-The initial security suite is established, but management writes, revision conflicts, unauthorized guild actions, Skill lifecycle controls and Marketplace restrictions still need focused regression coverage. A lint gate is not yet configured.
+Pure policy decisions are covered. Direct tests for absent sessions, unauthorized guild contexts and optional Next.js revalidation verification remain tracked in Issue #35.
 
-### Account surface
+### Repository settings
 
-The Account page is currently a placeholder. No account preference or session-management product scope has been approved.
+The complete Web Checks gate exists, but `main` is not yet protected by repository rules. Required owner configuration is tracked in Issue #33.
 
-### Developer surface
+### Account and Developer surfaces
 
-The Developer page is currently a placeholder. Skill creation, validation, submission and publication are future opportunities, not committed beta scope.
-
-### Marketplace catalog
-
-The static catalog requires a clear synchronization rule with independently released Skills. Provenance and availability must not drift from reviewed Skill releases and Host availability.
+The placeholder pages still exist in source code, but they are no longer presented as mature primary-navigation features. No account-preference or public Skill-submission scope has been approved.
 
 ### Deployment and release
 
-No complete production deployment, rollback or first tagged web release is documented yet.
+No production deployment target has been accepted. Deployment, rollback, acceptance and the first tagged Web Alpha release are tracked in Issue #34.
+
+### Dependency maintenance
+
+ESLint 9.39.5 is pinned because the official Next.js 16.3.8 plugin chain is not yet compatible with ESLint 10. The later upgrade is tracked in Issue #32.
 
 ## Project health
 
 | Dimension | Rating | Assessment |
 | --- | ---: | --- |
-| Product maturity | 2/5 | Functional alpha prototype; not yet release-operational |
+| Product maturity | 2/5 | Functional advanced Alpha; not yet deployed or release-operational |
 | Architecture | 4/5 | Clear Host/web/Skill boundaries and generic schema model |
-| Feature completeness | 3/5 | Core workflow exists; some visible surfaces remain provisional |
-| Documentation | 3/5 | Product, contracts, status and roadmap are documented; operational docs remain |
-| Code quality | 3/5 | Strict TypeScript and clear layers; renderer complexity is growing |
-| Testing | 2/5 | Initial security regression suite exists; broader product coverage remains |
-| CI/CD | 3/5 | Deterministic install, typecheck, tests and build; no lint or release automation yet |
-| Security | 3/5 | Strong design and first regression coverage; more write-path tests remain |
-| Deployment | 1/5 | No reproducible production and rollback baseline yet |
-| User experience | 3/5 | Coherent base UI; navigation and placeholders need cleanup |
-| Business readiness | 2/5 | Clear value proposition, but no controlled beta evidence yet |
+| Feature completeness | 4/5 | Primary management workflow exists; deferred surfaces remain intentionally out of scope |
+| Documentation | 4/5 | Product, contracts, status, roadmap, contribution and changelog are documented; deployment remains |
+| Code quality | 4/5 | Strict types, lint gate and tested policy modules; renderer complexity remains technical debt |
+| Testing | 3/5 | Critical pure policies are covered; direct server-action integration remains |
+| CI/CD | 3/5 | Deterministic install, lint, typecheck, tests and build; no deployment/release automation yet |
+| Security | 4/5 | Strong boundaries and targeted regression coverage; production acceptance still required |
+| Deployment | 1/5 | No accepted production target, rollback drill or live acceptance yet |
+| User experience | 3/5 | Coherent core flow and safe navigation; real-user usability testing remains |
+| Business readiness | 2/5 | Clear value proposition; no controlled beta or operating evidence yet |
 
 ## Most important strengths
 
 1. **Clear ownership boundaries** — web, Host and Skills have distinct responsibilities.
-2. **Strong security architecture** — OAuth, encrypted server-side sessions and repeated authorization checks are built into the design and now partially regression-tested.
-3. **Real generic configuration proof** — substantially different Skills use the same schema-driven renderer.
+2. **Strong security architecture** — OAuth, encrypted server-side sessions, repeated authorization and schema-resolved contracts are built into the design and regression-tested.
+3. **Real generic configuration proof** — substantially different Skills use the same schema-driven renderer and Management API model.
 
 ## Highest-impact weaknesses
 
-1. Automated tests do not yet cover management writes and lifecycle operations.
-2. No documented production deployment, rollback or release process.
-3. Visible navigation includes provisional or hard-coded surfaces.
-4. Marketplace catalog metadata can drift from independent Skill releases and Host availability.
-5. `main` does not yet enforce a complete professional quality gate.
+1. No accepted deployment and rollback baseline.
+2. `main` does not yet enforce required checks through repository settings.
+3. Direct server-action authorization integration coverage is incomplete.
+4. No tagged Web release or controlled-beta acceptance evidence exists.
+5. `components/schema-renderer.tsx` remains a large concentration of UI behavior.
 
 ## Current risks and technical debt
 
-### P1 — Expand regression coverage
+### P1 — Production and release baseline
 
-Next test targets:
+Issue #34 must resolve the hosting target, Host API connectivity, HTTPS, OAuth callback, secrets, smoke tests, deployment and rollback before external testing.
 
-- unauthorized guild access on server actions;
-- schema-declared collection contract resolution;
-- revision conflicts;
-- configure-before-enable;
-- preview-only Marketplace restrictions;
-- Host/API error normalization.
+### P1 — Branch protection
 
-### P1 — Navigation correctness
+Issue #33 requires owner configuration so failing or unreviewed changes cannot reach `main`.
 
-The global Marketplace link must not assume a hard-coded guild. Account and Developer should not appear as mature product surfaces while they remain placeholders.
+### P1 — Direct action integration coverage
 
-### P1 — Catalog accuracy
+Issue #35 retains the smaller remaining tests for absent sessions and unauthorized guild contexts.
 
-Marketplace source, version and installation metadata must be reviewed against independent Skill releases and the public Host contract.
+### P2 — ESLint 10 compatibility
+
+Issue #32 tracks the dependency-chain upgrade once the official Next.js plugins support ESLint 10 without peer overrides or runtime failures.
 
 ### P2 — Renderer complexity
 
-`components/schema-renderer.tsx` has accumulated field rendering, schedules, collections, review flows and mutation feedback. It should be decomposed gradually only after behavior is protected by tests.
+`components/schema-renderer.tsx` contains field rendering, schedules, collections, review flows and mutation feedback. Decompose it gradually only when tests protect the affected behavior.
 
 ## Strategic direction
 
@@ -207,12 +234,11 @@ Continue:
 
 Change now:
 
-- expand tests and add linting;
-- track planned work through Issues and milestones;
-- protect `main` with required checks;
-- remove provisional navigation from primary flows;
-- document deployment and rollback;
-- publish the first reviewed alpha release.
+- configure branch protection;
+- finish direct server-action integration tests;
+- decide and document the deployment target;
+- rehearse deployment and rollback;
+- publish the first reviewed Alpha release.
 
 Postpone:
 
@@ -225,11 +251,11 @@ Postpone:
 
 ## Current execution order
 
-1. Add linting and expand management/lifecycle regression tests.
-2. Clean up user-facing navigation and provisional surfaces.
-3. Synchronize Marketplace catalog provenance and availability.
-4. Protect `main` and formalize Issues/milestones.
-5. Establish the first deployable and tagged web alpha release.
+1. Complete the remaining direct server-action integration slice in #35.
+2. Apply the owner repository rule in #33.
+3. Resolve deployment architecture and acceptance in #34.
+4. Prepare the first tagged Web Alpha release.
+5. Revisit renderer decomposition and ESLint 10 maintenance after the Alpha baseline.
 
 ## Status vocabulary
 
