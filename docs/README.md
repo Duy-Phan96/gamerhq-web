@@ -1,21 +1,23 @@
 # GamerHQ Web Documentation
 
-Use this index to find the current project direction and the stable technical contracts.
+Use this index to find the current project direction, stable technical contracts and engineering workflow.
 
 ## Current planning
 
 - [Project Status](PROJECT_STATUS.md) — current maturity, verified implementation, risks and immediate execution focus.
 - [Roadmap](../ROADMAP.md) — milestone outcomes, priorities, acceptance criteria and deferred scope.
+- [Changelog](../CHANGELOG.md) — notable product, engineering and security changes awaiting the first reviewed release.
+
+## Development and governance
+
+- [Contributing](../CONTRIBUTING.md) — local setup, branches, pull requests, quality gates, security expectations and release rules.
+- [`AGENTS.md`](../AGENTS.md) — repository ownership and AI-agent handoff boundaries.
 
 ## Architecture and security
 
 - [Integration Contract](integration-contract.md) — ownership boundaries and public Host/API dependency model.
 - [Authentication Boundary](authentication.md) — Discord OAuth, session and authorization design.
 - [Marketplace Catalog Governance](marketplace-catalog.md) — catalog ownership, provenance, availability rules and synchronization workflow.
-
-## Working rules
-
-Repository-specific ownership and handoff rules are defined in [`AGENTS.md`](../AGENTS.md).
 
 ## Maintenance rule
 
