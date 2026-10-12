@@ -17,10 +17,14 @@ RUN npm run build
 
 FROM node:24-bookworm-slim AS runner
 WORKDIR /app
+ARG GAMERHQ_WEB_VERSION=unversioned
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
-    PORT=3000
+    PORT=3000 \
+    GAMERHQ_WEB_VERSION=${GAMERHQ_WEB_VERSION}
+LABEL org.opencontainers.image.title="gamerhq-web" \
+      org.opencontainers.image.version=${GAMERHQ_WEB_VERSION}
 
 RUN groupadd --system --gid 1001 nodejs \
     && useradd --system --uid 1001 --gid nodejs nextjs
