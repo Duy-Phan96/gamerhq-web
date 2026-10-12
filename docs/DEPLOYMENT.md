@@ -4,7 +4,7 @@
 
 This document defines the first supported **deployment baseline** for GamerHQ Web.
 
-It does not record a production deployment. A green pull request, successful container build or healthy liveness endpoint is not production acceptance.
+It does not record a production deployment. A green pull request, successful container build, healthy liveness endpoint or successful preflight is not production acceptance.
 
 ## Initial Alpha deployment decision
 
@@ -53,6 +53,7 @@ Discord OAuth redirects the browser back to the public HTTPS origin. OAuth token
 - The reverse proxy is the only intended public entrypoint.
 - The Host remains authoritative for server access, Skill state, configuration and health.
 - `/api/health` remains a liveness check and does not call Discord or the Host.
+- The production preflight is an owner-run container command, not a browser-facing readiness endpoint.
 
 ## Browser security policy
 
@@ -76,6 +77,7 @@ The reverse proxy still owns HTTPS termination and HTTP-to-HTTPS redirects. Do n
 - `.dockerignore` — excludes source-control metadata, local dependencies and environment files;
 - `.env.example` — names required runtime variables without real values;
 - `/api/health` — public liveness endpoint with no Host data or secrets;
+- `scripts/production-preflight.mjs` — private container-side configuration, authentication and Host contract probe;
 - `RELEASE_CHECKLIST.md` — release evidence and manual acceptance gates.
 
 ## Prerequisites
@@ -105,10 +107,10 @@ chmod 600 .env.production
 | `DISCORD_CLIENT_SECRET` | Discord OAuth application secret |
 | `DISCORD_REDIRECT_URI` | Exact public HTTPS callback URL |
 | `SESSION_SECRET` | Stable random secret, at least 32 characters |
-| `GAMERHQ_HOST_API_URL` | Private Host API URL reachable from the container |
-| `GAMERHQ_HOST_API_SECRET` | Must match the accepted Host configuration |
+| `GAMERHQ_HOST_API_URL` | Private Host API origin reachable from the container; no loopback/path/query |
+| `GAMERHQ_HOST_API_SECRET` | At least 32 characters and identical to the accepted Host configuration |
 | `GAMERHQ_HOST_API_TIMEOUT_MS` | Optional, 1000–30000 ms; default 10000 |
-| `GAMERHQ_WEB_VERSION` | Accepted web tag or immutable commit identifier |
+| `GAMERHQ_WEB_VERSION` | Accepted web tag or immutable commit identifier; no placeholder |
 
 Production callback format:
 
@@ -116,7 +118,7 @@ Production callback format:
 https://<web-domain>/api/auth/discord/callback
 ```
 
-The value must exactly match the redirect configured in the Discord Developer Portal.
+The value must exactly match the redirect configured in the Discord Developer Portal. The production preflight rejects HTTP, credentials, query parameters, fragments and alternate callback paths.
 
 For a shared Docker network, `GAMERHQ_HOST_API_URL` should normally use the Host service DNS name, for example:
 
@@ -124,7 +126,7 @@ For a shared Docker network, `GAMERHQ_HOST_API_URL` should normally use the Host
 http://gamerhq:8080
 ```
 
-Do not use `127.0.0.1` for another container. Inside the web container, it refers to the web container itself.
+Do not use `127.0.0.1`, `localhost` or another loopback address for a separate Host container. Inside the web container, loopback refers to the web container itself and the production preflight rejects it.
 
 ## Prepare the private network
 
@@ -173,6 +175,40 @@ Expected health shape:
 
 The health route is a **liveness** check only. It intentionally does not prove Discord OAuth, Host connectivity, authorization or Skill management.
 
+## Run the container-side production preflight
+
+Run the preflight only after the exact candidate container and accepted Host API are attached to the approved private network:
+
+```bash
+docker compose -f docker-compose.example.yml exec -T \
+  gamerhq-web \
+  node scripts/production-preflight.mjs
+```
+
+Expected safe evidence:
+
+```text
+Configuration validation: PASS
+Host invalid-credential rejection: PASS
+Host authenticated empty-scope contract probe: PASS
+Release identity: <accepted-identifier>
+Production preflight: PASS
+```
+
+The preflight verifies that:
+
+- production environment values are present and structurally safe;
+- the Discord callback is the exact HTTPS callback path;
+- session and Host service secrets satisfy the minimum length without printing them;
+- the web release identity is not a placeholder;
+- the Host URL is a container-reachable private origin rather than loopback;
+- the Host timeout is bounded;
+- an intentionally invalid bearer credential receives HTTP 401;
+- the configured bearer credential can call `GET /api/v1/me/servers`;
+- an empty trusted guild scope returns an empty `servers` array.
+
+It never prints credential values, response bodies, socket errors or private addresses. It does not prove public HTTPS, Discord OAuth, real guild authorization, Skill management or rollback. Those remain manual acceptance work.
+
 ## Reverse proxy requirements
 
 The reverse proxy must:
@@ -191,7 +227,7 @@ Do not publish container port `3000` directly on all interfaces.
 
 ## Manual acceptance
 
-After the container is healthy behind HTTPS, perform the following with a controlled Discord account and test server:
+After the liveness check and production preflight pass, perform the following with a controlled Discord account and test server:
 
 1. Open the public web origin over HTTPS.
 2. Confirm production responses include CSP, frame denial, MIME protection and HSTS.
@@ -207,7 +243,7 @@ After the container is healthy behind HTTPS, perform the following with a contro
 12. Confirm configure-before-enable and missing-capability blocks.
 13. Enable and disable a configured Skill.
 14. Temporarily block or stop only the test Host API path and confirm the web request fails within the configured timeout with a user-safe state; then restore it.
-15. Restart the web container and repeat login/session and core navigation checks.
+15. Restart the web container, rerun the production preflight and repeat login/session and core navigation checks.
 16. Review logs for errors and verify that no secret, socket or internal address details are printed to users.
 17. Confirm the previous accepted web image is still available for rollback.
 
@@ -218,11 +254,12 @@ Record the exact tag, commit, image ID, Host API compatibility and acceptance re
 1. Select an immutable candidate commit from reviewed `main`.
 2. Confirm all automated Web Checks are green for that exact commit.
 3. Complete `RELEASE_CHECKLIST.md`.
-4. Build and manually accept the exact candidate in the controlled environment.
-5. Update `CHANGELOG.md` with the accepted version and date.
-6. Create the matching Git tag and GitHub pre-release or release.
-7. Deploy that exact tag/image to the approved environment.
-8. Record rollback identity and acceptance evidence.
+4. Build the exact candidate and run its container-side production preflight.
+5. Manually accept the exact candidate in the controlled environment.
+6. Update `CHANGELOG.md` with the accepted version and date.
+7. Create the matching Git tag and GitHub pre-release or release.
+8. Deploy that exact tag/image to the approved environment.
+9. Record rollback identity and acceptance evidence.
 
 A web release is independent from GamerHQ Host and external Skill releases. Compatibility must be recorded explicitly; no other repository is promoted automatically.
 
@@ -245,6 +282,9 @@ docker image inspect gamerhq-web:${GAMERHQ_WEB_VERSION}
 docker compose -f docker-compose.example.yml up -d --no-build
 docker compose -f docker-compose.example.yml ps
 curl --fail --silent http://127.0.0.1:3000/api/health
+docker compose -f docker-compose.example.yml exec -T \
+  gamerhq-web \
+  node scripts/production-preflight.mjs
 ```
 
 Then repeat the OAuth and core workflow smoke tests.
@@ -259,7 +299,8 @@ GamerHQ Web does not own the Host database. A web rollback must not replace, mig
 - no automated production deployment;
 - no automatic tag or release creation;
 - no shared multi-instance Next.js cache;
-- no dependency-aware readiness endpoint;
+- no public dependency-aware readiness endpoint;
+- preflight is owner-run evidence, not continuous monitoring;
 - no production monitoring integration beyond the liveness endpoint;
 - domain, reverse proxy and actual private network remain owner-controlled infrastructure decisions;
 - branch protection remains a repository-owner setting tracked separately.

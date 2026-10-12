@@ -2,7 +2,7 @@
 
 Use this checklist for every reviewed GamerHQ Web release candidate.
 
-A successful build or pull request is not production acceptance. Do not tag, publish or deploy until the candidate identity and manual evidence are complete.
+A successful build, pull request, liveness check or preflight is not production acceptance. Do not tag, publish or deploy until the candidate identity and manual evidence are complete.
 
 ## 1. Candidate identity
 
@@ -22,6 +22,7 @@ For the exact candidate commit:
 - [ ] `npm run lint` passes with zero warnings
 - [ ] `npm run typecheck` passes
 - [ ] `npm test` passes
+- [ ] production-preflight policy and Host-probe tests pass
 - [ ] `npm run build` passes
 - [ ] production Docker image builds
 - [ ] production container starts as the non-root runtime user
@@ -29,7 +30,10 @@ For the exact candidate commit:
 - [ ] expected immutable release identity is returned
 - [ ] production security headers are present in the container response
 - [ ] Compose configuration renders with the intended private network
-- [ ] no secret value appears in build or test logs
+- [ ] container-side preflight passes against the isolated CI Host mock
+- [ ] CI Host mock rejects an invalid bearer credential with HTTP 401
+- [ ] authenticated empty-scope probe returns an empty `servers` array
+- [ ] no secret value appears in build, test or preflight logs
 
 ## 3. Configuration and security
 
@@ -41,16 +45,19 @@ For the exact candidate commit:
 - [ ] `DISCORD_REDIRECT_URI` exactly matches the Discord application setting
 - [ ] `SESSION_SECRET` is stable, random and at least 32 characters
 - [ ] Discord client secret is server-only
-- [ ] Host API secret is server-only
+- [ ] Host API secret is server-only, stable and at least 32 characters
 - [ ] no secret uses a `NEXT_PUBLIC_*` name
 - [ ] `.env.production` is not committed and has restricted permissions
+- [ ] `GAMERHQ_HOST_API_URL` uses the approved private Host origin, not container loopback
 - [ ] Host API is reachable through the approved private network
 - [ ] Host API is not newly exposed to the public internet
 - [ ] `GAMERHQ_HOST_API_TIMEOUT_MS` is within 1000–30000 ms
+- [ ] `GAMERHQ_WEB_VERSION` identifies the exact candidate and is not a placeholder
 - [ ] CSP, frame denial, MIME protection, capability policy and referrer policy are present
 - [ ] HSTS is present only on the production HTTPS deployment
 - [ ] reverse proxy does not weaken or replace application security headers
-- [ ] runtime version identifies the exact accepted tag or commit
+- [ ] owner-run `node scripts/production-preflight.mjs` passes inside the exact candidate container
+- [ ] preflight output contains no credential, response body, socket detail or private address
 
 ## 4. Manual acceptance
 
@@ -75,6 +82,7 @@ Using a controlled Discord account and test server:
 - [ ] a controlled Host outage times out and shows a user-safe error state
 - [ ] Host recovery restores the normal flow without changing web configuration
 - [ ] container restart does not change the release identity
+- [ ] production preflight passes again after restart
 - [ ] core flow still works after restart
 - [ ] application and proxy logs contain no unexpected error, internal address or secret value
 
@@ -95,6 +103,8 @@ Version:
 Candidate SHA:
 Container image ID:
 Host compatibility:
+Private network contract:
+Preflight result:
 Previous accepted version:
 Decision:
 Decision reason:
@@ -111,6 +121,7 @@ Only after `ACCEPTED FOR RELEASE`:
 - [ ] create GitHub release notes or an explicitly marked pre-release
 - [ ] include exact commit and container image identity
 - [ ] include Host API compatibility
+- [ ] include private-network/preflight evidence without secret values
 - [ ] include known limitations
 - [ ] include rollback identity and instructions
 - [ ] leave unfinished changes under Unreleased
@@ -123,8 +134,10 @@ Only after `ACCEPTED FOR RELEASE`:
 - [ ] deployment commands target the accepted image only
 - [ ] health check passes after deployment
 - [ ] security-header check passes after deployment
+- [ ] container-side production preflight passes after deployment
 - [ ] manual smoke checks pass after deployment
 - [ ] rollback has been rehearsed or verified for this environment
+- [ ] health check and production preflight pass on the rollback image
 - [ ] no Host data migration, repair or Skill deployment is inferred from the web release
 
 ## 8. Closeout
