@@ -2,8 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
 import { getSession } from "../../lib/auth/session";
-import { skills } from "../../lib/mock-platform";
-import type { ServerSummary } from "../../lib/platform-types";
 import { createAuthorizedPlatformClient } from "../../lib/server-platform";
 
 export default async function DashboardPage() {
@@ -12,10 +10,9 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  let servers: ServerSummary[];
+  let context: Awaited<ReturnType<typeof createAuthorizedPlatformClient>>;
   try {
-    const { client } = await createAuthorizedPlatformClient(session);
-    servers = await client.listServers();
+    context = await createAuthorizedPlatformClient(session);
   } catch (error) {
     if (error instanceof DiscordSessionExpiredError) {
       redirect("/login?error=session_expired");
@@ -23,8 +20,14 @@ export default async function DashboardPage() {
     throw error;
   }
 
-  const installed = skills.filter((skill) => skill.state.installed).length;
-  const enabled = skills.filter((skill) => skill.state.enabled).length;
+  const servers = await context.client.listServers();
+  const skillLists = await Promise.all(
+    servers.map((server) => context.client.listSkills(server.id)),
+  );
+  const installed = skillLists.flat().filter((skill) => skill.state.installed).length;
+  const enabled = skillLists
+    .flat()
+    .filter((skill) => skill.state.installed && skill.state.enabled).length;
   const displayName = session.user.globalName || session.user.username;
 
   return (
@@ -34,8 +37,8 @@ export default async function DashboardPage() {
           <div className="eyebrow">User dashboard</div>
           <h1>Welcome back, {displayName}</h1>
           <p className="muted">
-            Server access is live and authorization is resolved server-side through Discord
-            and the GamerHQ Host. Skill summary cards remain prototype data in this slice.
+            Server access and Skill summaries are live and authorization is resolved
+            server-side through Discord and the GamerHQ Host.
           </p>
         </div>
         <div className="actions">
@@ -48,8 +51,8 @@ export default async function DashboardPage() {
 
       <div className="grid">
         <div className="card"><div className="eyebrow">Servers</div><h2>{servers.length}</h2><p className="muted">Connected and manageable</p></div>
-        <div className="card"><div className="eyebrow">Installed Skills</div><h2>{installed}</h2><p className="muted">Prototype Skill summary</p></div>
-        <div className="card"><div className="eyebrow">Enabled Skills</div><h2>{enabled}</h2><p className="muted">Prototype Skill summary</p></div>
+        <div className="card"><div className="eyebrow">Installed Skills</div><h2>{installed}</h2><p className="muted">Across connected servers</p></div>
+        <div className="card"><div className="eyebrow">Enabled Skills</div><h2>{enabled}</h2><p className="muted">Across connected servers</p></div>
       </div>
 
       <section className="section">
