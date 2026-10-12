@@ -1,8 +1,8 @@
 # GamerHQ Web — Project Status
 
-> Snapshot date: 2026-10-08
+> Updated: 2026-10-12
 >
-> This document records the evidence-based project audit and the current execution focus. Update it at meaningful milestones; use GitHub Issues and Pull Requests for day-to-day task tracking.
+> This document records the evidence-based project status and current execution focus. Update it at meaningful milestones; use GitHub Issues and Pull Requests for day-to-day task tracking.
 
 ## Executive summary
 
@@ -10,7 +10,7 @@
 
 The project is currently an **advanced alpha / functional platform prototype**.
 
-The architecture is stronger than the engineering and release process. Core product flows are implemented, but the repository still needs stabilization, automated tests, reproducible dependencies, deployment documentation, release governance, and user-facing polish before a controlled beta.
+The architecture is stronger than the engineering and release process. Core product flows are implemented, and the primary dashboard now uses live Host-backed Skill summaries. The current stabilization phase is establishing reproducible dependencies, automated tests, deployment documentation, release governance and user-facing polish before a controlled beta.
 
 The immediate strategy is:
 
@@ -68,8 +68,6 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 
 ## Verified implementation
 
-The following is implemented in the repository:
-
 ### Authentication and authorization
 
 - server-side Discord OAuth;
@@ -84,6 +82,7 @@ The following is implemented in the repository:
 
 - My Servers backed by live Discord and Host state;
 - server dashboard backed by live Host state;
+- dashboard Skill totals aggregated from live Host state across authorized servers;
 - My Skills backed by live Runtime state;
 - Skill detail and health state;
 - Add-to-Server for host-available packages;
@@ -109,11 +108,17 @@ The following is implemented in the repository:
 - Add-to-Server succeeds only for packages already available in the Host deployment;
 - catalog/runtime version mismatches can be displayed explicitly.
 
+### Engineering baseline
+
+- strict TypeScript checking;
+- production build validation in CI;
+- committed npm lockfile and deterministic `npm ci` installation.
+
 ## Incomplete or provisional areas
 
-### User dashboard
+### Automated tests and linting
 
-At audit time, the primary dashboard still used mock Skill counters. PR #25 was opened to replace them with live Host-backed summaries, but its first CI run failed because the authorized client was scoped inside a `try` block and used afterward.
+The repository does not yet have a dedicated automated regression suite or lint gate. Security-critical authentication, authorization and lifecycle behavior needs explicit test coverage.
 
 ### Account surface
 
@@ -138,10 +143,10 @@ No complete production deployment, rollback or first tagged web release is docum
 | Product maturity | 2/5 | Functional alpha prototype; not yet release-operational |
 | Architecture | 4/5 | Clear Host/web/Skill boundaries and generic schema model |
 | Feature completeness | 3/5 | Core workflow exists; some visible surfaces remain provisional |
-| Documentation | 3/5 | Strong README and contracts; status and roadmap were missing |
+| Documentation | 3/5 | Product, contracts, status and roadmap are documented; operational docs remain |
 | Code quality | 3/5 | Strict TypeScript and clear layers; renderer complexity is growing |
-| Testing | 1/5 | No automated test suite established yet |
-| CI/CD | 2/5 | Typecheck and build only; no test, lint, audit or release automation |
+| Testing | 1/5 | No automated regression suite established yet |
+| CI/CD | 3/5 | Deterministic install, typecheck and build; no test, lint or release automation yet |
 | Security | 3/5 | Strong design, but security-critical behavior lacks regression tests |
 | Deployment | 1/5 | No reproducible production and rollback baseline yet |
 | User experience | 3/5 | Coherent base UI; navigation and placeholders need cleanup |
@@ -156,16 +161,12 @@ No complete production deployment, rollback or first tagged web release is docum
 ## Highest-impact weaknesses
 
 1. No automated regression tests for authentication, authorization or management flows.
-2. No dependency lockfile and no `npm ci` baseline.
-3. No documented production deployment, rollback or release process.
-4. Visible navigation includes provisional or hard-coded surfaces.
-5. Marketplace catalog metadata can drift from independent Skill releases and Host availability.
+2. No documented production deployment, rollback or release process.
+3. Visible navigation includes provisional or hard-coded surfaces.
+4. Marketplace catalog metadata can drift from independent Skill releases and Host availability.
+5. `main` does not yet enforce a complete professional quality gate.
 
 ## Current risks and technical debt
-
-### P0 — Red pull request
-
-PR #25 initially failed TypeScript CI because the platform client was not available outside its `try` block. It must not merge until typecheck and production build both pass.
 
 ### P1 — Security-critical behavior without tests
 
@@ -180,13 +181,13 @@ Priority regression coverage is needed for:
 - configure-before-enable;
 - preview-only Marketplace restrictions.
 
-### P1 — Non-reproducible dependencies
-
-The repository currently lacks a committed dependency lockfile and CI uses `npm install` rather than `npm ci`.
-
 ### P1 — Navigation correctness
 
 The global Marketplace link must not assume a hard-coded guild. Account and Developer should not appear as mature product surfaces while they remain placeholders.
+
+### P1 — Catalog accuracy
+
+Marketplace source, version and installation metadata must be reviewed against independent Skill releases and the public Host contract.
 
 ### P2 — Renderer complexity
 
@@ -205,10 +206,10 @@ Continue:
 
 Change now:
 
-- establish tests and reproducible builds;
+- establish tests and linting;
 - track planned work through Issues and milestones;
 - protect `main` with required checks;
-- remove mock/provisional behavior from primary flows;
+- remove provisional navigation from primary flows;
 - document deployment and rollback;
 - publish the first reviewed alpha release.
 
@@ -223,10 +224,10 @@ Postpone:
 
 ## Current execution order
 
-1. Repair and complete PR #25.
-2. Establish dependency, lint and test baseline.
-3. Clean up user-facing navigation and provisional surfaces.
-4. Synchronize Marketplace catalog provenance and availability.
+1. Establish lint and automated test gates for critical behavior.
+2. Clean up user-facing navigation and provisional surfaces.
+3. Synchronize Marketplace catalog provenance and availability.
+4. Protect `main` and formalize Issues/milestones.
 5. Establish the first deployable and tagged web alpha release.
 
 ## Status vocabulary
