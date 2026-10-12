@@ -60,10 +60,16 @@ export interface GamerHQPlatformClient {
 type FetchLike = typeof fetch;
 
 export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
+  private readonly baseUrl: string;
+  private readonly fetchImpl: FetchLike;
+
   constructor(
-    private readonly baseUrl = "",
-    private readonly fetchImpl: FetchLike = fetch,
-  ) {}
+    baseUrl = "",
+    fetchImpl: FetchLike = fetch,
+  ) {
+    this.baseUrl = baseUrl;
+    this.fetchImpl = fetchImpl;
+  }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
@@ -172,7 +178,6 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
     );
   }
 }
-
 
 function valueAtPath(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, part) => {
