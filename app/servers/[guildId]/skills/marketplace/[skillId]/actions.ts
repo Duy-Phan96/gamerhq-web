@@ -5,6 +5,11 @@ import { DiscordSessionExpiredError } from "../../../../../../lib/auth/discord-g
 import { getSession } from "../../../../../../lib/auth/session";
 import { GamerHQApiError } from "../../../../../../lib/gamerhq-api";
 import { getMarketplaceEntry } from "../../../../../../lib/marketplace/catalog";
+import {
+  installedSkillPreflight,
+  marketplaceCatalogPreflight,
+  marketplaceInstallApiFailure,
+} from "../../../../../../lib/marketplace/install-policy";
 import type { SkillInstallResult } from "../../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
 
@@ -21,21 +26,11 @@ export async function installMarketplaceSkill(
     };
   }
 
-  const catalog = getMarketplaceEntry(skillId);
-  if (!catalog) {
-    return {
-      ok: false,
-      kind: "unavailable",
-      message: "This Skill is not present in the current Marketplace catalog.",
-    };
-  }
-
-  if (catalog.releaseStatus !== "available") {
-    return {
-      ok: false,
-      kind: "preview",
-      message: "This Skill is currently a Marketplace preview and cannot be added yet.",
-    };
+  const catalogPreflight = marketplaceCatalogPreflight(
+    getMarketplaceEntry(skillId),
+  );
+  if (catalogPreflight) {
+    return catalogPreflight;
   }
 
   try {
@@ -49,11 +44,9 @@ export async function installMarketplaceSkill(
     }
 
     const current = await context.client.getSkill(guildId, skillId);
-    if (current.state.installed) {
-      return {
-        ok: true,
-        message: "This Skill is already added to the server.",
-      };
+    const installedPreflight = installedSkillPreflight(current.state.installed);
+    if (installedPreflight) {
+      return installedPreflight;
     }
 
     await context.client.installSkill(guildId, skillId);
@@ -78,20 +71,7 @@ export async function installMarketplaceSkill(
     }
 
     if (error instanceof GamerHQApiError) {
-      if (error.status === 404) {
-        return {
-          ok: false,
-          kind: "unavailable",
-          message:
-            "This catalog Skill is not installed in the current host deployment yet.",
-        };
-      }
-
-      return {
-        ok: false,
-        kind: "error",
-        message: error.message,
-      };
+      return marketplaceInstallApiFailure(error);
     }
 
     return {
