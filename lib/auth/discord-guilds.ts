@@ -1,5 +1,9 @@
 import type { GamerHQSession } from "./session";
 import { canManageGuild } from "./guild-permissions.ts";
+import {
+  discordApiFetch,
+  type DiscordApiRequestOptions,
+} from "./discord-api.ts";
 
 const DISCORD_API_BASE = "https://discord.com/api/v10";
 
@@ -19,13 +23,17 @@ export class DiscordSessionExpiredError extends Error {
 
 export async function listManageableDiscordGuildIds(
   session: GamerHQSession,
+  options: DiscordApiRequestOptions = {},
 ): Promise<string[]> {
-  const response = await fetch(`${DISCORD_API_BASE}/users/@me/guilds`, {
-    headers: {
-      authorization: `${session.discord.tokenType} ${session.discord.accessToken}`,
+  const response = await discordApiFetch(
+    `${DISCORD_API_BASE}/users/@me/guilds`,
+    {
+      headers: {
+        authorization: `${session.discord.tokenType} ${session.discord.accessToken}`,
+      },
     },
-    cache: "no-store",
-  });
+    options,
+  );
 
   if (response.status === 401) {
     throw new DiscordSessionExpiredError();
