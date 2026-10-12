@@ -15,15 +15,18 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  const message = error ? errorMessages[error] ?? "Discord sign-in failed. Please try again." : null;
+  const message = error
+    ? errorMessages[error] ?? "Discord sign-in failed. Please try again."
+    : null;
 
   return (
     <section className="hero">
       <div className="eyebrow">Secure account access</div>
       <h1>Sign in with Discord</h1>
       <p className="muted">
-        GamerHQ uses Discord to identify you and, in the next integration slice,
-        determine which connected servers you are allowed to manage.
+        GamerHQ uses Discord to identify you and securely checks which connected
+        servers you are allowed to manage. Discord and Host credentials remain
+        server-side.
       </p>
       {message ? <p className="badge">{message}</p> : null}
       <Link className="button primary" href="/api/auth/discord/start">
