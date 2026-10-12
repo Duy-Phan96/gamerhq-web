@@ -32,7 +32,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - self-hosted Next.js standalone Docker baseline with loopback-only Compose example;
 - public minimal `/api/health` liveness endpoint carrying the accepted web release identifier;
 - deployment, rollback and manual release-acceptance documentation;
-- reusable web release checklist.
+- reusable web release checklist;
+- user-safe loading, route-error, global-error and not-found states.
 
 ### Changed
 
@@ -40,9 +41,11 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - primary navigation now contains only globally valid routes and no longer assumes a hard-coded guild;
 - Progression is represented as its reviewed external package rather than built-in Host code;
 - server actions route schema, lifecycle and Marketplace decisions through tested policy and orchestration helpers;
+- trusted Host API requests now use a bounded configurable timeout;
+- Host transport failures are normalized to stable user-safe API errors;
 - the Host API client avoids TypeScript parameter properties so the lightweight Node test runner can load it directly;
 - the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
-- CI now requires install, lint, typecheck, tests, production build, production-container build and container health smoke test;
+- CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks and container health smoke testing;
 - all local environment-file variants are ignored except the committed `.env.example` template.
 
 ### Fixed
@@ -51,7 +54,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - corrected Marketplace provenance drift for Progression;
 - prevented reviewed-but-not-accepted Awin integration work from appearing installable in the current Host release;
 - escaped invalid JSX copy discovered by the new lint gate;
-- corrected the live-dashboard platform-client scope that initially failed TypeScript validation.
+- corrected the live-dashboard platform-client scope that initially failed TypeScript validation;
+- prevented a stalled private Host connection from holding a web request open indefinitely.
 
 ### Security
 
@@ -61,6 +65,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - schema-declared Management contracts remain server-resolved rather than browser-selected;
 - preview-only Marketplace entries remain non-installable;
 - lifecycle tests protect configure-before-enable and missing-capability blocks;
+- production responses apply CSP, frame denial, MIME protection, restricted referrer/capability policy, same-origin isolation headers and HSTS;
+- Host timeout and network errors do not expose socket, address or internal transport details to users;
 - the deployment topology keeps the application container on loopback behind an HTTPS reverse proxy and reaches the Host API through a private network;
 - production credentials remain runtime-only and excluded from Docker build context and source control.
 
