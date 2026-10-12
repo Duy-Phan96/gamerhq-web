@@ -11,7 +11,7 @@ export default function HomePage() {
       </p>
       <div className="actions">
         <Link className="button primary" href="/login">Continue with Discord</Link>
-        <Link className="button" href="/dashboard">Open prototype</Link>
+        <Link className="button" href="/dashboard">Open dashboard</Link>
       </div>
     </div>
   );
