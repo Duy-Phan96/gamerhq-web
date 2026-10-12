@@ -1,6 +1,10 @@
-import { HttpGamerHQPlatformClient } from "./gamerhq-api";
 import type { GamerHQSession } from "./auth/session";
 import { listManageableDiscordGuildIds } from "./auth/discord-guilds";
+import { HttpGamerHQPlatformClient } from "./gamerhq-api";
+import {
+  createHostRequestSignal,
+  resolveHostApiTimeoutMs,
+} from "./host-request-policy";
 
 function requiredServerEnv(name: string) {
   const value = process.env[name]?.trim();
@@ -14,6 +18,7 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
   const authorizedGuildIds = await listManageableDiscordGuildIds(session);
   const baseUrl = requiredServerEnv("GAMERHQ_HOST_API_URL").replace(/\/$/, "");
   const serviceSecret = requiredServerEnv("GAMERHQ_HOST_API_SECRET");
+  const timeoutMs = resolveHostApiTimeoutMs();
 
   const trustedFetch: typeof fetch = (input, init) => {
     const headers = new Headers(init?.headers);
@@ -27,6 +32,7 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
       ...init,
       headers,
       cache: "no-store",
+      signal: createHostRequestSignal(timeoutMs, init?.signal),
     });
   };
 
@@ -35,7 +41,6 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
     client: new HttpGamerHQPlatformClient(baseUrl, trustedFetch),
   };
 }
-
 
 export async function resolveAuthorizedServer(
   session: GamerHQSession,
