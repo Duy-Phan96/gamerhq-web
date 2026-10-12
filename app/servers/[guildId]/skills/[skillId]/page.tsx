@@ -193,6 +193,7 @@ export default async function SkillPage({
         <div className="eyebrow">Generic configuration</div>
         {schema && config ? (
           <SchemaRenderer
+            key={`${skillId}:${config.revision}`}
             schema={schema}
             config={config}
             onSaveDocument={saveDocumentAction}

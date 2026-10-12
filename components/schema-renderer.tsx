@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   DiscordChannelResource,
@@ -736,7 +736,7 @@ function CollectionEditor({
         <div className="card section">
           <h3>Delete {deleteState.title}?</h3>
           <p className="muted">
-            The Skill's delete-preview contract has been checked when available.
+            The Skill&apos;s delete-preview contract has been checked when available.
             Confirming will call only the delete contract declared by this collection schema.
           </p>
           {deleteState.preview ? (
@@ -1002,11 +1002,6 @@ export function SchemaRenderer({
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<ManagementSaveResult | null>(null);
 
-  useEffect(() => {
-    setDraft(structuredClone(config.values));
-    setReviewing(false);
-    setSaveResult(null);
-  }, [config.revision]);
 
   const collectionDriven = schema.sections.some((section) =>
     section.fields.some((field) => field.type === "collection" && field.collection),
