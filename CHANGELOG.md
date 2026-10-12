@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to GamerHQ Web will be documented in this file.
+
+The project has not published a tagged GitHub release yet. Everything below remains **Unreleased** until a reviewed release candidate is accepted, tagged and accompanied by release notes.
+
+This changelog records product and engineering outcomes. Pull requests and GitHub Issues remain the detailed operational history.
+
+## [Unreleased]
+
+### Added
+
+- server-side Discord OAuth with state, PKCE and encrypted HttpOnly sessions;
+- server-side manageable-guild authorization and Host intersection;
+- live My Servers, server dashboard, My Skills and Skill-detail flows;
+- Marketplace catalog separated from authoritative Runtime state;
+- capability review and per-guild Add-to-Server for Host-available Skills;
+- configure-before-enable lifecycle and reviewed enable/disable controls;
+- generic Management UI Schema V1 document rendering;
+- revision-safe configuration writes and conflict handling;
+- schema-driven collection create, validate, read, edit, pause/resume and delete flows;
+- live Discord channel and role selectors;
+- schema-driven schedule modes, hints, presets and constraints;
+- immutable Marketplace package provenance and availability rules;
+- reviewed Awin Affiliate preview metadata;
+- project status, strategic roadmap and documentation index;
+- deterministic npm lockfile and `npm ci` baseline;
+- automated authentication, authorization, Marketplace and management-policy tests;
+- ESLint Core Web Vitals and TypeScript quality gate;
+- contribution and release-governance guidance.
+
+### Changed
+
+- the user dashboard now aggregates live Host-backed Skill totals instead of mock counters;
+- primary navigation now contains only globally valid routes and no longer assumes a hard-coded guild;
+- Progression is represented as its reviewed external package rather than built-in Host code;
+- server actions route schema, lifecycle and Marketplace decisions through tested pure policy helpers;
+- the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
+- CI now requires install, lint, typecheck, tests and production build.
+
+### Fixed
+
+- blocked an OAuth return-path edge case involving backslash normalization to an external origin;
+- corrected Marketplace provenance drift for Progression;
+- prevented reviewed-but-not-accepted Awin integration work from appearing installable in the current Host release;
+- escaped invalid JSX copy discovered by the new lint gate;
+- corrected the live-dashboard platform-client scope that initially failed TypeScript validation.
+
+### Security
+
+- regression coverage protects session encryption, token tampering, minimum secret length and constant-time equality behavior;
+- regression coverage protects Discord owner, Administrator and Manage Server authorization policy;
+- schema-declared Management contracts remain server-resolved rather than browser-selected;
+- preview-only Marketplace entries remain non-installable;
+- lifecycle tests protect configure-before-enable and missing-capability blocks.
+
+## Release process
+
+When the first release is accepted:
+
+1. move the relevant Unreleased entries into a dated version section;
+2. record the exact commit and compatibility baseline;
+3. create matching GitHub release notes and tag;
+4. retain any unfinished work under Unreleased;
+5. do not infer Host or Skill deployment from the web release.

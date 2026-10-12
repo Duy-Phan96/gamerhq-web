@@ -1,0 +1,155 @@
+# Contributing to GamerHQ Web
+
+GamerHQ Web is the independent web client for the GamerHQ Skill Platform. It consumes public GamerHQ Host/API contracts and must not become a second source of truth for Runtime, Skill configuration or package availability.
+
+Read [`AGENTS.md`](AGENTS.md), [`ROADMAP.md`](ROADMAP.md) and [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) before making substantial changes.
+
+## Repository scope
+
+This repository owns:
+
+- Discord login and session UX;
+- My Servers, server dashboard, My Skills and Marketplace UX;
+- schema-driven Skill configuration rendering;
+- browser/BFF behavior;
+- its typed client for public Host APIs;
+- its tests, CI, releases and documentation.
+
+It does not own GamerHQ Host, Runtime, SDK, production infrastructure or external Skill implementations. Missing upstream behavior requires a documented handoff rather than a cross-repository change from this project.
+
+## Local setup
+
+```bash
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+Keep all real credentials in local or deployment environment storage. Never commit `.env.local`, Discord credentials, Host service secrets, session secrets or private user data.
+
+## Branches
+
+Create a focused branch from the current reviewed `main`.
+
+Recommended prefixes:
+
+- `feat/` — user-facing behavior;
+- `fix/` — defects;
+- `test/` — regression coverage;
+- `ci/` — build and quality gates;
+- `docs/` — documentation only;
+- `chore/` — maintenance without product behavior changes.
+
+Do not perform substantial work directly on `main`.
+
+## Pull requests
+
+Each substantial change should have a pull request containing:
+
+- the problem and intended outcome;
+- user, security or operational impact;
+- architecture and ownership implications;
+- validation evidence;
+- migration or compatibility impact, when relevant;
+- linked Issue or handoff, when one exists;
+- explicit non-goals for potentially broad work.
+
+Prefer small, coherent pull requests. Do not combine unrelated refactoring, feature work and dependency changes without a concrete reason.
+
+## Required validation
+
+Before merge, the complete Web Checks workflow must pass:
+
+```bash
+npm ci --no-audit --no-fund
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+The workflow is intentionally read-only. A green build does not by itself mean the application is accepted for production deployment.
+
+### Dependency changes
+
+- update `package.json` and commit the resulting `package-lock.json`;
+- use deterministic `npm ci` in validation;
+- do not merge unresolved peer-dependency overrides;
+- document compatibility pins that cannot yet be upgraded;
+- track deferred upgrades through GitHub Issues.
+
+ESLint is currently pinned for compatibility with the official Next.js plugin chain. See Issue #32 before changing that pin.
+
+## Security expectations
+
+Changes touching authentication, sessions, authorization, guild-scoped actions, Management API routing or Marketplace installation require focused regression tests.
+
+Preserve these boundaries:
+
+- Discord tokens and service secrets never enter browser JavaScript;
+- every guild-scoped write is reauthorized server-side;
+- the server reloads authoritative Skill state and Management UI Schema before writes;
+- browser code does not choose arbitrary Management contract IDs;
+- Marketplace entries do not download executable code at runtime;
+- preview-only Skills cannot be installed;
+- disabling a Skill does not delete Skill-owned configuration.
+
+Do not include secrets, access tokens, private Discord IDs or private API responses in Issues, pull requests, logs or screenshots.
+
+## Review and merge policy
+
+The intended merge flow is:
+
+```text
+Issue / approved task
+→ focused branch
+→ pull request
+→ Web Checks
+→ review
+→ squash merge to main
+```
+
+`main` should require the complete Web Checks status before merge. Repository-level enforcement is tracked in Issue #33.
+
+Do not force-push `main`, bypass failing checks, or merge a red pull request because GitHub reports it as conflict-free.
+
+## Issues and priorities
+
+Use GitHub Issues for operational work rather than duplicating every task in Markdown.
+
+Priority meanings:
+
+- **P0** — security, data integrity, active incident or release blocker;
+- **P1** — Alpha/Beta milestone blocker or essential product functionality;
+- **P2** — important maintainability or product improvement;
+- **P3** — optional polish or future opportunity.
+
+An Issue should describe the outcome, priority, dependencies and measurable acceptance criteria.
+
+## Cross-repository handoffs
+
+When a required public Host, Runtime, SDK or Skill contract is missing:
+
+1. finish all possible work inside `gamerhq-web`;
+2. identify the exact blocker;
+3. write a `HANDOFF REQUIRED` prompt using the format in `AGENTS.md`;
+4. stop the cross-repository portion;
+5. consume only the reviewed public contract or released immutable package later.
+
+Do not create branches, commits or pull requests in another repository from this project.
+
+## Releases
+
+GamerHQ Web releases independently from GamerHQ Host and external Skills.
+
+A release candidate must identify:
+
+- the exact web commit;
+- included changes and linked Issues/PRs;
+- required environment and public Host contract compatibility;
+- complete CI evidence;
+- manual acceptance checks;
+- deployment and rollback procedure;
+- an explicit release decision.
+
+No production deployment target has been accepted yet. The first deployment and Alpha release baseline is tracked in Issue #34.
