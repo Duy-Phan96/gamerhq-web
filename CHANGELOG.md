@@ -31,6 +31,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - contribution and release-governance guidance;
 - self-hosted Next.js standalone Docker baseline with loopback-only Compose example;
 - public minimal `/api/health` liveness endpoint carrying the accepted web release identifier;
+- private container-side production preflight for configuration, Host authentication and empty-scope contract verification;
 - deployment, rollback and manual release-acceptance documentation;
 - reusable web release checklist;
 - user-safe loading, route-error, global-error and not-found states.
@@ -45,7 +46,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Host transport failures are normalized to stable user-safe API errors;
 - the Host API client avoids TypeScript parameter properties so the lightweight Node test runner can load it directly;
 - the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
-- CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks and container health smoke testing;
+- CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks, container health and private-network preflight smoke testing;
 - all local environment-file variants are ignored except the committed `.env.example` template.
 
 ### Fixed
@@ -67,6 +68,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - lifecycle tests protect configure-before-enable and missing-capability blocks;
 - production responses apply CSP, frame denial, MIME protection, restricted referrer/capability policy, same-origin isolation headers and HSTS;
 - Host timeout and network errors do not expose socket, address or internal transport details to users;
+- production preflight proves that invalid Host credentials receive HTTP 401 and an authenticated empty guild scope returns no server data;
+- production preflight rejects loopback Host origins, weak secrets and placeholder release identities without printing secret values;
 - the deployment topology keeps the application container on loopback behind an HTTPS reverse proxy and reaches the Host API through a private network;
 - production credentials remain runtime-only and excluded from Docker build context and source control.
 
