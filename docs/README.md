@@ -8,9 +8,11 @@ Use this index to find the current project direction, stable technical contracts
 - [Roadmap](../ROADMAP.md) — milestone outcomes, priorities, acceptance criteria and deferred scope.
 - [Changelog](../CHANGELOG.md) — notable product, engineering and security changes awaiting the first reviewed release.
 
-## Development and governance
+## Development, deployment and governance
 
 - [Contributing](../CONTRIBUTING.md) — local setup, branches, pull requests, quality gates, security expectations and release rules.
+- [Deployment](DEPLOYMENT.md) — first self-hosted Alpha topology, environment, acceptance and rollback procedure.
+- [Release Checklist](../RELEASE_CHECKLIST.md) — candidate evidence, manual acceptance and release-decision gates.
 - [`AGENTS.md`](../AGENTS.md) — repository ownership and AI-agent handoff boundaries.
 
 ## Architecture and security
