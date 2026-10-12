@@ -59,7 +59,7 @@ const PRODUCTION_ONLY_SECURITY_HEADERS: WebResponseHeader[] = [
 ];
 
 export function buildWebSecurityHeaders(
-  environment = process.env.NODE_ENV,
+  environment: string | undefined = process.env.NODE_ENV,
 ): WebResponseHeader[] {
   return environment === "production"
     ? [...COMMON_SECURITY_HEADERS, ...PRODUCTION_ONLY_SECURITY_HEADERS]
