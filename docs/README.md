@@ -11,6 +11,7 @@ Use this index to find the current project direction, stable technical contracts
 ## Development, deployment and governance
 
 - [Contributing](../CONTRIBUTING.md) — local setup, branches, pull requests, quality gates, security expectations and release rules.
+- [Security Policy](../SECURITY.md) — responsible reporting, trust/data boundaries, secret handling and incident response.
 - [Deployment](DEPLOYMENT.md) — first self-hosted Alpha topology, environment, acceptance and rollback procedure.
 - [Release Checklist](../RELEASE_CHECKLIST.md) — candidate evidence, manual acceptance and release-decision gates.
 - [`AGENTS.md`](../AGENTS.md) — repository ownership and AI-agent handoff boundaries.
