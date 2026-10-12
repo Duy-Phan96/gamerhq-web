@@ -1,0 +1,15 @@
+.git
+.github
+.next
+node_modules
+out
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
+README.md
+ROADMAP.md
+CHANGELOG.md
+CONTRIBUTING.md
+docs
