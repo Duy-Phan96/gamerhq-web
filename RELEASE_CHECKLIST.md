@@ -22,6 +22,7 @@ For the exact candidate commit:
 - [ ] `npm run lint` passes with zero warnings
 - [ ] `npm run typecheck` passes
 - [ ] `npm test` passes
+- [ ] Discord timeout, transport-failure and expired-session regression tests pass
 - [ ] production-preflight policy and Host-probe tests pass
 - [ ] `npm run build` passes
 - [ ] production Docker image builds
@@ -43,6 +44,7 @@ For the exact candidate commit:
 - [ ] reverse proxy targets only `127.0.0.1:3000`
 - [ ] container port is not published on all interfaces
 - [ ] `DISCORD_REDIRECT_URI` exactly matches the Discord application setting
+- [ ] `DISCORD_API_TIMEOUT_MS` is within 1000–30000 ms
 - [ ] `SESSION_SECRET` is stable, random and at least 32 characters
 - [ ] Discord client secret is server-only
 - [ ] Host API secret is server-only, stable and at least 32 characters
@@ -67,6 +69,8 @@ Using a controlled Discord account and test server:
 - [ ] Discord login and callback succeed
 - [ ] session cookie is Secure and HttpOnly
 - [ ] manageable, Host-connected servers are listed
+- [ ] expired/invalid Discord sessions return to a user-safe sign-in state
+- [ ] Discord transport failures do not expose token, socket or internal-address details
 - [ ] unauthorized guild URL is rejected
 - [ ] server dashboard loads live Host state
 - [ ] My Skills loads
