@@ -6,6 +6,7 @@ const errorMessages: Record<string, string> = {
   invalid_oauth_state: "The sign-in session expired or could not be verified. Please try again.",
   token_exchange_failed: "Discord could not complete sign-in. Please try again.",
   discord_profile_failed: "Discord signed you in, but GamerHQ could not load your profile.",
+  discord_unavailable: "Discord is temporarily unavailable. Please try again shortly.",
   session_expired: "Your Discord session expired. Please sign in again.",
 };
 
