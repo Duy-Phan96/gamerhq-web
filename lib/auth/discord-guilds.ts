@@ -1,8 +1,7 @@
 import type { GamerHQSession } from "./session";
+import { canManageGuild } from "./guild-permissions";
 
 const DISCORD_API_BASE = "https://discord.com/api/v10";
-const ADMINISTRATOR = 1n << 3n;
-const MANAGE_GUILD = 1n << 5n;
 
 type DiscordGuild = {
   id: string;
@@ -15,22 +14,6 @@ export class DiscordSessionExpiredError extends Error {
   constructor() {
     super("Discord session is no longer valid.");
     this.name = "DiscordSessionExpiredError";
-  }
-}
-
-function canManageGuild(guild: DiscordGuild) {
-  if (guild.owner) {
-    return true;
-  }
-
-  try {
-    const permissions = BigInt(guild.permissions);
-    return (
-      (permissions & ADMINISTRATOR) === ADMINISTRATOR ||
-      (permissions & MANAGE_GUILD) === MANAGE_GUILD
-    );
-  } catch {
-    return false;
   }
 }
 
