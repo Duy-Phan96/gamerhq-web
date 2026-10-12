@@ -1,17 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDiscordOAuthConfig } from "../../../../../lib/auth/config";
 import { randomBase64Url, sealJson, sha256Base64Url } from "../../../../../lib/auth/crypto";
+import { safeReturnToPath } from "../../../../../lib/auth/return-path";
 import { OAUTH_COOKIE } from "../../../../../lib/auth/session";
 
 export const runtime = "nodejs";
-
-function safeReturnTo(request: NextRequest) {
-  const candidate = request.nextUrl.searchParams.get("returnTo");
-  if (!candidate || !candidate.startsWith("/") || candidate.startsWith("//")) {
-    return "/dashboard";
-  }
-  return candidate;
-}
 
 export async function GET(request: NextRequest) {
   const config = getDiscordOAuthConfig();
@@ -35,7 +28,7 @@ export async function GET(request: NextRequest) {
       {
         state,
         verifier,
-        returnTo: safeReturnTo(request),
+        returnTo: safeReturnToPath(request.nextUrl.searchParams.get("returnTo")),
         createdAt: Date.now(),
       },
       config.sessionSecret,
