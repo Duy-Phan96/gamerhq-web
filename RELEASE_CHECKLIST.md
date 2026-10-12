@@ -26,6 +26,8 @@ For the exact candidate commit:
 - [ ] production Docker image builds
 - [ ] production container starts as the non-root runtime user
 - [ ] `/api/health` container smoke test passes
+- [ ] expected immutable release identity is returned
+- [ ] production security headers are present in the container response
 - [ ] Compose configuration renders with the intended private network
 - [ ] no secret value appears in build or test logs
 
@@ -44,6 +46,10 @@ For the exact candidate commit:
 - [ ] `.env.production` is not committed and has restricted permissions
 - [ ] Host API is reachable through the approved private network
 - [ ] Host API is not newly exposed to the public internet
+- [ ] `GAMERHQ_HOST_API_TIMEOUT_MS` is within 1000–30000 ms
+- [ ] CSP, frame denial, MIME protection, capability policy and referrer policy are present
+- [ ] HSTS is present only on the production HTTPS deployment
+- [ ] reverse proxy does not weaken or replace application security headers
 - [ ] runtime version identifies the exact accepted tag or commit
 
 ## 4. Manual acceptance
@@ -66,9 +72,11 @@ Using a controlled Discord account and test server:
 - [ ] missing-capability Skill cannot be enabled
 - [ ] configured compatible Skill can be enabled and disabled
 - [ ] disabling preserves configuration
+- [ ] a controlled Host outage times out and shows a user-safe error state
+- [ ] Host recovery restores the normal flow without changing web configuration
 - [ ] container restart does not change the release identity
 - [ ] core flow still works after restart
-- [ ] application and proxy logs contain no unexpected error or secret value
+- [ ] application and proxy logs contain no unexpected error, internal address or secret value
 
 ## 5. Release decision
 
@@ -114,6 +122,7 @@ Only after `ACCEPTED FOR RELEASE`:
 - [ ] reverse-proxy configuration has a recoverable previous version
 - [ ] deployment commands target the accepted image only
 - [ ] health check passes after deployment
+- [ ] security-header check passes after deployment
 - [ ] manual smoke checks pass after deployment
 - [ ] rollback has been rehearsed or verified for this environment
 - [ ] no Host data migration, repair or Skill deployment is inferred from the web release
