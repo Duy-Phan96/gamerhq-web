@@ -4,80 +4,21 @@ import { revalidatePath } from "next/cache";
 import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../lib/auth/session";
 import { GamerHQApiError } from "../../../../../lib/gamerhq-api";
+import {
+  buildManagementDocumentPayload,
+  collectionApiFailure,
+  lifecycleApiFailure,
+  managementSaveApiFailure,
+  resolveCollectionBinding,
+  skillLifecyclePreflight,
+} from "../../../../../lib/management-policy";
 import type {
   ManagementCollectionActionResult,
   ManagementCollectionOperationName,
   ManagementSaveResult,
-  ManagementSchema,
   SkillLifecycleResult,
 } from "../../../../../lib/platform-types";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
-
-function findCollectionField(schema: ManagementSchema, collectionPath: string) {
-  for (const section of schema.sections) {
-    for (const field of section.fields) {
-      if (
-        field.type === "collection" &&
-        field.configPath === collectionPath &&
-        field.collection
-      ) {
-        return field;
-      }
-    }
-  }
-  return null;
-}
-
-function collectionContract(
-  schema: ManagementSchema,
-  collectionPath: string,
-  operation: ManagementCollectionOperationName,
-) {
-  const field = findCollectionField(schema, collectionPath);
-  const collection = field?.collection;
-  if (!collection) {
-    return null;
-  }
-
-  const contracts = collection.operations;
-  const contract =
-    operation === "create"
-      ? contracts.createContract
-      : operation === "validate"
-        ? contracts.validateContract
-        : operation === "get"
-          ? contracts.getContract
-          : operation === "update"
-            ? contracts.updateContract
-            : operation === "setActive"
-              ? contracts.setActiveContract
-              : operation === "deletePreview"
-                ? contracts.deletePreviewContract
-                : operation === "delete"
-                  ? contracts.deleteContract
-                  : null;
-
-  return contract ? { field, collection, contract } : null;
-}
-
-function setValueAtPath(
-  target: Record<string, unknown>,
-  path: string,
-  value: unknown,
-) {
-  const parts = path.split(".");
-  let current = target;
-
-  for (const part of parts.slice(0, -1)) {
-    const existing = current[part];
-    if (!existing || typeof existing !== "object" || Array.isArray(existing)) {
-      current[part] = {};
-    }
-    current = current[part] as Record<string, unknown>;
-  }
-
-  current[parts[parts.length - 1]] = value;
-}
 
 export async function saveManagementDocument(
   guildId: string,
@@ -123,12 +64,11 @@ export async function saveManagementDocument(
       };
     }
 
-    const payload: Record<string, unknown> = {};
-    setValueAtPath(payload, binding.writePath, draft);
-
-    if (binding.expectedRevisionKey) {
-      payload[binding.expectedRevisionKey] = expectedRevision;
-    }
+    const payload = buildManagementDocumentPayload(
+      binding,
+      expectedRevision,
+      draft,
+    );
 
     await context.client.callManagement(
       guildId,
@@ -153,25 +93,7 @@ export async function saveManagementDocument(
     }
 
     if (error instanceof GamerHQApiError) {
-      if (error.status === 409 && error.code === "management_conflict") {
-        return {
-          ok: false,
-          kind: "conflict",
-          message:
-            "This configuration changed after you opened it. Reload the current version, review your changes, and save again.",
-        };
-      }
-
-      if (
-        error.status === 400 &&
-        (error.code === "management_rejected" || error.code === "invalid_request")
-      ) {
-        return {
-          ok: false,
-          kind: "validation",
-          message: error.message,
-        };
-      }
+      return managementSaveApiFailure(error);
     }
 
     return {
@@ -181,7 +103,6 @@ export async function saveManagementDocument(
     };
   }
 }
-
 
 export async function setSkillEnabledAction(
   guildId: string,
@@ -208,28 +129,9 @@ export async function setSkillEnabledAction(
     }
 
     const current = await context.client.getSkill(guildId, skillId);
-    if (current.state.enabled === enabled) {
-      return {
-        ok: true,
-        message: enabled ? "This Skill is already enabled." : "This Skill is already disabled.",
-      };
-    }
-
-    if (enabled && !current.state.configured) {
-      return {
-        ok: false,
-        kind: "blocked",
-        message: "Configure this Skill before enabling it.",
-      };
-    }
-
-    if (enabled && current.missingCapabilities.length > 0) {
-      return {
-        ok: false,
-        kind: "blocked",
-        message:
-          "This Skill cannot be enabled until its missing host capabilities are available.",
-      };
+    const preflight = skillLifecyclePreflight(current, enabled);
+    if (preflight) {
+      return preflight;
     }
 
     await context.client.setSkillEnabled(guildId, skillId, enabled);
@@ -254,11 +156,7 @@ export async function setSkillEnabledAction(
     }
 
     if (error instanceof GamerHQApiError) {
-      return {
-        ok: false,
-        kind: "blocked",
-        message: error.message,
-      };
+      return lifecycleApiFailure(error);
     }
 
     return {
@@ -268,7 +166,6 @@ export async function setSkillEnabledAction(
     };
   }
 }
-
 
 export async function runCollectionOperation(
   guildId: string,
@@ -314,7 +211,11 @@ export async function runCollectionOperation(
       };
     }
 
-    const binding = collectionContract(schema, collectionPath, operation);
+    const binding = resolveCollectionBinding(
+      schema,
+      collectionPath,
+      operation,
+    );
     if (!binding) {
       return {
         ok: false,
@@ -362,22 +263,7 @@ export async function runCollectionOperation(
     }
 
     if (error instanceof GamerHQApiError) {
-      if (
-        error.status === 400 &&
-        (error.code === "management_rejected" || error.code === "invalid_request")
-      ) {
-        return {
-          ok: false,
-          kind: "validation",
-          message: error.message,
-        };
-      }
-
-      return {
-        ok: false,
-        kind: "error",
-        message: error.message,
-      };
+      return collectionApiFailure(error);
     }
 
     return {
