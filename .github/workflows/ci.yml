@@ -6,80 +6,18 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   web:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
-      - name: Apply lint fixes
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-
-          renderer = Path("components/schema-renderer.tsx")
-          renderer_text = renderer.read_text()
-
-          old_import = 'import { useEffect, useMemo, useState } from "react";'
-          new_import = 'import { useMemo, useState } from "react";'
-          if old_import not in renderer_text:
-              raise SystemExit("Expected React import was not found")
-          renderer_text = renderer_text.replace(old_import, new_import, 1)
-
-          old_copy = "The Skill's delete-preview contract has been checked when available."
-          new_copy = "The Skill&apos;s delete-preview contract has been checked when available."
-          if old_copy not in renderer_text:
-              raise SystemExit("Expected delete-preview copy was not found")
-          renderer_text = renderer_text.replace(old_copy, new_copy, 1)
-
-          effect = (
-              "\n  useEffect(() => {\n"
-              "    setDraft(structuredClone(config.values));\n"
-              "    setReviewing(false);\n"
-              "    setSaveResult(null);\n"
-              "  }, [config.revision]);\n"
-          )
-          if effect not in renderer_text:
-              raise SystemExit("Expected SchemaRenderer reset effect was not found")
-          renderer_text = renderer_text.replace(effect, "\n", 1)
-          renderer.write_text(renderer_text)
-
-          page = Path("app/servers/[guildId]/skills/[skillId]/page.tsx")
-          page_text = page.read_text()
-          old_call = (
-              "          <SchemaRenderer\n"
-              "            schema={schema}\n"
-          )
-          new_call = (
-              "          <SchemaRenderer\n"
-              "            key={`${skillId}:${config.revision}`}\n"
-              "            schema={schema}\n"
-          )
-          if old_call not in page_text:
-              raise SystemExit("Expected SchemaRenderer invocation was not found")
-          page.write_text(page_text.replace(old_call, new_call, 1))
-          PY
-      - name: Commit lint fixes
-        if: github.event_name == 'pull_request'
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add components/schema-renderer.tsx app/servers/[guildId]/skills/[skillId]/page.tsx
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          git commit -m "fix: satisfy React lint rules"
-          git push origin "HEAD:${HEAD_REF}"
       - name: Install
         run: npm ci --no-audit --no-fund
       - name: Lint
