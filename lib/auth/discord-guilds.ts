@@ -1,5 +1,5 @@
 import type { GamerHQSession } from "./session";
-import { canManageGuild } from "./guild-permissions";
+import { canManageGuild } from "./guild-permissions.ts";
 
 const DISCORD_API_BASE = "https://discord.com/api/v10";
 
