@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
 import { getSession } from "../../lib/auth/session";
-import type { ServerSummary } from "../../lib/platform-types";
 import { createAuthorizedPlatformClient } from "../../lib/server-platform";
 
 export default async function DashboardPage() {
@@ -11,10 +10,9 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  let servers: ServerSummary[];
+  let context: Awaited<ReturnType<typeof createAuthorizedPlatformClient>>;
   try {
-    const { client } = await createAuthorizedPlatformClient(session);
-    servers = await client.listServers();
+    context = await createAuthorizedPlatformClient(session);
   } catch (error) {
     if (error instanceof DiscordSessionExpiredError) {
       redirect("/login?error=session_expired");
@@ -22,8 +20,9 @@ export default async function DashboardPage() {
     throw error;
   }
 
+  const servers = await context.client.listServers();
   const skillLists = await Promise.all(
-    servers.map((server) => client.listSkills(server.id)),
+    servers.map((server) => context.client.listSkills(server.id)),
   );
   const installed = skillLists.flat().filter((skill) => skill.state.installed).length;
   const enabled = skillLists
