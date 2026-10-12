@@ -1,3 +1,4 @@
+import { isHostRequestAbort } from "./host-request-policy.ts";
 import type {
   DiscordChannelResource,
   DiscordRoleResource,
@@ -72,14 +73,29 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
-      ...init,
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-        ...(init?.headers ?? {}),
-      },
-    });
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+        ...init,
+        credentials: "include",
+        headers: {
+          "content-type": "application/json",
+          ...(init?.headers ?? {}),
+        },
+      });
+    } catch (error) {
+      if (isHostRequestAbort(error)) {
+        throw new GamerHQApiError(504, {
+          code: "host_timeout",
+          message: "The GamerHQ Host did not respond in time.",
+        });
+      }
+
+      throw new GamerHQApiError(503, {
+        code: "host_unavailable",
+        message: "The GamerHQ Host is temporarily unavailable.",
+      });
+    }
 
     if (!response.ok) {
       let payload: ApiErrorPayload = {
