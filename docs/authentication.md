@@ -1,8 +1,8 @@
-# Authentication Boundary
+# Authentication and Authorization Boundary
 
-GamerHQ Web uses Discord OAuth through server-side Next.js route handlers.
+GamerHQ Web uses Discord OAuth through server-side Next.js route handlers and authorizes every guild-scoped operation through server-owned state.
 
-## Flow
+## Authentication flow
 
 ```text
 Browser
@@ -20,7 +20,7 @@ encrypted HttpOnly GamerHQ session
 authenticated server components / BFF routes
 ```
 
-## Security properties
+## Authentication security properties
 
 - Discord client secrets never enter browser JavaScript.
 - Discord access and refresh tokens are never returned to React client components.
@@ -35,14 +35,28 @@ authenticated server components / BFF routes
 
 A valid Discord identity does not automatically authorize access to a Discord server.
 
-The next integration slice must:
+The implemented server-side authorization path:
 
-1. fetch the signed-in user's Discord guilds server-side;
-2. keep only guilds where the user has the required management permission;
-3. intersect those IDs with guilds connected to the authoritative GamerHQ Host;
-4. authorize every guild-scoped Host API request again on the server.
+1. fetches the signed-in user's Discord guilds server-side;
+2. keeps guilds owned by the user or carrying Discord Administrator / Manage Server permission;
+3. intersects those guild IDs with servers connected to the authoritative GamerHQ Host;
+4. passes the resulting guild IDs to the Host only from the trusted BFF request;
+5. rechecks the requested guild before every guild-scoped read or write.
 
-The browser must never provide the trusted list of authorized guild IDs.
+The browser never provides the trusted list of authorized guild IDs and never receives the Host service secret.
+
+If the Discord session is absent or expired, protected routes return to login. If the user is authenticated but cannot manage the requested guild, the action fails before Host Skill state is read or changed.
+
+## Trusted Host request boundary
+
+GamerHQ Web calls the private Host API with:
+
+```http
+Authorization: Bearer <server-only service secret>
+X-GamerHQ-Authorized-Guild-Ids: <server-resolved guild IDs>
+```
+
+Both headers are created only by the server-side BFF. Trusted Host requests use a finite timeout, and transport failures are converted to user-safe messages rather than exposing network addresses or socket details.
 
 ## Environment
 
@@ -54,4 +68,19 @@ For local development, the Discord Developer Portal redirect URI must exactly ma
 http://localhost:3000/api/auth/discord/callback
 ```
 
-Use a unique, long `SESSION_SECRET` for each deployment environment.
+Production uses the exact public HTTPS callback for the selected domain.
+
+Use a unique, long `SESSION_SECRET` for each deployment environment and keep it stable across normal application updates and rollbacks. Keep every Discord and Host credential server-only; do not use a `NEXT_PUBLIC_*` name for secrets.
+
+## Verification
+
+Automated tests protect:
+
+- local-only OAuth return paths;
+- session sealing and tamper rejection;
+- supported Discord management permissions;
+- missing-session rejection;
+- unauthorized-guild rejection before Host reads or writes;
+- user-safe Host timeout and network failure mapping.
+
+Manual release acceptance still verifies the real Discord callback, Secure/HttpOnly cookie behavior, manageable-server listing and unauthorized-guild denial in the target environment.
