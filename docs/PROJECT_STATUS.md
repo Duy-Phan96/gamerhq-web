@@ -10,7 +10,7 @@
 
 The project is currently an **advanced alpha / functional platform prototype**.
 
-The architecture is stronger than the engineering and release process. Core product flows are implemented, and the primary dashboard now uses live Host-backed Skill summaries. The current stabilization phase is establishing reproducible dependencies, automated tests, deployment documentation, release governance and user-facing polish before a controlled beta.
+The architecture is stronger than the engineering and release process. Core product flows are implemented, the primary dashboard uses live Host-backed Skill summaries, dependencies are reproducible, and the first security regression suite now protects session cryptography, OAuth return paths and Discord management permissions. The remaining stabilization work is broader test coverage, linting, deployment documentation, release governance and user-facing polish before a controlled beta.
 
 The immediate strategy is:
 
@@ -73,6 +73,7 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 - server-side Discord OAuth;
 - OAuth state and PKCE S256;
 - encrypted HttpOnly session cookies;
+- origin-safe local OAuth return paths;
 - server-side Discord guild lookup;
 - owner, Administrator and Manage Server permission checks;
 - server-side intersection with guilds connected to the GamerHQ Host;
@@ -111,14 +112,16 @@ Skills expose declarative Management UI Schemas and versioned Management APIs. T
 ### Engineering baseline
 
 - strict TypeScript checking;
-- production build validation in CI;
-- committed npm lockfile and deterministic `npm ci` installation.
+- committed npm lockfile and deterministic `npm ci` installation;
+- dependency-free TypeScript tests through Node's built-in test runner;
+- regression coverage for local return paths, Discord management permissions and session cryptography;
+- typecheck, test and production build validation in CI.
 
 ## Incomplete or provisional areas
 
-### Automated tests and linting
+### Test depth and linting
 
-The repository does not yet have a dedicated automated regression suite or lint gate. Security-critical authentication, authorization and lifecycle behavior needs explicit test coverage.
+The initial security suite is established, but management writes, revision conflicts, unauthorized guild actions, Skill lifecycle controls and Marketplace restrictions still need focused regression coverage. A lint gate is not yet configured.
 
 ### Account surface
 
@@ -145,9 +148,9 @@ No complete production deployment, rollback or first tagged web release is docum
 | Feature completeness | 3/5 | Core workflow exists; some visible surfaces remain provisional |
 | Documentation | 3/5 | Product, contracts, status and roadmap are documented; operational docs remain |
 | Code quality | 3/5 | Strict TypeScript and clear layers; renderer complexity is growing |
-| Testing | 1/5 | No automated regression suite established yet |
-| CI/CD | 3/5 | Deterministic install, typecheck and build; no test, lint or release automation yet |
-| Security | 3/5 | Strong design, but security-critical behavior lacks regression tests |
+| Testing | 2/5 | Initial security regression suite exists; broader product coverage remains |
+| CI/CD | 3/5 | Deterministic install, typecheck, tests and build; no lint or release automation yet |
+| Security | 3/5 | Strong design and first regression coverage; more write-path tests remain |
 | Deployment | 1/5 | No reproducible production and rollback baseline yet |
 | User experience | 3/5 | Coherent base UI; navigation and placeholders need cleanup |
 | Business readiness | 2/5 | Clear value proposition, but no controlled beta evidence yet |
@@ -155,12 +158,12 @@ No complete production deployment, rollback or first tagged web release is docum
 ## Most important strengths
 
 1. **Clear ownership boundaries** — web, Host and Skills have distinct responsibilities.
-2. **Strong security architecture** — OAuth, encrypted server-side sessions and repeated authorization checks are built into the design.
+2. **Strong security architecture** — OAuth, encrypted server-side sessions and repeated authorization checks are built into the design and now partially regression-tested.
 3. **Real generic configuration proof** — substantially different Skills use the same schema-driven renderer.
 
 ## Highest-impact weaknesses
 
-1. No automated regression tests for authentication, authorization or management flows.
+1. Automated tests do not yet cover management writes and lifecycle operations.
 2. No documented production deployment, rollback or release process.
 3. Visible navigation includes provisional or hard-coded surfaces.
 4. Marketplace catalog metadata can drift from independent Skill releases and Host availability.
@@ -168,18 +171,16 @@ No complete production deployment, rollback or first tagged web release is docum
 
 ## Current risks and technical debt
 
-### P1 — Security-critical behavior without tests
+### P1 — Expand regression coverage
 
-Priority regression coverage is needed for:
+Next test targets:
 
-- OAuth return-path validation;
-- session seal/unseal;
-- guild permission evaluation;
-- unauthorized guild access;
-- schema-declared contract resolution;
+- unauthorized guild access on server actions;
+- schema-declared collection contract resolution;
 - revision conflicts;
 - configure-before-enable;
-- preview-only Marketplace restrictions.
+- preview-only Marketplace restrictions;
+- Host/API error normalization.
 
 ### P1 — Navigation correctness
 
@@ -206,7 +207,7 @@ Continue:
 
 Change now:
 
-- establish tests and linting;
+- expand tests and add linting;
 - track planned work through Issues and milestones;
 - protect `main` with required checks;
 - remove provisional navigation from primary flows;
@@ -224,7 +225,7 @@ Postpone:
 
 ## Current execution order
 
-1. Establish lint and automated test gates for critical behavior.
+1. Add linting and expand management/lifecycle regression tests.
 2. Clean up user-facing navigation and provisional surfaces.
 3. Synchronize Marketplace catalog provenance and availability.
 4. Protect `main` and formalize Issues/milestones.
