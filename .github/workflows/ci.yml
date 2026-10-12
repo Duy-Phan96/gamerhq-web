@@ -45,16 +45,29 @@ jobs:
       - name: Smoke test production container
         run: |
           container_id=$(docker run --detach --publish 127.0.0.1:3000:3000 gamerhq-web:ci)
+          body_file=$(mktemp)
+          header_file=$(mktemp)
+          normalized_headers=$(mktemp)
           cleanup() {
             docker rm --force "$container_id" >/dev/null 2>&1 || true
+            rm -f "$body_file" "$header_file" "$normalized_headers"
           }
           trap cleanup EXIT
 
           for attempt in $(seq 1 20); do
-            if response=$(curl --fail --silent http://127.0.0.1:3000/api/health); then
-              echo "$response" | grep --fixed-strings '"status":"ok"'
-              echo "$response" | grep --fixed-strings '"service":"gamerhq-web"'
-              echo "$response" | grep --fixed-strings "\"version\":\"ci-${GITHUB_SHA}\""
+            if curl --fail --silent \
+              --dump-header "$header_file" \
+              --output "$body_file" \
+              http://127.0.0.1:3000/api/health; then
+              tr -d '\r' < "$header_file" > "$normalized_headers"
+
+              grep --fixed-strings '"status":"ok"' "$body_file"
+              grep --fixed-strings '"service":"gamerhq-web"' "$body_file"
+              grep --fixed-strings "\"version\":\"ci-${GITHUB_SHA}\"" "$body_file"
+              grep --ignore-case '^content-security-policy:' "$normalized_headers"
+              grep --ignore-case '^strict-transport-security:' "$normalized_headers"
+              grep --ignore-case '^x-content-type-options: nosniff$' "$normalized_headers"
+              grep --ignore-case '^x-frame-options: DENY$' "$normalized_headers"
               exit 0
             fi
             sleep 1
