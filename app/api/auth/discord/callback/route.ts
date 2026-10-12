@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDiscordOAuthConfig } from "../../../../../lib/auth/config";
 import { safeEqual, sealJson, unsealJson } from "../../../../../lib/auth/crypto";
 import {
+  DiscordApiUnavailableError,
+  discordApiFetch,
+} from "../../../../../lib/auth/discord-api";
+import {
   OAUTH_COOKIE,
   SESSION_COOKIE,
   type DiscordUser,
@@ -40,6 +44,20 @@ function redirectWithError(request: NextRequest, code: string) {
   return response;
 }
 
+async function requestDiscord(
+  input: Parameters<typeof fetch>[0],
+  init: RequestInit,
+): Promise<Response | null> {
+  try {
+    return await discordApiFetch(input, init);
+  } catch (error) {
+    if (error instanceof DiscordApiUnavailableError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export async function GET(request: NextRequest) {
   const oauthError = request.nextUrl.searchParams.get("error");
   if (oauthError) {
@@ -60,30 +78,40 @@ export async function GET(request: NextRequest) {
     return redirectWithError(request, "invalid_oauth_state");
   }
 
-  const tokenResponse = await fetch("https://discord.com/api/v10/oauth2/token", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: config.clientId,
-      client_secret: config.clientSecret,
-      grant_type: "authorization_code",
-      code,
-      redirect_uri: config.redirectUri,
-      code_verifier: attempt.verifier,
-    }),
-    cache: "no-store",
-  });
+  const tokenResponse = await requestDiscord(
+    "https://discord.com/api/v10/oauth2/token",
+    {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+        grant_type: "authorization_code",
+        code,
+        redirect_uri: config.redirectUri,
+        code_verifier: attempt.verifier,
+      }),
+    },
+  );
 
+  if (!tokenResponse) {
+    return redirectWithError(request, "discord_unavailable");
+  }
   if (!tokenResponse.ok) {
     return redirectWithError(request, "token_exchange_failed");
   }
 
   const token = (await tokenResponse.json()) as DiscordTokenResponse;
-  const userResponse = await fetch("https://discord.com/api/v10/users/@me", {
-    headers: { authorization: `${token.token_type} ${token.access_token}` },
-    cache: "no-store",
-  });
+  const userResponse = await requestDiscord(
+    "https://discord.com/api/v10/users/@me",
+    {
+      headers: { authorization: `${token.token_type} ${token.access_token}` },
+    },
+  );
 
+  if (!userResponse) {
+    return redirectWithError(request, "discord_unavailable");
+  }
   if (!userResponse.ok) {
     return redirectWithError(request, "discord_profile_failed");
   }

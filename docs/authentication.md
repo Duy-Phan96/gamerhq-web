@@ -12,11 +12,11 @@ GET /api/auth/discord/start
 Discord OAuth
   ↓ authorization code
 GET /api/auth/discord/callback
-  ↓ server-side token exchange
+  ↓ bounded server-side token exchange
 Discord /users/@me
-  ↓
+  ↓ bounded profile lookup
 encrypted HttpOnly GamerHQ session
-  ↓
+  ↓ bounded Discord guild lookup
 authenticated server components / BFF routes
 ```
 
@@ -26,6 +26,8 @@ authenticated server components / BFF routes
 - Discord access and refresh tokens are never returned to React client components.
 - OAuth attempts use a random `state` value and PKCE S256 verifier/challenge.
 - OAuth attempt state is short-lived.
+- Discord token, profile and guild requests use the bounded `DISCORD_API_TIMEOUT_MS` policy.
+- Discord timeout and network failures become stable user-safe states without exposing credentials, authorization headers, socket errors or internal addresses.
 - Authenticated session data is encrypted and authenticated with AES-256-GCM.
 - Session and OAuth cookies are HttpOnly and SameSite=Lax.
 - Cookies are Secure in production.
@@ -45,7 +47,7 @@ The implemented server-side authorization path:
 
 The browser never provides the trusted list of authorized guild IDs and never receives the Host service secret.
 
-If the Discord session is absent or expired, protected routes return to login. If the user is authenticated but cannot manage the requested guild, the action fails before Host Skill state is read or changed.
+If the Discord session is absent or Discord returns HTTP 401 for the guild lookup, protected routes return to login through the existing expired-session flow. Temporary Discord transport failures remain distinct and user-safe. If the user is authenticated but cannot manage the requested guild, the action fails before Host Skill state is read or changed.
 
 ## Trusted Host request boundary
 
@@ -70,6 +72,8 @@ http://localhost:3000/api/auth/discord/callback
 
 Production uses the exact public HTTPS callback for the selected domain.
 
+`DISCORD_API_TIMEOUT_MS` is optional, defaults to 10000 milliseconds and must remain between 1000 and 30000 milliseconds.
+
 Use a unique, long `SESSION_SECRET` for each deployment environment and keep it stable across normal application updates and rollbacks. Keep every Discord and Host credential server-only; do not use a `NEXT_PUBLIC_*` name for secrets.
 
 ## Verification
@@ -79,6 +83,9 @@ Automated tests protect:
 - local-only OAuth return paths;
 - session sealing and tamper rejection;
 - supported Discord management permissions;
+- bounded Discord timeout configuration;
+- safe Discord network/timeout failure mapping;
+- Discord HTTP 401 expired-session behavior;
 - missing-session rejection;
 - unauthorized-guild rejection before Host reads or writes;
 - user-safe Host timeout and network failure mapping.

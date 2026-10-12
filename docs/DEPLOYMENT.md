@@ -39,13 +39,15 @@ GamerHQ Web container
 GamerHQ Host Web API
 ```
 
-Discord OAuth redirects the browser back to the public HTTPS origin. OAuth token exchange, session sealing and Host API requests remain server-side inside GamerHQ Web.
+Discord OAuth redirects the browser back to the public HTTPS origin. OAuth token exchange, session sealing, Discord guild lookup and Host API requests remain server-side inside GamerHQ Web.
 
 ## Trust and failure boundaries
 
 - The browser receives a secure session cookie, not Discord or Host service credentials.
 - `DISCORD_CLIENT_SECRET`, `SESSION_SECRET` and `GAMERHQ_HOST_API_SECRET` are server-only.
 - No secret may use a `NEXT_PUBLIC_*` name.
+- Discord token, profile and guild requests have a finite timeout; a stalled Discord API must not hold login or dashboard requests open indefinitely.
+- Discord network and timeout failures are normalized to user-safe states without token, authorization-header, socket or address details.
 - The Host API must not be published to the internet solely for this deployment.
 - The web container reaches the Host API through a private Docker network and service DNS name.
 - Trusted Host requests have a finite timeout; a stalled Host must not hold web requests open indefinitely.
@@ -106,6 +108,7 @@ chmod 600 .env.production
 | `DISCORD_CLIENT_ID` | Discord OAuth application client ID |
 | `DISCORD_CLIENT_SECRET` | Discord OAuth application secret |
 | `DISCORD_REDIRECT_URI` | Exact public HTTPS callback URL |
+| `DISCORD_API_TIMEOUT_MS` | Optional, 1000–30000 ms; default 10000 |
 | `SESSION_SECRET` | Stable random secret, at least 32 characters |
 | `GAMERHQ_HOST_API_URL` | Private Host API origin reachable from the container; no loopback/path/query |
 | `GAMERHQ_HOST_API_SECRET` | At least 32 characters and identical to the accepted Host configuration |
@@ -199,6 +202,7 @@ The preflight verifies that:
 
 - production environment values are present and structurally safe;
 - the Discord callback is the exact HTTPS callback path;
+- the Discord request timeout is bounded;
 - session and Host service secrets satisfy the minimum length without printing them;
 - the web release identity is not a placeholder;
 - the Host URL is a container-reachable private origin rather than loopback;
@@ -207,7 +211,7 @@ The preflight verifies that:
 - the configured bearer credential can call `GET /api/v1/me/servers`;
 - an empty trusted guild scope returns an empty `servers` array.
 
-It never prints credential values, response bodies, socket errors or private addresses. It does not prove public HTTPS, Discord OAuth, real guild authorization, Skill management or rollback. Those remain manual acceptance work.
+It never prints credential values, response bodies, socket errors or private addresses. It does not call Discord and therefore does not prove public HTTPS, Discord OAuth, real guild authorization, Skill management or rollback. Those remain manual acceptance work.
 
 ## Reverse proxy requirements
 
@@ -234,18 +238,19 @@ After the liveness check and production preflight pass, perform the following wi
 3. Complete Discord login and callback.
 4. Confirm the session cookie is Secure and HttpOnly.
 5. Confirm only manageable, Host-connected servers appear.
-6. Confirm an unauthorized guild URL is rejected.
-7. Open My Skills and Marketplace for an authorized server.
-8. Confirm preview-only entries remain non-installable.
-9. Confirm an available Host package can be added to the test server.
-10. Read and save a generic Skill configuration.
-11. Confirm stale revision handling does not overwrite newer state.
-12. Confirm configure-before-enable and missing-capability blocks.
-13. Enable and disable a configured Skill.
-14. Temporarily block or stop only the test Host API path and confirm the web request fails within the configured timeout with a user-safe state; then restore it.
-15. Restart the web container, rerun the production preflight and repeat login/session and core navigation checks.
-16. Review logs for errors and verify that no secret, socket or internal address details are printed to users.
-17. Confirm the previous accepted web image is still available for rollback.
+6. Confirm an expired or invalid Discord session returns to a user-safe sign-in state.
+7. Confirm an unauthorized guild URL is rejected.
+8. Open My Skills and Marketplace for an authorized server.
+9. Confirm preview-only entries remain non-installable.
+10. Confirm an available Host package can be added to the test server.
+11. Read and save a generic Skill configuration.
+12. Confirm stale revision handling does not overwrite newer state.
+13. Confirm configure-before-enable and missing-capability blocks.
+14. Enable and disable a configured Skill.
+15. Temporarily block or stop only the test Host API path and confirm the web request fails within the configured timeout with a user-safe state; then restore it.
+16. Restart the web container, rerun the production preflight and repeat login/session and core navigation checks.
+17. Review logs for errors and verify that no Discord token, secret, socket or internal-address detail is printed to users.
+18. Confirm the previous accepted web image is still available for rollback.
 
 Record the exact tag, commit, image ID, Host API compatibility and acceptance result in the release notes.
 

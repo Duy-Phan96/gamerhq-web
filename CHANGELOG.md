@@ -27,6 +27,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - deterministic npm lockfile and `npm ci` baseline;
 - automated authentication, authorization, Marketplace and management-policy tests;
 - direct server-action coverage for absent sessions, unauthorized guilds and successful revalidation paths;
+- bounded Discord API timeout and transport-failure regression coverage;
 - ESLint Core Web Vitals and TypeScript quality gate;
 - contribution and release-governance guidance;
 - responsible vulnerability-reporting, data-handling, secret-management and incident-response policy;
@@ -44,8 +45,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - primary navigation now contains only globally valid routes and no longer assumes a hard-coded guild;
 - Progression is represented as its reviewed external package rather than built-in Host code;
 - server actions route schema, lifecycle and Marketplace decisions through tested policy and orchestration helpers;
+- Discord OAuth token, profile and guild requests now use a bounded configurable timeout;
 - trusted Host API requests now use a bounded configurable timeout;
-- Host transport failures are normalized to stable user-safe API errors;
+- Discord and Host transport failures are normalized to stable user-safe states;
 - the Host API client avoids TypeScript parameter properties so the lightweight Node test runner can load it directly;
 - the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
 - CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks, container health and private-network preflight smoke testing;
@@ -58,7 +60,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - prevented reviewed-but-not-accepted Awin integration work from appearing installable in the current Host release;
 - escaped invalid JSX copy discovered by the new lint gate;
 - corrected the live-dashboard platform-client scope that initially failed TypeScript validation;
-- prevented a stalled private Host connection from holding a web request open indefinitely.
+- prevented stalled Discord or private Host connections from holding web requests open indefinitely.
 
 ### Security
 
@@ -69,9 +71,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - preview-only Marketplace entries remain non-installable;
 - lifecycle tests protect configure-before-enable and missing-capability blocks;
 - production responses apply CSP, frame denial, MIME protection, restricted referrer/capability policy, same-origin isolation headers and HSTS;
+- Discord timeout/network failures do not expose access tokens, authorization headers, socket details or internal addresses;
 - Host timeout and network errors do not expose socket, address or internal transport details to users;
 - production preflight proves that invalid Host credentials receive HTTP 401 and an authenticated empty guild scope returns no server data;
-- production preflight rejects loopback Host origins, weak secrets and placeholder release identities without printing secret values;
+- production preflight rejects loopback Host origins, weak secrets, invalid timeout settings and placeholder release identities without printing secret values;
 - the deployment topology keeps the application container on loopback behind an HTTPS reverse proxy and reaches the Host API through a private network;
 - production credentials remain runtime-only and excluded from Docker build context and source control.
 

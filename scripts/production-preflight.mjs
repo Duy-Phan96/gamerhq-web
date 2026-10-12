@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+export const DEFAULT_DISCORD_API_TIMEOUT_MS = 10_000;
+export const MIN_DISCORD_API_TIMEOUT_MS = 1_000;
+export const MAX_DISCORD_API_TIMEOUT_MS = 30_000;
 export const DEFAULT_HOST_API_TIMEOUT_MS = 10_000;
 export const MIN_HOST_API_TIMEOUT_MS = 1_000;
 export const MAX_HOST_API_TIMEOUT_MS = 30_000;
@@ -51,6 +54,34 @@ function parseEnvironmentUrl(value, name) {
       `${name} must be a valid absolute URL.`,
     );
   }
+}
+
+export function resolveDiscordApiTimeoutMs(rawValue) {
+  if (rawValue === undefined || rawValue.trim() === "") {
+    return DEFAULT_DISCORD_API_TIMEOUT_MS;
+  }
+
+  const normalized = rawValue.trim();
+  if (!/^\d+$/.test(normalized)) {
+    throw new ProductionPreflightError(
+      "invalid_discord_timeout",
+      "DISCORD_API_TIMEOUT_MS must be a whole number of milliseconds.",
+    );
+  }
+
+  const timeoutMs = Number(normalized);
+  if (
+    !Number.isSafeInteger(timeoutMs) ||
+    timeoutMs < MIN_DISCORD_API_TIMEOUT_MS ||
+    timeoutMs > MAX_DISCORD_API_TIMEOUT_MS
+  ) {
+    throw new ProductionPreflightError(
+      "invalid_discord_timeout",
+      `DISCORD_API_TIMEOUT_MS must be between ${MIN_DISCORD_API_TIMEOUT_MS} and ${MAX_DISCORD_API_TIMEOUT_MS}.`,
+    );
+  }
+
+  return timeoutMs;
 }
 
 export function resolveHostApiTimeoutMs(rawValue) {
@@ -177,6 +208,9 @@ export function validateProductionEnvironment(environment = process.env) {
     discordClientId,
     discordClientSecret,
     redirectUri: redirectUri.toString(),
+    discordApiTimeoutMs: resolveDiscordApiTimeoutMs(
+      environment.DISCORD_API_TIMEOUT_MS,
+    ),
     sessionSecret,
     hostApiUrl: hostApiUrl.origin,
     hostApiSecret,

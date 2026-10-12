@@ -2,11 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  DEFAULT_DISCORD_API_TIMEOUT_MS,
   DEFAULT_HOST_API_TIMEOUT_MS,
+  MAX_DISCORD_API_TIMEOUT_MS,
   MAX_HOST_API_TIMEOUT_MS,
+  MIN_DISCORD_API_TIMEOUT_MS,
   MIN_HOST_API_TIMEOUT_MS,
   ProductionPreflightError,
   probeHostApi,
+  resolveDiscordApiTimeoutMs,
   resolveHostApiTimeoutMs,
   runProductionPreflight,
   validateProductionEnvironment,
@@ -19,6 +23,7 @@ function validEnvironment(overrides = {}) {
     DISCORD_CLIENT_SECRET: "discord-ci-secret",
     DISCORD_REDIRECT_URI:
       "https://dashboard.example.test/api/auth/discord/callback",
+    DISCORD_API_TIMEOUT_MS: "5000",
     SESSION_SECRET: "session-secret-with-at-least-thirty-two-characters",
     GAMERHQ_HOST_API_URL: "http://gamerhq:8080",
     GAMERHQ_HOST_API_SECRET:
@@ -40,6 +45,7 @@ function assertPreflightCode(action, expectedCode) {
 test("valid production environment resolves safe runtime configuration", () => {
   const configuration = validateProductionEnvironment(validEnvironment());
 
+  assert.equal(configuration.discordApiTimeoutMs, 5_000);
   assert.equal(configuration.hostApiUrl, "http://gamerhq:8080");
   assert.equal(configuration.hostApiTimeoutMs, 5_000);
   assert.equal(configuration.webVersion, "test-candidate-sha");
@@ -72,6 +78,29 @@ test("Discord production callback must be exact HTTPS callback URL", () => {
           validEnvironment({ DISCORD_REDIRECT_URI: redirect }),
         ),
       "invalid_discord_redirect",
+    );
+  }
+});
+
+test("Discord timeout policy is bounded and deterministic", () => {
+  assert.equal(
+    resolveDiscordApiTimeoutMs(undefined),
+    DEFAULT_DISCORD_API_TIMEOUT_MS,
+  );
+  assert.equal(resolveDiscordApiTimeoutMs(" 5000 "), 5_000);
+  assert.equal(
+    resolveDiscordApiTimeoutMs(String(MIN_DISCORD_API_TIMEOUT_MS)),
+    MIN_DISCORD_API_TIMEOUT_MS,
+  );
+  assert.equal(
+    resolveDiscordApiTimeoutMs(String(MAX_DISCORD_API_TIMEOUT_MS)),
+    MAX_DISCORD_API_TIMEOUT_MS,
+  );
+
+  for (const invalid of ["0", "999", "30001", "2.5", "ten", "-1"]) {
+    assertPreflightCode(
+      () => resolveDiscordApiTimeoutMs(invalid),
+      "invalid_discord_timeout",
     );
   }
 });
