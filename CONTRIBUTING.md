@@ -2,7 +2,7 @@
 
 GamerHQ Web is the independent web client for the GamerHQ Skill Platform. It consumes public GamerHQ Host/API contracts and must not become a second source of truth for Runtime, Skill configuration or package availability.
 
-Read [`AGENTS.md`](AGENTS.md), [`ROADMAP.md`](ROADMAP.md) and [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) before making substantial changes.
+Read [`AGENTS.md`](AGENTS.md), [`ROADMAP.md`](ROADMAP.md), [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and [`SECURITY.md`](SECURITY.md) before making substantial changes.
 
 ## Repository scope
 
@@ -54,6 +54,8 @@ Each substantial change should have a pull request containing:
 - linked Issue or handoff, when one exists;
 - explicit non-goals for potentially broad work.
 
+The repository pull-request template provides the expected evidence structure. Complete the relevant sections and use `None` explicitly rather than deleting security, compatibility or release-impact questions without explanation.
+
 Prefer small, coherent pull requests. Do not combine unrelated refactoring, feature work and dependency changes without a concrete reason.
 
 ## Required validation
@@ -68,7 +70,7 @@ npm test
 npm run build
 ```
 
-The workflow is intentionally read-only. A green build does not by itself mean the application is accepted for production deployment.
+The workflow also validates deployment Compose, the production image, security headers and the container-side private Host preflight. It is intentionally read-only. A green build does not by itself mean the application is accepted for production deployment.
 
 ### Dependency changes
 
@@ -93,6 +95,8 @@ Preserve these boundaries:
 - Marketplace entries do not download executable code at runtime;
 - preview-only Skills cannot be installed;
 - disabling a Skill does not delete Skill-owned configuration.
+
+Follow `SECURITY.md` for vulnerability reporting, data handling, logging evidence and incident response. Do not open a public Issue with exploit details, secrets, access tokens, private Discord IDs or private API responses.
 
 Do not include secrets, access tokens, private Discord IDs or private API responses in Issues, pull requests, logs or screenshots.
 
@@ -152,4 +156,4 @@ A release candidate must identify:
 - deployment and rollback procedure;
 - an explicit release decision.
 
-No production deployment target has been accepted yet. The first deployment and Alpha release baseline is tracked in Issue #34.
+The self-hosted Alpha deployment baseline exists, but production acceptance remains tracked in Issue #34. Do not tag or deploy solely because CI and the container-side preflight pass in an isolated test environment.

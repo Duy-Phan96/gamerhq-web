@@ -29,6 +29,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - direct server-action coverage for absent sessions, unauthorized guilds and successful revalidation paths;
 - ESLint Core Web Vitals and TypeScript quality gate;
 - contribution and release-governance guidance;
+- responsible vulnerability-reporting, data-handling, secret-management and incident-response policy;
+- reusable pull-request evidence template for ownership, security, validation and release impact;
 - self-hosted Next.js standalone Docker baseline with loopback-only Compose example;
 - public minimal `/api/health` liveness endpoint carrying the accepted web release identifier;
 - private container-side production preflight for configuration, Host authentication and empty-scope contract verification;
