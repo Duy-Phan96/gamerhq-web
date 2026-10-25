@@ -38,7 +38,7 @@ Outstanding handoffs:
 ## Handoffs instead of cross-repository changes
 
 - Release the web application independently.
-- Consume public GamerHQ Host/API contracts; never modify GamerHQ Host or Skill repositories from this project.
+- Consume public GamerHQ Host/API contracts; never modify GamerHQ Host or Skill implementation code from this project unless the owner explicitly authorizes cross-repository work.
 - Read-only inspection of external public contracts, released versions, immutable commits and compatibility documentation is allowed.
 - If a required Host/Runtime/SDK or Skill contract is missing, finish all possible web work, identify the exact blocker and stop at a handoff.
 - The receiving repository owns its architecture and implementation decision.
@@ -85,6 +85,19 @@ SOURCE PROJECT STATUS:
 WHEN COMPLETE:
 <released version / immutable commit / API this repo should consume>
 ```
+
+## Durable GamerHQ Host queue
+
+When a handoff targets `Duy-Phan96/GamerHQ`, do not leave it only as a prompt in chat.
+
+- Search the GamerHQ issue tracker first for an open or recently completed issue representing the same requested outcome.
+- If one exists, update/comment on that issue instead of creating a duplicate.
+- If none exists and GitHub write access is available, create a GamerHQ issue titled `[HANDOFF QUEUE][P0-P3] <outcome>` and record `QUEUED` status, the source repository, problem, requested outcome, acceptance criteria, compatibility/security constraints, non-goals, source-project status and release impact.
+- Link the GamerHQ queue issue back from the relevant gamerhq-web issue or PR so both repositories retain the coordination history.
+- The queue issue is the durable source of truth. A pasted prompt may still be provided for readability, but the owner should not have to paste it into the GamerHQ project again.
+- Creating the queue item does not authorize this repository to implement GamerHQ code, interrupt an active GamerHQ workstream, merge, release or deploy. The GamerHQ repository decides scheduling and implementation under its own rules.
+- If GitHub write access is unavailable or the write fails, state clearly that the handoff was **not queued** and provide the complete prompt. Never claim that GamerHQ or another ChatGPT project was notified without a durable queue record.
+- When the target repository returns a branch, PR, immutable commit or release, update the source issue/PR and continue only against the released public contract.
 
 ## Independent releases
 
