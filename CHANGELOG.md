@@ -53,6 +53,11 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks, container health and private-network preflight smoke testing;
 - all local environment-file variants are ignored except the committed `.env.example` template.
 
+### Removed
+
+- unused prototype fixture data that no longer backed any live route;
+- deferred Account and Developer placeholder routes from the Alpha surface; both remain future roadmap ideas rather than partially exposed product pages.
+
 ### Fixed
 
 - blocked an OAuth return-path edge case involving backslash normalization to an external origin;
