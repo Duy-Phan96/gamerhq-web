@@ -12,7 +12,7 @@
     "preflight:production": "node scripts/production-preflight.mjs"
   },
   "dependencies": {
-    "next": "16.3.8",
+    "next": "16.4.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -20,8 +20,8 @@
     "@types/node": "^24.0.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "^19.3.0",
-    "eslint": "9.39.5",
-    "eslint-config-next": "16.3.8",
+    "eslint": "10.13.0",
+    "eslint-config-next": "16.4.3",
     "typescript": "^5.9.3"
   }
 }
