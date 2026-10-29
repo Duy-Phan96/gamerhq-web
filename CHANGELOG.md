@@ -25,6 +25,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - reviewed Awin Affiliate preview metadata;
 - project status, strategic roadmap and documentation index;
 - deterministic npm lockfile and `npm ci` baseline;
+- weekly grouped Dependabot maintenance for npm and GitHub Actions with normal review and full Web Checks;
 - automated authentication, authorization, Marketplace and management-policy tests;
 - direct server-action coverage for absent sessions, unauthorized guilds and successful revalidation paths;
 - bounded Discord API timeout and transport-failure regression coverage;

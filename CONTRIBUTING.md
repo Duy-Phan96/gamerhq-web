@@ -82,6 +82,8 @@ The workflow also validates deployment Compose, the production image, security h
 
 ESLint is currently pinned for compatibility with the official Next.js plugin chain. See Issue #32 before changing that pin.
 
+Dependabot checks npm and GitHub Actions weekly. Related minor and patch updates are grouped to reduce noise; major updates remain explicit for focused review. ESLint major updates stay ignored until Issue #32 is resolved. Dependabot pull requests are never auto-merged: they require the same complete Web Checks gate and review as human-authored dependency changes, including security updates.
+
 ## Security expectations
 
 Changes touching authentication, sessions, authorization, guild-scoped actions, Management API routing or Marketplace installation require focused regression tests.
