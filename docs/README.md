@@ -13,6 +13,7 @@ Use this index to find the current project direction, stable technical contracts
 - [Contributing](../CONTRIBUTING.md) — local setup, branches, pull requests, quality gates, security expectations and release rules.
 - [Security Policy](../SECURITY.md) — responsible reporting, trust/data boundaries, secret handling and incident response.
 - [Deployment](DEPLOYMENT.md) — first self-hosted Alpha topology, environment, acceptance and rollback procedure.
+- [Production HTTP Smoke](PRODUCTION_HTTP_SMOKE.md) — running-image checks for public pages and unauthenticated authentication boundaries.
 - [Temporary Alpha Hostname](TEMPORARY_ALPHA_HOSTNAME.md) — optional HTTPS test hostname before an owner-controlled domain is selected.
 - [Release Checklist](../RELEASE_CHECKLIST.md) — candidate evidence, manual acceptance and release-decision gates.
 - [`AGENTS.md`](../AGENTS.md) — repository ownership and AI-agent handoff boundaries.
