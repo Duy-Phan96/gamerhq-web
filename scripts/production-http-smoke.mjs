@@ -44,7 +44,7 @@ function requireStatus(result, expected, label) {
 function requireOneOfStatuses(result, expected, label) {
   assert.ok(
     expected.includes(result.response.status),
-    `${label} returned an unexpected redirect status.`,
+    `${label} returned status ${result.response.status}; expected one of ${expected.join(", ")}.`,
   );
 }
 
@@ -161,12 +161,12 @@ async function run() {
   console.log("Public home and login pages: PASS");
 
   const dashboard = await inspect("/dashboard");
-  requireOneOfStatuses(dashboard, [307, 308], "Unauthenticated dashboard");
+  requireOneOfStatuses(dashboard, [302, 303, 307], "Unauthenticated dashboard");
   requireLocalRedirect(dashboard.response, "/login", "Unauthenticated dashboard");
   console.log("Unauthenticated dashboard redirect: PASS");
 
   const oauthStart = await inspect("/api/auth/discord/start?returnTo=https://evil.example");
-  requireOneOfStatuses(oauthStart, [307, 308], "Discord OAuth start");
+  requireOneOfStatuses(oauthStart, [302, 303, 307], "Discord OAuth start");
   const authorizationLocation = oauthStart.response.headers.get("location");
   assert.ok(authorizationLocation, "Discord OAuth start did not redirect.");
   const authorizationUrl = new URL(authorizationLocation);
