@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 
 const DEFAULT_ORIGIN = "http://127.0.0.1:3000";
+const BROWSER_ACCEPT =
+  "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 const rawOrigin =
   process.env.GAMERHQ_WEB_PUBLIC_ORIGIN ?? process.argv[2] ?? DEFAULT_ORIGIN;
 const expectedVersion =
@@ -29,9 +31,15 @@ function requestUrl(path) {
 }
 
 async function inspect(path, init = {}) {
+  const headers = new Headers(init.headers);
+  if (!headers.has("accept")) {
+    headers.set("accept", BROWSER_ACCEPT);
+  }
+
   const response = await fetch(requestUrl(path), {
     redirect: "manual",
     ...init,
+    headers,
   });
   const body = await response.text();
   return { response, body };
@@ -74,14 +82,62 @@ function getSetCookies(response) {
   return combined ? [combined] : [];
 }
 
+function requireLocalDestination(value, expectedPath, label) {
+  const destination = new URL(value, `${origin}/`);
+  assert.equal(destination.origin, origin, `${label} targeted another origin.`);
+  assert.equal(destination.pathname, expectedPath, `${label} targeted the wrong path.`);
+  assert.equal(destination.search, "", `${label} added an unexpected query.`);
+  assert.equal(destination.hash, "", `${label} added an unexpected fragment.`);
+}
+
 function requireLocalRedirect(response, expectedPath, label) {
   const location = response.headers.get("location");
   assert.ok(location, `${label} did not include a redirect location.`);
-  const destination = new URL(location, `${origin}/`);
-  assert.equal(destination.origin, origin, `${label} redirected to another origin.`);
-  assert.equal(destination.pathname, expectedPath, `${label} redirected to the wrong path.`);
-  assert.equal(destination.search, "", `${label} added an unexpected query.`);
-  assert.equal(destination.hash, "", `${label} added an unexpected fragment.`);
+  requireLocalDestination(location, expectedPath, label);
+}
+
+function extractMetaRefreshTarget(body) {
+  const metaTags = body.match(/<meta\b[^>]*>/gi) ?? [];
+  const refreshTag = metaTags.find((tag) =>
+    /http-equiv\s*=\s*["']refresh["']/i.test(tag),
+  );
+  if (!refreshTag) {
+    return null;
+  }
+
+  const content = refreshTag.match(/content\s*=\s*["']([^"']+)["']/i)?.[1];
+  if (!content) {
+    return null;
+  }
+
+  const separator = content.match(/(?:^|;)\s*url\s*=\s*(.+)$/i);
+  return separator?.[1]?.trim() ?? null;
+}
+
+function requireLocalNavigation(result, expectedPath, label) {
+  if ([301, 302, 303, 307, 308].includes(result.response.status)) {
+    requireLocalRedirect(result.response, expectedPath, label);
+    return;
+  }
+
+  assert.equal(
+    result.response.status,
+    200,
+    `${label} returned status ${result.response.status} without a supported redirect.`,
+  );
+  assert.ok(
+    result.response.headers.get("content-type")?.toLowerCase().includes("text/html"),
+    `${label} returned 200 without an HTML navigation response.`,
+  );
+
+  const target = extractMetaRefreshTarget(result.body);
+  assert.ok(target, `${label} returned 200 without a browser redirect marker.`);
+  requireLocalDestination(target.replaceAll("&amp;", "&"), expectedPath, label);
+  assert.equal(
+    result.body.includes("Welcome back,"),
+    false,
+    `${label} rendered authenticated dashboard content without a session.`,
+  );
 }
 
 function requireCookieAttributes(cookie, name, expectedAttributes) {
@@ -127,7 +183,9 @@ async function run() {
   assert.ok(process.env.DISCORD_CLIENT_ID, "DISCORD_CLIENT_ID is missing.");
   assert.ok(process.env.DISCORD_REDIRECT_URI, "DISCORD_REDIRECT_URI is missing.");
 
-  const health = await inspect("/api/health");
+  const health = await inspect("/api/health", {
+    headers: { accept: "application/json" },
+  });
   requireStatus(health, 200, "Health route");
   requireSecurityHeaders(health.response);
   const healthPayload = JSON.parse(health.body);
@@ -161,12 +219,11 @@ async function run() {
   console.log("Public home and login pages: PASS");
 
   const dashboard = await inspect("/dashboard");
-  requireOneOfStatuses(dashboard, [302, 303, 307], "Unauthenticated dashboard");
-  requireLocalRedirect(dashboard.response, "/login", "Unauthenticated dashboard");
-  console.log("Unauthenticated dashboard redirect: PASS");
+  requireLocalNavigation(dashboard, "/login", "Unauthenticated dashboard");
+  console.log("Unauthenticated dashboard navigation: PASS");
 
   const oauthStart = await inspect("/api/auth/discord/start?returnTo=https://evil.example");
-  requireOneOfStatuses(oauthStart, [302, 303, 307], "Discord OAuth start");
+  requireOneOfStatuses(oauthStart, [302, 303, 307, 308], "Discord OAuth start");
   const authorizationLocation = oauthStart.response.headers.get("location");
   assert.ok(authorizationLocation, "Discord OAuth start did not redirect.");
   const authorizationUrl = new URL(authorizationLocation);
