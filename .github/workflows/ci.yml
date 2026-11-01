@@ -42,7 +42,7 @@ jobs:
           --build-arg GAMERHQ_WEB_VERSION=ci-${GITHUB_SHA}
           --tag gamerhq-web:ci
           .
-      - name: Smoke test production container and private Host preflight
+      - name: Smoke test production HTTP boundaries and private Host preflight
         env:
           CI_DISCORD_CLIENT_SECRET: discord-ci-secret-not-used-outside-this-job
           CI_HOST_SECRET: host-ci-service-secret-with-at-least-thirty-two-characters
@@ -139,6 +139,25 @@ jobs:
             exit 1
           fi
 
+          if ! http_smoke_output=$(docker exec \
+            --env GAMERHQ_WEB_PUBLIC_ORIGIN=http://127.0.0.1:3000 \
+            --env GAMERHQ_WEB_EXPECTED_VERSION="ci-${GITHUB_SHA}" \
+            "$web_name" \
+            node scripts/production-http-smoke.mjs 2>&1); then
+            echo "$http_smoke_output"
+            docker logs "$web_name"
+            exit 1
+          fi
+
+          echo "$http_smoke_output"
+          echo "$http_smoke_output" | grep --fixed-strings 'Health identity and security headers: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Public home and login pages: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Unauthenticated dashboard redirect: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Discord OAuth redirect and attempt cookie: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Logout redirect and cookie clearing: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Server-only response leak check: PASS'
+          echo "$http_smoke_output" | grep --fixed-strings 'Production HTTP smoke: PASS'
+
           preflight_passed=false
           preflight_output=""
           for attempt in $(seq 1 10); do
@@ -161,15 +180,17 @@ jobs:
             exit 1
           fi
 
-          if echo "$preflight_output" | grep --fixed-strings "$CI_HOST_SECRET"; then
-            echo "Preflight output exposed the Host service secret."
-            exit 1
-          fi
-          if echo "$preflight_output" | grep --fixed-strings "$CI_SESSION_SECRET"; then
-            echo "Preflight output exposed the session secret."
-            exit 1
-          fi
-          if echo "$preflight_output" | grep --fixed-strings "$CI_DISCORD_CLIENT_SECRET"; then
-            echo "Preflight output exposed the Discord client secret."
-            exit 1
-          fi
+          for output in "$http_smoke_output" "$preflight_output"; do
+            if echo "$output" | grep --fixed-strings "$CI_HOST_SECRET"; then
+              echo "Smoke output exposed the Host service secret."
+              exit 1
+            fi
+            if echo "$output" | grep --fixed-strings "$CI_SESSION_SECRET"; then
+              echo "Smoke output exposed the session secret."
+              exit 1
+            fi
+            if echo "$output" | grep --fixed-strings "$CI_DISCORD_CLIENT_SECRET"; then
+              echo "Smoke output exposed the Discord client secret."
+              exit 1
+            fi
+          done
