@@ -30,11 +30,17 @@ For the exact candidate commit:
 - [ ] `/api/health` container smoke test passes
 - [ ] expected immutable release identity is returned
 - [ ] production security headers are present in the container response
+- [ ] container-side production HTTP smoke passes
+- [ ] home and login pages render expected owner-facing content
+- [ ] unauthenticated dashboard access redirects only to local `/login`
+- [ ] Discord OAuth start uses the expected HTTPS endpoint, callback, scopes and PKCE parameters
+- [ ] OAuth attempt cookie is HttpOnly, Secure, SameSite=Lax, path-scoped and short-lived
+- [ ] logout redirects locally and expires both authentication cookies
 - [ ] Compose configuration renders with the intended private network
 - [ ] container-side preflight passes against the isolated CI Host mock
 - [ ] CI Host mock rejects an invalid bearer credential with HTTP 401
 - [ ] authenticated empty-scope probe returns an empty `servers` array
-- [ ] no secret value appears in build, test or preflight logs
+- [ ] no secret value appears in build, test, HTTP-smoke or preflight logs
 
 ## 3. Configuration and security
 
@@ -58,8 +64,9 @@ For the exact candidate commit:
 - [ ] CSP, frame denial, MIME protection, capability policy and referrer policy are present
 - [ ] HSTS is present only on the production HTTPS deployment
 - [ ] reverse proxy does not weaken or replace application security headers
+- [ ] owner-run `node scripts/production-http-smoke.mjs` passes inside the exact candidate container
 - [ ] owner-run `node scripts/production-preflight.mjs` passes inside the exact candidate container
-- [ ] preflight output contains no credential, response body, socket detail or private address
+- [ ] HTTP-smoke and preflight output contain no credential, response body, socket detail or private address
 
 ## 4. Manual acceptance
 
@@ -86,6 +93,7 @@ Using a controlled Discord account and test server:
 - [ ] a controlled Host outage times out and shows a user-safe error state
 - [ ] Host recovery restores the normal flow without changing web configuration
 - [ ] container restart does not change the release identity
+- [ ] production HTTP smoke passes again after restart
 - [ ] production preflight passes again after restart
 - [ ] core flow still works after restart
 - [ ] application and proxy logs contain no unexpected error, internal address or secret value
@@ -108,6 +116,7 @@ Candidate SHA:
 Container image ID:
 Host compatibility:
 Private network contract:
+HTTP smoke result:
 Preflight result:
 Previous accepted version:
 Decision:
@@ -125,7 +134,7 @@ Only after `ACCEPTED FOR RELEASE`:
 - [ ] create GitHub release notes or an explicitly marked pre-release
 - [ ] include exact commit and container image identity
 - [ ] include Host API compatibility
-- [ ] include private-network/preflight evidence without secret values
+- [ ] include private-network, HTTP-smoke and preflight evidence without secret values
 - [ ] include known limitations
 - [ ] include rollback identity and instructions
 - [ ] leave unfinished changes under Unreleased
@@ -138,10 +147,11 @@ Only after `ACCEPTED FOR RELEASE`:
 - [ ] deployment commands target the accepted image only
 - [ ] health check passes after deployment
 - [ ] security-header check passes after deployment
+- [ ] container-side production HTTP smoke passes after deployment
 - [ ] container-side production preflight passes after deployment
 - [ ] manual smoke checks pass after deployment
 - [ ] rollback has been rehearsed or verified for this environment
-- [ ] health check and production preflight pass on the rollback image
+- [ ] health check, production HTTP smoke and production preflight pass on the rollback image
 - [ ] no Host data migration, repair or Skill deployment is inferred from the web release
 
 ## 8. Closeout

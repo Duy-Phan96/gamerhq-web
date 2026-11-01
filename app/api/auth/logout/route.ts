@@ -1,8 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { OAUTH_COOKIE, SESSION_COOKIE } from "../../../../lib/auth/session";
 
-export async function POST(request: NextRequest) {
-  const response = NextResponse.redirect(new URL("/login", request.url), 303);
+export async function POST() {
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { location: "/login" },
+  });
   response.cookies.delete(SESSION_COOKIE);
   response.cookies.delete(OAUTH_COOKIE);
   return response;

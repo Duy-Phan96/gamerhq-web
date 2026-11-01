@@ -33,6 +33,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/production-preflight.mjs ./scripts/production-preflight.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/production-http-smoke.mjs ./scripts/production-http-smoke.mjs
 
 USER nextjs
 EXPOSE 3000
