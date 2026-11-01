@@ -96,6 +96,11 @@ function requireLocalRedirect(response, expectedPath, label) {
   requireLocalDestination(location, expectedPath, label);
 }
 
+function requireRelativeRedirect(response, expectedPath, label) {
+  const location = response.headers.get("location");
+  assert.equal(location, expectedPath, `${label} did not use the expected relative location.`);
+}
+
 function extractMetaRefreshTarget(body) {
   const metaTags = body.match(/<meta\b[^>]*>/gi) ?? [];
   const refreshTag = metaTags.find((tag) =>
@@ -276,7 +281,7 @@ async function run() {
     },
   });
   requireStatus(logout, 303, "Logout");
-  requireLocalRedirect(logout.response, "/login", "Logout");
+  requireRelativeRedirect(logout.response, "/login", "Logout");
   const logoutCookies = getSetCookies(logout.response);
   for (const name of ["gamerhq_session", "gamerhq_oauth"]) {
     const cookie = logoutCookies.find((candidate) => candidate.startsWith(`${name}=`));
