@@ -63,6 +63,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Fixed
 
 - blocked an OAuth return-path edge case involving backslash normalization to an external origin;
+- kept logout navigation relative so a standalone container's internal listener origin cannot escape into the browser `Location` header;
 - corrected Marketplace provenance drift for Progression;
 - prevented reviewed-but-not-accepted Awin integration work from appearing installable in the current Host release;
 - escaped invalid JSX copy discovered by the new lint gate;
