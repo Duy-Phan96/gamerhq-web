@@ -220,7 +220,7 @@ async function run() {
 
   const dashboard = await inspect("/dashboard");
   requireLocalNavigation(dashboard, "/login", "Unauthenticated dashboard");
-  console.log("Unauthenticated dashboard navigation: PASS");
+  console.log("Unauthenticated dashboard redirect: PASS");
 
   const oauthStart = await inspect("/api/auth/discord/start?returnTo=https://evil.example");
   requireOneOfStatuses(oauthStart, [302, 303, 307, 308], "Discord OAuth start");
