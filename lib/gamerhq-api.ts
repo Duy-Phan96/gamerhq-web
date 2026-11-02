@@ -40,6 +40,7 @@ export type SkillDetail = SkillSummary & {
 };
 
 export type ManagementResponse = Record<string, unknown>;
+export type SkillDeployment = { id: string; version: string; state: string; detail: string; created_at: number; updated_at: number };
 
 export interface GamerHQPlatformClient {
   listServers(): Promise<ServerSummary[]>;
@@ -47,6 +48,7 @@ export interface GamerHQPlatformClient {
   listDiscordRoles(guildId: string): Promise<DiscordRoleResource[]>;
   listSkills(guildId: string): Promise<SkillDetail[]>;
   getSkill(guildId: string, skillId: string): Promise<SkillDetail>;
+  listSkillDeployments?(guildId: string, skillId: string): Promise<SkillDeployment[]>;
   installSkill(guildId: string, skillId: string): Promise<SkillDetail>;
   getManagementSchema(guildId: string, skillId: string): Promise<ManagementSchema | null>;
   callManagement(
@@ -153,6 +155,13 @@ export class HttpGamerHQPlatformClient implements GamerHQPlatformClient {
       `/api/v1/servers/${encodeURIComponent(guildId)}/skills/${encodeURIComponent(skillId)}/install`,
       { method: "POST" },
     );
+  }
+
+  async listSkillDeployments(guildId: string, skillId: string): Promise<SkillDeployment[]> {
+    const response = await this.request<{ deployments: SkillDeployment[] }>(
+      `/api/v1/servers/${encodeURIComponent(guildId)}/skills/${encodeURIComponent(skillId)}/deployments`,
+    );
+    return response.deployments;
   }
 
   async getManagementSchema(

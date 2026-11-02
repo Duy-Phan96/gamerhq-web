@@ -14,6 +14,8 @@ import type {
   ManagementSchema,
   SkillConfiguration,
 } from "../lib/platform-types";
+import { collectionDraftReviewed, collectionPreview, collectionRevisionPayload } from "../lib/collection-review";
+import { OptionInput } from "./option-input";
 
 type SaveDocumentAction = (
   draft: Record<string, unknown>,
@@ -24,6 +26,37 @@ type CollectionAction = (
   operation: ManagementCollectionOperationName,
   payload: Record<string, unknown>,
 ) => Promise<ManagementCollectionActionResult>;
+
+function OperationPreview({ data }: { data: Record<string, unknown> }) {
+  const preview = collectionPreview(data);
+  const state = data.state && typeof data.state === "object" ? data.state as Record<string, unknown> : null;
+  const chat = state?.chat && typeof state.chat === "object" ? state.chat as Record<string, unknown> : null;
+  const guildId = String(data.guildId ?? "");
+  const channelId = String(chat?.channelId ?? "");
+  const history = data.history && typeof data.history === "object" ? data.history as Record<string, unknown> : null;
+  const occurrences = Array.isArray(history?.occurrences) ? history.occurrences as Record<string, unknown>[] : [];
+  return <>
+    {preview.summary ? <p>{preview.summary}</p> : null}
+    {preview.nextOccurrence ? <p>Next occurrence: <time dateTime={preview.nextOccurrence.iso}>{preview.nextOccurrence.label}</time></p> : null}
+    {preview.retention ? <p>{preview.retention}</p> : null}
+    {state ? <div>
+      <p>Status: {String(state.status ?? "Unknown")}</p>
+      <p>Event members: {Array.isArray(state.members) ? state.members.join(", ") || "None" : "Unavailable"}</p>
+      <p>Invited members: {Array.isArray(state.invited) ? state.invited.join(", ") || "None" : "Unavailable"}</p>
+      {/^\d+$/.test(guildId) && /^\d+$/.test(channelId) ?
+        <a className="button" href={`https://discord.com/channels/${guildId}/${channelId}`} target="_blank" rel="noreferrer">Open event chat</a>
+        : <p className="muted">Event chat synchronization is pending.</p>}
+    </div> : null}
+    {history ? <div><h4>Occurrence history</h4>{history.truncated === true ? <p>Showing recent history. Earlier records are retained by the Skill.</p> : null}
+      {occurrences.length ? <div className="collection"><table><thead><tr><th>Start</th><th>Status</th><th>Participants</th><th>Attendance</th></tr></thead>
+        <tbody>{occurrences.map(row => <tr key={String(row.id)}>
+          <td>{typeof row.startAt === "number" ? new Date(row.startAt * 1000).toLocaleString() : "Unknown"}</td>
+          <td>{String(row.status)}</td><td>{Array.isArray(row.participants) ? row.participants.length : 0}</td>
+          <td>{Array.isArray(row.attendance) ? row.attendance.length : 0}</td></tr>)}</tbody></table></div> : <p>No occurrence history yet.</p>}
+    </div> : null}
+    <details><summary>Details</summary><pre className="collection">{JSON.stringify(data, null, 2)}</pre></details>
+  </>;
+}
 
 function valueAtPath(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, part) => {
@@ -76,10 +109,11 @@ function displayValue(value: unknown) {
 
 
 function defaultValueForField(field: ManagementField): unknown {
-  if (field.type === "boolean") return true;
+  if (field.type === "boolean") return false;
   if (field.type === "integer") return field.minimum ?? 0;
   if (field.type === "schedule") return { type: "interval", seconds: 3600 };
   if (field.type === "multi_select") return [];
+  if (field.type === "select") return field.options?.[0]?.value ?? "";
   return "";
 }
 
@@ -415,6 +449,9 @@ function GenericItemInput({
   discordRoles: DiscordRoleResource[];
   scheduleHints?: ManagementScheduleHints;
 }) {
+  if (field.type === "select" || field.type === "multi_select") {
+    return <OptionInput field={field} value={value} onChange={onChange} />;
+  }
   if (field.type === "boolean") {
     return (
       <div className="field">
@@ -517,14 +554,18 @@ function CollectionEditor({
   const [editor, setEditor] = useState<{
     mode: "create" | "edit";
     itemId?: unknown;
+    revisionPayload?: Record<string, unknown>;
+    requestId?: string;
     draft: Record<string, unknown>;
   } | null>(null);
   const [pending, setPending] = useState(false);
+  const [reviewedDraft, setReviewedDraft] = useState<string | null>(null);
   const [result, setResult] = useState<ManagementCollectionActionResult | null>(null);
   const [deleteState, setDeleteState] = useState<{
     itemId: unknown;
     title: string;
     preview?: Record<string, unknown>;
+    revisionPayload?: Record<string, unknown>;
   } | null>(null);
 
   if (!collection) {
@@ -543,6 +584,15 @@ function CollectionEditor({
 
   function identityPayload(itemId: unknown) {
     return { [collectionSchema.itemIdPayloadKey]: itemId };
+  }
+
+  function revisionPayload(source: Record<string, unknown>) {
+    try {
+      return collectionRevisionPayload(collectionSchema, source);
+    } catch {
+      setResult({ ok: false, kind: "error", message: "Reload this item before changing it; its revision is unavailable." });
+      return null;
+    }
   }
 
   async function execute(
@@ -580,17 +630,24 @@ function CollectionEditor({
         ? identityPayload(editor.itemId)
         : {}),
       ...editor.draft,
+      ...editor.revisionPayload,
     };
-    await execute("validate", payload);
+    const draftSnapshot = JSON.stringify(editor.draft);
+    const validated = await execute("validate", payload);
+    setReviewedDraft(validated.ok ? draftSnapshot : null);
   }
 
   async function saveDraft() {
     if (!editor) return;
+    if (!collectionDraftReviewed(collectionSchema.previewRequired, editor.draft, reviewedDraft)) return;
     const payload = {
       ...(editor.mode === "edit" && editor.itemId !== undefined
         ? identityPayload(editor.itemId)
         : {}),
       ...editor.draft,
+      ...editor.revisionPayload,
+      ...(editor.mode === "create" && collectionSchema.createRequestIdKey
+        ? { [collectionSchema.createRequestIdKey]: editor.requestId } : {}),
     };
     await execute(editor.mode === "create" ? "create" : "update", payload);
   }
@@ -599,11 +656,15 @@ function CollectionEditor({
     itemId: unknown,
     fallback: Record<string, unknown>,
   ) {
+    setReviewedDraft(null);
     if (!ops.getContract) {
+      const revision = revisionPayload(fallback);
+      if (!revision) return;
       setEditor({
         mode: "edit",
         itemId,
         draft: buildItemDraft(collectionSchema.itemFields, fallback),
+        revisionPayload: revision,
       });
       return;
     }
@@ -621,10 +682,13 @@ function CollectionEditor({
         ? (candidate as Record<string, unknown>)
         : fallback;
 
+    const revision = revisionPayload(source);
+    if (!revision) return;
     setEditor({
       mode: "edit",
       itemId,
       draft: buildItemDraft(collectionSchema.itemFields, source),
+      revisionPayload: revision,
     });
   }
 
@@ -635,7 +699,10 @@ function CollectionEditor({
     }
     const preview = await execute("deletePreview", identityPayload(itemId));
     if (preview.ok) {
-      setDeleteState({ itemId, title, preview: preview.data });
+      const revision = revisionPayload(preview.data ?? {});
+      if (!revision) return;
+      setDeleteState({ itemId, title, preview: preview.data,
+        revisionPayload: revision });
     }
   }
 
@@ -648,31 +715,29 @@ function CollectionEditor({
             {items.length}{collectionSchema.maxItems ? " / " + collectionSchema.maxItems : ""} configured
           </div>
         </div>
-        <button
+        {ops.createContract ? <button
           className="button primary"
           disabled={!onAction || pending}
-          onClick={() =>
+          onClick={() => {
+            setReviewedDraft(null);
             setEditor((current) =>
               current?.mode === "create"
                 ? null
-                : { mode: "create", draft: buildItemDraft(collectionSchema.itemFields) },
-            )
-          }
+                : { mode: "create", draft: buildItemDraft(collectionSchema.itemFields), requestId: crypto.randomUUID() },
+            );
+          }}
         >
           {editor?.mode === "create" ? "Close" : "Create"}
-        </button>
+        </button> : null}
       </div>
 
       {editor ? (
         <div className="card section">
           <div className="row">
             <div>
-              <div className="eyebrow">Generic {editor.mode} flow</div>
+              <div className="eyebrow">{editor.mode === "create" ? "Create" : "Edit"}</div>
               <h3>{editor.mode === "create" ? "New item" : "Edit item"}</h3>
             </div>
-            <span className="badge">
-              {editor.mode === "create" ? ops.createContract : ops.updateContract}
-            </span>
           </div>
 
           <div className="fields">
@@ -706,14 +771,15 @@ function CollectionEditor({
             ) : null}
             <button
               className="button primary"
-              disabled={pending || (editor.mode === "edit" && !ops.updateContract)}
+              disabled={pending || (editor.mode === "edit" && !ops.updateContract) ||
+                !collectionDraftReviewed(collectionSchema.previewRequired, editor.draft, reviewedDraft)}
               onClick={saveDraft}
             >
               {pending
                 ? "Saving..."
                 : editor.mode === "create"
-                  ? "Create item"
-                  : "Save changes"}
+                  ? "Confirm creation"
+                  : "Confirm changes"}
             </button>
             <button className="button" disabled={pending} onClick={() => setEditor(null)}>
               Cancel
@@ -727,7 +793,7 @@ function CollectionEditor({
           <strong>{result.ok ? "Done" : "Could not complete operation"}</strong>
           <p className="muted">{result.message}</p>
           {result.ok && result.data ? (
-            <pre className="collection">{JSON.stringify(result.data, null, 2)}</pre>
+            <OperationPreview data={result.data} />
           ) : null}
         </div>
       ) : null}
@@ -736,17 +802,16 @@ function CollectionEditor({
         <div className="card section">
           <h3>Delete {deleteState.title}?</h3>
           <p className="muted">
-            The Skill&apos;s delete-preview contract has been checked when available.
-            Confirming will call only the delete contract declared by this collection schema.
+            Review the retention details below before confirming deletion.
           </p>
           {deleteState.preview ? (
-            <pre className="collection">{JSON.stringify(deleteState.preview, null, 2)}</pre>
+            <OperationPreview data={deleteState.preview} />
           ) : null}
           <div className="actions">
             <button
               className="button primary"
               disabled={pending || !ops.deleteContract}
-              onClick={() => execute("delete", identityPayload(deleteState.itemId))}
+              onClick={() => execute("delete", { ...identityPayload(deleteState.itemId), ...deleteState.revisionPayload })}
             >
               {pending ? "Deleting..." : "Confirm delete"}
             </button>
@@ -785,6 +850,8 @@ function CollectionEditor({
                   </div>
                   {summary ? <p className="muted">{summary}</p> : null}
                   <div className="actions">
+                    {ops.getContract && itemId !== undefined ? <button className="button" disabled={pending}
+                      onClick={() => execute("get", identityPayload(itemId))}>Details and history</button> : null}
                     {ops.getContract && ops.updateContract && itemId !== undefined ? (
                       <button
                         className="button"
@@ -798,12 +865,15 @@ function CollectionEditor({
                       <button
                         className="button"
                         disabled={pending}
-                        onClick={() =>
+                        onClick={() => {
+                          const revision = revisionPayload(itemRecord);
+                          if (!revision) return;
                           execute("setActive", {
                             ...identityPayload(itemId),
+                            ...revision,
                             active: !active,
-                          })
-                        }
+                          });
+                        }}
                       >
                         {active ? "Pause" : "Resume"}
                       </button>
@@ -900,42 +970,8 @@ function GenericField({
     );
   }
 
-  if (field.type === "select") {
-    return (
-      <div className="field">
-        <label>{field.label}</label>
-        <select
-          value={String(value ?? "")}
-          disabled={!editable}
-          onChange={(event) => onChange(event.currentTarget.value)}
-        >
-          {(field.options ?? []).map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
-      </div>
-    );
-  }
-
-  if (field.type === "multi_select") {
-    const selected = Array.isArray(value) ? value.map(String) : [];
-    return (
-      <div className="field">
-        <label>{field.label}</label>
-        <select
-          multiple
-          value={selected}
-          disabled={!editable}
-          onChange={(event) =>
-            onChange(Array.from(event.currentTarget.selectedOptions, (option) => option.value))
-          }
-        >
-          {(field.options ?? []).map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
-          ))}
-        </select>
-      </div>
-    );
+  if (field.type === "select" || field.type === "multi_select") {
+    return <OptionInput field={field} value={value} onChange={onChange} disabled={!editable} />;
   }
 
   if (field.type === "discord_channel" || field.type === "discord_role") {

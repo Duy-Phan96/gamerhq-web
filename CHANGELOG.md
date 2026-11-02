@@ -10,6 +10,11 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Added
 
+- Event Manager candidate catalog entry with explicit preview-only availability;
+- generic collection revision bindings for edits/deletes, fresh-preview confirmation and retry-stable creation IDs;
+- accessible checkbox groups for independently selectable options such as seven weekdays;
+- visible Skill health details and unavailable states for unsupported update/uninstall/history APIs.
+
 - server-side Discord OAuth with state, PKCE and encrypted HttpOnly sessions;
 - server-side manageable-guild authorization and Host intersection;
 - live My Servers, server dashboard, My Skills and Skill-detail flows;

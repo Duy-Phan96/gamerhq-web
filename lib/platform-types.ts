@@ -76,7 +76,7 @@ export type ManagementFieldOption = {
 
 export type ManagementCollectionOperations = {
   listContract: string;
-  createContract: string;
+  createContract?: string | null;
   getContract?: string | null;
   describeContract?: string | null;
   validateContract?: string | null;
@@ -93,6 +93,10 @@ export type ManagementCollectionSchema = {
   itemIdPayloadKey: string;
   itemReadPath?: string | null;
   scheduleHintsPath?: string | null;
+  revisionPath?: string | null;
+  expectedRevisionKey?: string | null;
+  previewRequired?: boolean;
+  createRequestIdKey?: string | null;
   titlePath: string;
   statusPath?: string | null;
   summaryPath?: string | null;

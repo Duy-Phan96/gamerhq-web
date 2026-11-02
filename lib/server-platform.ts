@@ -23,6 +23,7 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
   const trustedFetch: typeof fetch = (input, init) => {
     const headers = new Headers(init?.headers);
     headers.set("authorization", `Bearer ${serviceSecret}`);
+    headers.set("x-gamerhq-actor-id", session.user.id);
     headers.set(
       "x-gamerhq-authorized-guild-ids",
       authorizedGuildIds.join(","),

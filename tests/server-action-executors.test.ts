@@ -198,6 +198,31 @@ function createHarness(options: HarnessOptions = {}) {
   };
 }
 
+test("internally created occurrence collections cannot be created through a forged Web action", async () => {
+  const schema = structuredClone(COLLECTION_SCHEMA);
+  const field = schema.sections.flatMap(section => section.fields).find(field => field.collection)!;
+  field.collection!.operations.createContract = null;
+  let called = false;
+  const harness = createHarness({ client: fakeClient({
+    getManagementSchema: async () => schema,
+    callManagement: async () => { called = true; return {}; },
+  }) });
+  const result = await executeCollectionOperation(harness.dependencies, "guild-1", "event-manager", field.configPath, "create", {});
+  assert.equal(result.ok, false);
+  assert.equal(called, false);
+});
+
+test("a saved Event with pending Discord effects never reports completed synchronization", async () => {
+  const harness = createHarness({ client: fakeClient({
+    getManagementSchema: async () => COLLECTION_SCHEMA,
+    callManagement: async () => ({ synchronizationPending: true }),
+  }) });
+  const field = COLLECTION_SCHEMA.sections.flatMap(section => section.fields).find(field => field.collection)!;
+  const result = await executeCollectionOperation(harness.dependencies, "guild-1", "event-manager", field.configPath, "create", {});
+  assert.equal(result.ok, true);
+  assert.match(result.message, /pending/i);
+});
+
 test("server action executors reject absent sessions before guild resolution", async () => {
   const save = createHarness({ session: null });
   assert.deepEqual(

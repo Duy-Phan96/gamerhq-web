@@ -43,6 +43,34 @@ Neither repository owns the other's internal implementation or release lifecycle
 
 ## Communication boundary
 
+### Event Manager V2 candidate collection extensions
+
+The authorized transformation is tracked by Host issue #172 and Host PR #173.
+Management UI Schema 1 collection metadata may additionally declare:
+
+- `revisionPath` and `expectedRevisionKey`: read the current item revision from
+  the fresh `getContract` response (after `itemReadPath`) and include it in writes;
+  delete previews must return the same revision path. Missing revisions block the
+  UI action with a reload message rather than silently omitting the guard.
+- `previewRequired`: require a successful `validateContract` response for the
+  exact current draft before enabling confirmation. Any changed field invalidates
+  the preview. Domain validation remains the Skill's responsibility.
+- `createRequestIdKey`: inject one client-generated request ID per open create
+  editor and retain it across submission retries. The Skill implements persistent
+  idempotency; the browser does not become a second state authority.
+
+Older schemas may omit these fields. Weekday multi-select options remain strings
+through the generic renderer; the Skill normalizes its own domain representation.
+Checkboxes support independent keyboard/touch selection without modifier keys.
+Create and edit use the same fields and validation; no Event Manager domain is
+implemented in React.
+
+Event Manager candidate source is
+`Duy-Phan96/gamerhq-skill-event-manager`, PR #1. The catalog is preview-only;
+package availability, install state and health still come from the Host.
+There are no fake update/uninstall/deployment-history actions: the current Host
+API does not expose those operations.
+
 The intended dependency direction is:
 
 ```text

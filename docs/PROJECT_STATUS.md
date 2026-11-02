@@ -1,10 +1,21 @@
 # GamerHQ Web — Project Status
 
-> Updated: 2026-10-12
+> Updated: 2026-11-02
 >
 > This document records the evidence-based project status and current execution focus. Update it at meaningful milestones; use GitHub Issues and Pull Requests for day-to-day task tracking.
 
 ## Executive summary
+
+The owner-authorized platform transformation is tracked in
+[Host #172](https://github.com/Duy-Phan96/GamerHQ/issues/172).
+The Event Manager V2 candidate consumes additive public collection metadata
+from [Host #173](https://github.com/Duy-Phan96/GamerHQ/pull/173).
+This client now supports revision-safe collection edits/deletes, mandatory fresh
+preview confirmation, stable creation request IDs and touch-friendly checkbox
+multi-selects. Event Manager remains preview-only while Host resource delivery
+and V1 cutover are incomplete. Update/uninstall/deployment history remain
+explicitly unavailable until the public Host API supports them. This work is
+development evidence; no production or live acceptance is implied.
 
 `gamerhq-web` is the user-facing web client for the GamerHQ Skill Platform. It allows Discord administrators to authenticate, choose manageable servers, inspect and add Host-available Skills, configure them through declarative schemas, and control their lifecycle.
 
