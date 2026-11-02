@@ -6,13 +6,30 @@
   "skillPR": "https://github.com/Duy-Phan96/gamerhq-skill-event-manager/pull/1",
   "webPR": "https://github.com/Duy-Phan96/gamerhq-web/pull/66",
   "hostReleaseProposalPR": "https://github.com/Duy-Phan96/GamerHQ/pull/174",
-  "localEvidence": "57 tests, typecheck, lint and Next.js production build passed; production dependency audit: zero vulnerabilities",
+  "localEvidence": "60 tests, typecheck, lint and Next.js production build passed",
   "hostApi": "/api/v1",
   "managementSchema": "1",
-  "requiredCollectionMetadata": ["revisionPath", "expectedRevisionKey", "previewRequired", "createRequestIdKey"],
+  "requiredCollectionMetadata": [
+    "revisionPath",
+    "expectedRevisionKey",
+    "previewRequired",
+    "createRequestIdKey",
+    "optional createContract"
+  ],
   "status": "READY_FOR_REVIEW_WITH_UPSTREAM_DEPENDENCIES",
   "eventManagerInstallable": false,
-  "remainingHostContracts": ["managed event resources", "V1 migration/cutover", "skill updates", "uninstall/data retention", "deployment history"],
+  "implementedCompanions": [
+    "Host managed resources",
+    "transactional V1 migration and authority barrier",
+    "trusted actor identity",
+    "occurrence participation editing",
+    "Host-backed deployment history"
+  ],
+  "remainingReleaseGates": [
+    "accepted coordinated PRs",
+    "approved private artifact delivery",
+    "protected staging worker and live acceptance"
+  ],
   "productionApproved": false,
   "liveAcceptanceComplete": false
 }

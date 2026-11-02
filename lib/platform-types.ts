@@ -76,7 +76,7 @@ export type ManagementFieldOption = {
 
 export type ManagementCollectionOperations = {
   listContract: string;
-  createContract: string;
+  createContract?: string | null;
   getContract?: string | null;
   describeContract?: string | null;
   validateContract?: string | null;

@@ -29,10 +29,31 @@ type CollectionAction = (
 
 function OperationPreview({ data }: { data: Record<string, unknown> }) {
   const preview = collectionPreview(data);
+  const state = data.state && typeof data.state === "object" ? data.state as Record<string, unknown> : null;
+  const chat = state?.chat && typeof state.chat === "object" ? state.chat as Record<string, unknown> : null;
+  const guildId = String(data.guildId ?? "");
+  const channelId = String(chat?.channelId ?? "");
+  const history = data.history && typeof data.history === "object" ? data.history as Record<string, unknown> : null;
+  const occurrences = Array.isArray(history?.occurrences) ? history.occurrences as Record<string, unknown>[] : [];
   return <>
     {preview.summary ? <p>{preview.summary}</p> : null}
     {preview.nextOccurrence ? <p>Next occurrence: <time dateTime={preview.nextOccurrence.iso}>{preview.nextOccurrence.label}</time></p> : null}
     {preview.retention ? <p>{preview.retention}</p> : null}
+    {state ? <div>
+      <p>Status: {String(state.status ?? "Unknown")}</p>
+      <p>Event members: {Array.isArray(state.members) ? state.members.join(", ") || "None" : "Unavailable"}</p>
+      <p>Invited members: {Array.isArray(state.invited) ? state.invited.join(", ") || "None" : "Unavailable"}</p>
+      {/^\d+$/.test(guildId) && /^\d+$/.test(channelId) ?
+        <a className="button" href={`https://discord.com/channels/${guildId}/${channelId}`} target="_blank" rel="noreferrer">Open event chat</a>
+        : <p className="muted">Event chat synchronization is pending.</p>}
+    </div> : null}
+    {history ? <div><h4>Occurrence history</h4>{history.truncated === true ? <p>Showing recent history. Earlier records are retained by the Skill.</p> : null}
+      {occurrences.length ? <div className="collection"><table><thead><tr><th>Start</th><th>Status</th><th>Participants</th><th>Attendance</th></tr></thead>
+        <tbody>{occurrences.map(row => <tr key={String(row.id)}>
+          <td>{typeof row.startAt === "number" ? new Date(row.startAt * 1000).toLocaleString() : "Unknown"}</td>
+          <td>{String(row.status)}</td><td>{Array.isArray(row.participants) ? row.participants.length : 0}</td>
+          <td>{Array.isArray(row.attendance) ? row.attendance.length : 0}</td></tr>)}</tbody></table></div> : <p>No occurrence history yet.</p>}
+    </div> : null}
     <details><summary>Details</summary><pre className="collection">{JSON.stringify(data, null, 2)}</pre></details>
   </>;
 }
@@ -694,7 +715,7 @@ function CollectionEditor({
             {items.length}{collectionSchema.maxItems ? " / " + collectionSchema.maxItems : ""} configured
           </div>
         </div>
-        <button
+        {ops.createContract ? <button
           className="button primary"
           disabled={!onAction || pending}
           onClick={() => {
@@ -707,7 +728,7 @@ function CollectionEditor({
           }}
         >
           {editor?.mode === "create" ? "Close" : "Create"}
-        </button>
+        </button> : null}
       </div>
 
       {editor ? (
@@ -829,6 +850,8 @@ function CollectionEditor({
                   </div>
                   {summary ? <p className="muted">{summary}</p> : null}
                   <div className="actions">
+                    {ops.getContract && itemId !== undefined ? <button className="button" disabled={pending}
+                      onClick={() => execute("get", identityPayload(itemId))}>Details and history</button> : null}
                     {ops.getContract && ops.updateContract && itemId !== undefined ? (
                       <button
                         className="button"
@@ -842,12 +865,15 @@ function CollectionEditor({
                       <button
                         className="button"
                         disabled={pending}
-                        onClick={() =>
+                        onClick={() => {
+                          const revision = revisionPayload(itemRecord);
+                          if (!revision) return;
                           execute("setActive", {
                             ...identityPayload(itemId),
+                            ...revision,
                             active: !active,
-                          })
-                        }
+                          });
+                        }}
                       >
                         {active ? "Pause" : "Resume"}
                       </button>

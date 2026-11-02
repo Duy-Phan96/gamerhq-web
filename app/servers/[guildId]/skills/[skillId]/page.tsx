@@ -78,6 +78,13 @@ export default async function SkillPage({
   const schema = skill.managementSchemaAvailable
     ? await context.client.getManagementSchema(guildId, skillId)
     : null;
+  let deployments: Awaited<ReturnType<typeof context.client.listSkillDeployments>> | null = null;
+  try {
+    deployments = await context.client.listSkillDeployments(guildId, skillId);
+  } catch (error) {
+    // A rolling Host upgrade may not expose this read-only endpoint yet.
+    if (!(error instanceof GamerHQApiError) || error.status !== 404) throw error;
+  }
 
   const config = schema && skill.state.installed
     ? managementResponseToConfiguration(
@@ -183,9 +190,13 @@ export default async function SkillPage({
       <section className="card section">
         <h2>Updates and data retention</h2>
         <p className="muted">
-          Update availability, deployment history, rollback and uninstall with data-retention choices
-          are unavailable in the current Host API. These actions require a Host release before they can be managed here.
+          Deployments and rollback require Host approval. Uninstall with data-retention choices is unavailable.
         </p>
+        {deployments === null ? <p className="muted">Deployment history requires an updated Host.</p> : deployments.length === 0 ?
+          <p className="muted">No Host-managed deployments recorded.</p> : <div className="table-wrap"><table><thead><tr>
+            <th>Version</th><th>State</th><th>Updated</th><th>Result</th>
+          </tr></thead><tbody>{deployments.map((row) => <tr key={row.id}><td>{row.version}</td><td>{row.state}</td>
+            <td>{new Date(row.updated_at * 1000).toISOString()}</td><td>{row.detail}</td></tr>)}</tbody></table></div>}
       </section>
 
       <section className="card section">

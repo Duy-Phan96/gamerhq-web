@@ -266,7 +266,9 @@ export async function executeCollectionOperation(
     return {
       ok: true,
       message:
-        operation === "create"
+        result.synchronizationPending === true
+          ? "Changes saved. Discord synchronization is pending; check Skill health."
+          : operation === "create"
           ? "Item created successfully."
           : operation === "update"
             ? "Item updated successfully."

@@ -30,18 +30,18 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
   {
     id: "event-manager",
     name: "Event Manager",
-    description: "Portable event and weekday-schedule preview. Discord resources and V1 migration are awaiting Host integration.",
+    description: "Persistent events, weekday schedules, participation and managed chat. Coordinated Host integration is awaiting release and staging acceptance.",
     publisher: "Platform Team",
     publisherKind: "official",
     version: "0.1.0",
     releaseStatus: "preview",
-    capabilities: ["storage.skill", "storage.atomic", "scheduler.jobs"],
+    capabilities: ["storage.skill", "storage.atomic", "scheduler.jobs", "discord.resources.manage"],
     tags: ["events", "gaming", "scheduling"],
     provenance: {
       sourceKind: "external-package",
       sourceRepository: "Duy-Phan96/gamerhq-skill-event-manager",
       distribution: "gamerhq-skill-event-manager",
-      reviewedCommit: "1df164955063e39c1e69cd1926c8586bcc33524c",
+      reviewedCommit: "8c21140d76ddd4e4099bc9dd925276eb98ce0368",
       reviewStatus: "preview-only",
       installPolicy: "preview-only",
     },
@@ -150,3 +150,4 @@ export const marketplaceCatalog: MarketplaceCatalogEntry[] = [
 export function getMarketplaceEntry(skillId: string) {
   return marketplaceCatalog.find((entry) => entry.id === skillId) ?? null;
 }
+
