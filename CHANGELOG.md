@@ -52,6 +52,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Discord and Host transport failures are normalized to stable user-safe states;
 - the Host API client avoids TypeScript parameter properties so the lightweight Node test runner can load it directly;
 - the generic configuration renderer remounts on authoritative revision changes instead of resetting state synchronously inside an effect;
+- the reviewed production dependency baseline now uses Next.js and `eslint-config-next` 16.4.3 plus React and React DOM 19.3.1; ESLint remains cleanly pinned to 9.39.5 until the complete upstream plugin chain supports ESLint 10 without peer overrides;
+- Web Checks now use `actions/checkout@v7` and `actions/setup-node@v7`, keeping the CI action runtime aligned with the repository's Node.js 24 baseline;
 - CI now requires install, lint, typecheck, tests, production build, Compose validation, production-container build, security-header checks, container health, production HTTP/authentication smoke and private-network preflight smoke testing;
 - all local environment-file variants are ignored except the committed `.env.example` template.
 
