@@ -14,7 +14,7 @@ import type {
   ManagementSchema,
   SkillConfiguration,
 } from "../lib/platform-types";
-import { collectionDraftReviewed, collectionRevisionPayload } from "../lib/collection-review";
+import { collectionDraftReviewed, collectionPreview, collectionRevisionPayload } from "../lib/collection-review";
 import { OptionInput } from "./option-input";
 
 type SaveDocumentAction = (
@@ -26,6 +26,16 @@ type CollectionAction = (
   operation: ManagementCollectionOperationName,
   payload: Record<string, unknown>,
 ) => Promise<ManagementCollectionActionResult>;
+
+function OperationPreview({ data }: { data: Record<string, unknown> }) {
+  const preview = collectionPreview(data);
+  return <>
+    {preview.summary ? <p>{preview.summary}</p> : null}
+    {preview.nextOccurrence ? <p>Next occurrence: <time dateTime={preview.nextOccurrence.iso}>{preview.nextOccurrence.label}</time></p> : null}
+    {preview.retention ? <p>{preview.retention}</p> : null}
+    <details><summary>Details</summary><pre className="collection">{JSON.stringify(data, null, 2)}</pre></details>
+  </>;
+}
 
 function valueAtPath(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, part) => {
@@ -762,7 +772,7 @@ function CollectionEditor({
           <strong>{result.ok ? "Done" : "Could not complete operation"}</strong>
           <p className="muted">{result.message}</p>
           {result.ok && result.data ? (
-            <pre className="collection">{JSON.stringify(result.data, null, 2)}</pre>
+            <OperationPreview data={result.data} />
           ) : null}
         </div>
       ) : null}
@@ -774,7 +784,7 @@ function CollectionEditor({
             Review the retention details below before confirming deletion.
           </p>
           {deleteState.preview ? (
-            <pre className="collection">{JSON.stringify(deleteState.preview, null, 2)}</pre>
+            <OperationPreview data={deleteState.preview} />
           ) : null}
           <div className="actions">
             <button

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectionDraftReviewed, collectionRevisionPayload } from "../lib/collection-review.ts";
+import { collectionDraftReviewed, collectionPreview, collectionRevisionPayload } from "../lib/collection-review.ts";
 import type { ManagementCollectionSchema } from "../lib/platform-types.ts";
 
 const schema: ManagementCollectionSchema = {
@@ -25,4 +25,15 @@ test("changing any field invalidates the reviewed preview", () => {
   assert.equal(collectionDraftReviewed(true, { ...draft, weekdays: ["1"] }, reviewed), false);
   assert.equal(collectionDraftReviewed(true, { ...draft, name: "Changed" }, reviewed), false);
   assert.equal(collectionDraftReviewed(false, draft, null), true);
+});
+
+test("schedule preview displays the backend instant in its declared timezone", () => {
+  const preview = collectionPreview({ summary: "Every Monday at 19:00.", nextOccurrence: 1894042800,
+    config: { timezone: "Europe/Berlin" }, retention: "History retained." });
+  assert.equal(preview.summary, "Every Monday at 19:00.");
+  assert.equal(preview.retention, "History retained.");
+  assert.ok(preview.nextOccurrence?.label.endsWith("(Europe/Berlin)"));
+  assert.equal(preview.nextOccurrence?.iso, new Date(1894042800000).toISOString());
+  assert.equal(collectionPreview({ nextOccurrence: Infinity }).nextOccurrence, null);
+  assert.equal(collectionPreview({ nextOccurrence: 1, config: { timezone: "invalid" } }).nextOccurrence, null);
 });
