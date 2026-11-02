@@ -176,6 +176,19 @@ export default async function SkillPage({
       </section>
 
       <section className="card section">
+        <h2>Health</h2>
+        <p className="muted">{skill.health.state}: {skill.health.detail || "No additional diagnostics."}</p>
+      </section>
+
+      <section className="card section">
+        <h2>Updates and data retention</h2>
+        <p className="muted">
+          Update availability, deployment history, rollback and uninstall with data-retention choices
+          are unavailable in the current Host API. These actions require a Host release before they can be managed here.
+        </p>
+      </section>
+
+      <section className="card section">
         <h2>Requested capabilities</h2>
         <div className="capabilities">
           {skill.capabilities.map((capability) => (

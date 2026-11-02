@@ -63,3 +63,7 @@ h2 { font-size: 22px; margin-bottom: 14px; }
   .main { padding: 22px; }
   .status-grid { grid-template-columns: repeat(2,1fr); }
 }
+/* Multi-select controls work with touch, keyboard and screen readers. */
+.multi-choice { border: 1px solid var(--border, #303545); border-radius: 12px; padding: 1rem; }
+.multi-choice .choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-right: 1rem; }
+.multi-choice input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #a78bfa; }

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "sourceRequest": "owner-platform-transformation-2026-11-02",
+  "trackingIssue": "https://github.com/Duy-Phan96/GamerHQ/issues/172",
+  "hostPR": "https://github.com/Duy-Phan96/GamerHQ/pull/173",
+  "skillPR": "https://github.com/Duy-Phan96/gamerhq-skill-event-manager/pull/1",
+  "hostApi": "/api/v1",
+  "managementSchema": "1",
+  "requiredCollectionMetadata": ["revisionPath", "expectedRevisionKey", "previewRequired", "createRequestIdKey"],
+  "status": "READY_FOR_REVIEW_WITH_UPSTREAM_DEPENDENCIES",
+  "eventManagerInstallable": false,
+  "remainingHostContracts": ["managed event resources", "V1 migration/cutover", "skill updates", "uninstall/data retention", "deployment history"],
+  "productionApproved": false,
+  "liveAcceptanceComplete": false
+}

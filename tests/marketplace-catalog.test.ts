@@ -58,6 +58,12 @@ test("preview entries cannot claim current Host installability", () => {
 });
 
 test("reviewed Skill metadata matches the accepted catalog decisions", () => {
+  const events = getMarketplaceEntry("event-manager");
+  assert.equal(events?.version, "0.1.0");
+  assert.equal(events?.releaseStatus, "preview");
+  assert.equal(events?.provenance.reviewStatus, "preview-only");
+  assert.equal(events?.provenance.installPolicy, "preview-only");
+  assert.ok(events?.capabilities.includes("storage.atomic"));
   const progression = getMarketplaceEntry("progression");
   assert.equal(progression?.provenance.sourceKind, "external-package");
   assert.equal(

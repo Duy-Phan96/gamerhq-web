@@ -93,6 +93,10 @@ export type ManagementCollectionSchema = {
   itemIdPayloadKey: string;
   itemReadPath?: string | null;
   scheduleHintsPath?: string | null;
+  revisionPath?: string | null;
+  expectedRevisionKey?: string | null;
+  previewRequired?: boolean;
+  createRequestIdKey?: string | null;
   titlePath: string;
   statusPath?: string | null;
   summaryPath?: string | null;
