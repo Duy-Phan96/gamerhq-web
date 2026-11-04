@@ -4,6 +4,26 @@ GamerHQ Web is the independent web client for the GamerHQ Skill Platform. It con
 
 Read [`AGENTS.md`](AGENTS.md), [`ROADMAP.md`](ROADMAP.md), [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and [`SECURITY.md`](SECURITY.md) before making substantial changes.
 
+## Progressive enhancement
+
+Preserve working behavior and established UX by default. Extend existing systems
+incrementally rather than replacing them wholesale. This policy applies to Host,
+Skills, Web and future platform components.
+
+1. Inspect existing functionality, presentation and interaction flows.
+2. Identify the smallest compatible extension and reuse existing controls/services.
+3. Preserve established interaction patterns and terminology.
+4. Avoid broad redesigns unless explicitly requested.
+5. Document unavoidable breaking UX changes and compatibility impact.
+6. Explain alternatives before major changes requiring product-owner decisions;
+   obtain that direction before implementing the new product flow.
+7. Add regression tests for previously supported workflows and snapshots where useful.
+
+Keep Host/Skill state authoritative and consume public contracts. An internal
+architecture change does not authorize a replacement UI. The compact Discord
+Event Manager compatibility work is owned by [Host #208](https://github.com/Duy-Phan96/GamerHQ/issues/208);
+this Web change is development policy only and changes no application or release.
+
 ## Repository scope
 
 This repository owns:

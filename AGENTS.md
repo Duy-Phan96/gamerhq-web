@@ -99,6 +99,17 @@ When a handoff targets `Duy-Phan96/GamerHQ`, do not leave it only as a prompt in
 - If GitHub write access is unavailable or the write fails, state clearly that the handoff was **not queued** and provide the complete prompt. Never claim that GamerHQ or another ChatGPT project was notified without a durable queue record.
 - When the target repository returns a branch, PR, immutable commit or release, update the source issue/PR and continue only against the released public contract.
 
+## Progressive enhancement
+
+Preserve working behavior and established UX by default. Extend existing systems
+incrementally rather than replacing them wholesale. Before every feature: inspect
+existing functionality and UX; find the smallest compatible extension; preserve
+interaction patterns and terminology; avoid broad redesigns unless requested;
+document unavoidable breaking UX changes; explain alternatives before major
+changes requiring product-owner decisions; add regression tests for previously
+supported flows. Apply this across Host, Skills, Web and future components.
+See [contribution guidance](CONTRIBUTING.md#progressive-enhancement).
+
 ## Independent releases
 
 A green gamerhq-web PR means this repository may be ready for review/release. It does not mean the GamerHQ production server should update.
