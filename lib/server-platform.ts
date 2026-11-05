@@ -1,6 +1,7 @@
 import type { GamerHQSession } from "./auth/session";
 import { listDiscordGuilds, listManageableDiscordGuildIds } from "./auth/discord-guilds";
 import { HttpGamerHQPlatformClient } from "./gamerhq-api";
+import { eventMemberContract } from "./event-member-policy";
 import {
   createHostRequestSignal,
   resolveHostApiTimeoutMs,
@@ -51,10 +52,11 @@ export async function createEventMemberClient(session: GamerHQSession, guildId: 
   if (!guilds.some(guild => guild.id === guildId)) return null;
   const { client } = platformClient(session, [guildId]);
   return (operation: string, payload: Record<string, unknown>) => {
-    if (!["my-events", "attendance-plan", "attendance-save", "invitations", "invite-response"].includes(operation)) {
+    const contract = eventMemberContract(operation);
+    if (!contract) {
       throw new Error("Unsupported event member operation.");
     }
-    return client.callManagement(guildId, "event-manager", `event-manager.${operation}.v1`, payload);
+    return client.callManagement(guildId, "event-manager", contract, payload);
   };
 }
 

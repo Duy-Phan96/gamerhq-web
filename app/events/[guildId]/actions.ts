@@ -3,11 +3,12 @@
 import { getSession } from "../../../lib/auth/session";
 import { GamerHQApiError } from "../../../lib/gamerhq-api";
 import { createEventMemberClient } from "../../../lib/server-platform";
+import { eventMemberContract } from "../../../lib/event-member-policy";
 
 export async function eventMemberAction(guildId: string, operation: string, payload: Record<string, unknown>) {
   const session = await getSession();
   if (!session) return { error: "Sign in to manage attendance." };
-  if (!["my-events", "attendance-plan", "attendance-save", "invitations", "invite-response"].includes(operation)) {
+  if (!eventMemberContract(operation)) {
     return { error: "This event action is unavailable." };
   }
   try {
