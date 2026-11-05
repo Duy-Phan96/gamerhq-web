@@ -56,7 +56,7 @@ export default async function DashboardPage() {
       </div>
 
       <section className="section">
-        <div className="row"><h2>My Servers</h2><Link className="button" href="/servers">View all</Link></div>
+        <div className="row"><h2>My Servers</h2><Link className="button" href="/events">My Events</Link><Link className="button" href="/servers">View all</Link></div>
         {servers.length === 0 ? (
           <div className="card">
             <p className="muted">No GamerHQ-connected Discord server is currently manageable by this account.</p>
