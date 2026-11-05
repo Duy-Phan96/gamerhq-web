@@ -21,10 +21,10 @@ export class DiscordSessionExpiredError extends Error {
   }
 }
 
-export async function listManageableDiscordGuildIds(
+export async function listDiscordGuilds(
   session: GamerHQSession,
   options: DiscordApiRequestOptions = {},
-): Promise<string[]> {
+): Promise<DiscordGuild[]> {
   const response = await discordApiFetch(
     `${DISCORD_API_BASE}/users/@me/guilds`,
     {
@@ -42,6 +42,12 @@ export async function listManageableDiscordGuildIds(
     throw new Error("Discord guild lookup failed.");
   }
 
-  const guilds = (await response.json()) as DiscordGuild[];
-  return guilds.filter(canManageGuild).map((guild) => guild.id);
+  return (await response.json()) as DiscordGuild[];
+}
+
+export async function listManageableDiscordGuildIds(
+  session: GamerHQSession,
+  options: DiscordApiRequestOptions = {},
+): Promise<string[]> {
+  return (await listDiscordGuilds(session, options)).filter(canManageGuild).map((guild) => guild.id);
 }

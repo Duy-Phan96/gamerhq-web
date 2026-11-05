@@ -8,6 +8,15 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ## [Unreleased]
 
+### Event Manager attendance planning
+
+- Signed-in members can open My Events to review invitations and save attendance
+  across two or four weeks of sessions through the installed Skill.
+- Member access checks Discord guild membership and permits only member operations.
+  Organizers continue to use the existing Skill management page.
+- Requires Event Manager 0.1.2 and its companion Host adapter. Live Web connectivity
+  remains tracked in GamerHQ #166.
+
 ### Event Manager 0.1.1 compatibility
 
 - Display the Skill's first event, next session and upcoming sessions separately

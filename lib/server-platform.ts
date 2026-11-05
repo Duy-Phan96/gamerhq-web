@@ -1,6 +1,7 @@
 import type { GamerHQSession } from "./auth/session";
-import { listManageableDiscordGuildIds } from "./auth/discord-guilds";
+import { listDiscordGuilds, listManageableDiscordGuildIds } from "./auth/discord-guilds";
 import { HttpGamerHQPlatformClient } from "./gamerhq-api";
+import { eventMemberContract, eventMemberPayload } from "./event-member-policy";
 import {
   createHostRequestSignal,
   resolveHostApiTimeoutMs,
@@ -14,8 +15,7 @@ function requiredServerEnv(name: string) {
   return value;
 }
 
-export async function createAuthorizedPlatformClient(session: GamerHQSession) {
-  const authorizedGuildIds = await listManageableDiscordGuildIds(session);
+function platformClient(session: GamerHQSession, authorizedGuildIds: string[]) {
   const baseUrl = requiredServerEnv("GAMERHQ_HOST_API_URL").replace(/\/$/, "");
   const serviceSecret = requiredServerEnv("GAMERHQ_HOST_API_SECRET");
   const timeoutMs = resolveHostApiTimeoutMs();
@@ -40,6 +40,23 @@ export async function createAuthorizedPlatformClient(session: GamerHQSession) {
   return {
     authorizedGuildIds,
     client: new HttpGamerHQPlatformClient(baseUrl, trustedFetch),
+  };
+}
+
+export async function createAuthorizedPlatformClient(session: GamerHQSession) {
+  return platformClient(session, await listManageableDiscordGuildIds(session));
+}
+
+export async function createEventMemberClient(session: GamerHQSession, guildId: string) {
+  const guilds = await listDiscordGuilds(session);
+  if (!guilds.some(guild => guild.id === guildId)) return null;
+  const { client } = platformClient(session, [guildId]);
+  return (operation: string, payload: Record<string, unknown>) => {
+    const contract = eventMemberContract(operation);
+    if (!contract) {
+      throw new Error("Unsupported event member operation.");
+    }
+    return client.callManagement(guildId, "event-manager", contract, eventMemberPayload(operation, payload));
   };
 }
 
