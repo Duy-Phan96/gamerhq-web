@@ -8,6 +8,16 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ## [Unreleased]
 
+### Event Manager 0.1.1 compatibility
+
+- Display the Skill's first event, next session and upcoming sessions separately
+  in its declared time zone.
+- Show permanent membership, invitations and recorded participation separately.
+  Keep status changes, edits and session cancellation behind the existing
+  Host-authorized and revision-checked collection operations.
+- Keep existing 0.1.0 responses readable. Live Web acceptance still needs the
+  private Host connectivity path tracked in GamerHQ #166.
+
 ### Added
 
 - Event Manager candidate catalog entry with explicit preview-only availability;
