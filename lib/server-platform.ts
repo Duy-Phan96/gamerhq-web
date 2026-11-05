@@ -33,6 +33,7 @@ function platformClient(session: GamerHQSession, authorizedGuildIds: string[]) {
       ...init,
       headers,
       cache: "no-store",
+      redirect: "error",
       signal: createHostRequestSignal(timeoutMs, init?.signal),
     });
   };

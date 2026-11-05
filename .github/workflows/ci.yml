@@ -42,24 +42,34 @@ jobs:
           --build-arg GAMERHQ_WEB_VERSION=ci-${GITHUB_SHA}
           --tag gamerhq-web:ci
           .
-      - name: Smoke test production HTTP boundaries and private Host preflight
+      - name: Build the reviewed Host API fixture
+        env:
+          HOST_FIXTURE_COMMIT: 61e20d27323301d69d480f1db3a82c0f7343fcb5
+        run: |
+          host_source="$RUNNER_TEMP/gamerhq-host"
+          git init --quiet "$host_source"
+          git -C "$host_source" fetch --quiet --depth=1 https://github.com/Duy-Phan96/GamerHQ.git "$HOST_FIXTURE_COMMIT"
+          git -C "$host_source" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$host_source" rev-parse HEAD)" = "$HOST_FIXTURE_COMMIT"
+          docker build --build-arg VCS_REF="$HOST_FIXTURE_COMMIT" --tag gamerhq-host:ci "$host_source"
+      - name: Rehearse staging Compose with the real private Host API
         env:
           CI_DISCORD_CLIENT_SECRET: discord-ci-secret-not-used-outside-this-job
           CI_HOST_SECRET: host-ci-service-secret-with-at-least-thirty-two-characters
           CI_SESSION_SECRET: session-ci-secret-with-at-least-thirty-two-characters
         run: |
-          network_name="gamerhq-web-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          network_name="gamerhq-staging-private"
           host_name="gamerhq-host-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          web_name="gamerhq-web-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export GAMERHQ_WEB_STAGING_IMAGE="$(docker image inspect --format '{{.Id}}' gamerhq-web:ci)"
           body_file=$(mktemp)
           header_file=$(mktemp)
           normalized_headers=$(mktemp)
 
           cleanup() {
-            docker rm --force "$web_name" >/dev/null 2>&1 || true
+            docker compose -f docker-compose.staging.yml down >/dev/null 2>&1 || true
             docker rm --force "$host_name" >/dev/null 2>&1 || true
             docker network rm "$network_name" >/dev/null 2>&1 || true
-            rm -f "$body_file" "$header_file" "$normalized_headers"
+            rm -f "$body_file" "$header_file" "$normalized_headers" .env.staging
           }
           trap cleanup EXIT
 
@@ -68,57 +78,37 @@ jobs:
           docker run --detach \
             --name "$host_name" \
             --network "$network_name" \
-            --network-alias gamerhq \
-            --env CI_HOST_SECRET="$CI_HOST_SECRET" \
-            node:24-bookworm-slim \
-            node -e '
-              const http = require("node:http");
-              const expected = `Bearer ${process.env.CI_HOST_SECRET}`;
-              http.createServer((request, response) => {
-                response.setHeader("content-type", "application/json");
-                if (request.url !== "/api/v1/me/servers") {
-                  response.writeHead(404);
-                  response.end(JSON.stringify({ code: "not_found" }));
-                  return;
-                }
-                if (request.headers.authorization !== expected) {
-                  response.writeHead(401);
-                  response.end(JSON.stringify({ code: "service_unauthorized" }));
-                  return;
-                }
-                if ((request.headers["x-gamerhq-authorized-guild-ids"] ?? "") !== "") {
-                  response.writeHead(400);
-                  response.end(JSON.stringify({ code: "unexpected_scope" }));
-                  return;
-                }
-                response.writeHead(200);
-                response.end(JSON.stringify({ servers: [] }));
-              }).listen(8080, "0.0.0.0");
-            '
-
-          docker run --detach \
-            --name "$web_name" \
-            --network "$network_name" \
-            --publish 127.0.0.1:3000:3000 \
-            --env NODE_ENV=production \
-            --env DISCORD_CLIENT_ID=123456789012345678 \
-            --env DISCORD_CLIENT_SECRET="$CI_DISCORD_CLIENT_SECRET" \
-            --env DISCORD_REDIRECT_URI=https://dashboard.example.test/api/auth/discord/callback \
-            --env SESSION_SECRET="$CI_SESSION_SECRET" \
-            --env GAMERHQ_HOST_API_URL=http://gamerhq:8080 \
+            --network-alias gamerhq-staging \
+            --no-healthcheck \
+            --env GITHUB_ACTIONS=true \
             --env GAMERHQ_HOST_API_SECRET="$CI_HOST_SECRET" \
-            --env GAMERHQ_HOST_API_TIMEOUT_MS=5000 \
-            --env GAMERHQ_WEB_VERSION="ci-${GITHUB_SHA}" \
-            gamerhq-web:ci
+            --entrypoint python gamerhq-host:ci -m tools.web_ci_fixture
+
+          umask 077
+          cat > .env.staging <<EOF
+          DISCORD_CLIENT_ID=123456789012345678
+          DISCORD_CLIENT_SECRET=$CI_DISCORD_CLIENT_SECRET
+          DISCORD_REDIRECT_URI=https://dashboard.example.test/api/auth/discord/callback
+          SESSION_SECRET=$CI_SESSION_SECRET
+          GAMERHQ_HOST_API_SECRET=$CI_HOST_SECRET
+          GAMERHQ_HOST_API_TIMEOUT_MS=5000
+          GAMERHQ_WEB_VERSION=ci-${GITHUB_SHA}
+          EOF
+          docker compose -f docker-compose.staging.yml config --quiet
+          docker compose -f docker-compose.staging.yml up -d
+          web_name="$(docker compose -f docker-compose.staging.yml ps -q web)"
 
           test "$(docker exec "$web_name" id -u)" = "1001"
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$web_name")" = "true"
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' "$web_name")" = "268435456"
+          test "$(docker port "$web_name" 3000/tcp)" = "127.0.0.1:13000"
 
           health_passed=false
           for attempt in $(seq 1 20); do
             if curl --fail --silent \
               --dump-header "$header_file" \
               --output "$body_file" \
-              http://127.0.0.1:3000/api/health; then
+              http://127.0.0.1:13000/api/health; then
               tr -d '\r' < "$header_file" > "$normalized_headers"
 
               grep --fixed-strings '"status":"ok"' "$body_file"
@@ -180,6 +170,8 @@ jobs:
             exit 1
           fi
 
+          docker exec --env GAMERHQ_WEB_CI_FIXTURE=true "$web_name" node scripts/staging-host-smoke.mjs
+
           for output in "$http_smoke_output" "$preflight_output"; do
             if echo "$output" | grep --fixed-strings "$CI_HOST_SECRET"; then
               echo "Smoke output exposed the Host service secret."
@@ -194,3 +186,19 @@ jobs:
               exit 1
             fi
           done
+      - name: Export the tested immutable staging image
+        run: |
+          candidate="$RUNNER_TEMP/gamerhq-web-candidate"
+          mkdir -p "$candidate"
+          docker save gamerhq-web:ci | gzip -n > "$candidate/gamerhq-web.tar.gz"
+          docker image inspect --format '{{.Id}}' gamerhq-web:ci > "$candidate/IMAGE_ID"
+          printf '%s\n' "$GITHUB_SHA" > "$candidate/SOURCE_COMMIT"
+          cd "$candidate"
+          sha256sum gamerhq-web.tar.gz IMAGE_ID SOURCE_COMMIT > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamerhq-web-staging-${{ github.sha }}
+          path: ${{ runner.temp }}/gamerhq-web-candidate/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0

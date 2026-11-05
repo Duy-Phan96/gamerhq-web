@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../lib/auth/session";
 import { marketplaceCatalog } from "../../../../../lib/marketplace/catalog";
+import { hostPackagePreflight } from "../../../../../lib/marketplace/install-policy";
 import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
 
 export default async function MarketplacePage({
@@ -52,6 +53,7 @@ export default async function MarketplacePage({
         {marketplaceCatalog.map((entry) => {
           const runtime = runtimeById.get(entry.id);
           const installed = Boolean(runtime?.state.installed);
+          const installable = entry.releaseStatus === "available" && !hostPackagePreflight(entry, runtime ?? null);
 
           return (
             <div className="card" key={entry.id}>
@@ -85,7 +87,7 @@ export default async function MarketplacePage({
                 {runtime?.state.enabled ? <span className="badge">Enabled</span> : null}
               </div>
 
-              {runtime && runtime.version !== entry.version ? (
+              {runtime?.state.available && runtime.version !== "unknown" && runtime.version !== entry.version ? (
                 <p className="muted">
                   Catalog version {entry.version} · host runtime version {runtime.version}
                 </p>
@@ -103,10 +105,10 @@ export default async function MarketplacePage({
                   </>
                 ) : (
                   <Link
-                    className={"button " + (entry.releaseStatus === "available" ? "primary" : "")}
+                    className={"button " + (installable ? "primary" : "")}
                     href={"/servers/" + guildId + "/skills/marketplace/" + entry.id}
                   >
-                    {entry.releaseStatus === "available" ? "Review & Add" : "View preview"}
+                    {installable ? "Review & Add" : entry.releaseStatus === "preview" ? "View preview" : "View availability"}
                   </Link>
                 )}
               </div>
