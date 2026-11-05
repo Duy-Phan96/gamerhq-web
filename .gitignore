@@ -3,6 +3,7 @@ node_modules
 out
 .env*
 !.env.example
+!.env.staging.example
 npm-debug.log*
 .DS_Store
 *.tsbuildinfo

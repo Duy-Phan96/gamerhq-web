@@ -12,10 +12,11 @@ The Event Manager V2 candidate consumes additive public collection metadata
 from [Host #173](https://github.com/Duy-Phan96/GamerHQ/pull/173).
 This client now supports revision-safe collection edits/deletes, mandatory fresh
 preview confirmation, stable creation request IDs and touch-friendly checkbox
-multi-selects. Event Manager remains preview-only while Host resource delivery
-and V1 cutover are incomplete. Update/uninstall/deployment history remain
-explicitly unavailable until the public Host API supports them. This work is
-development evidence; no production or live acceptance is implied.
+multi-selects. Event Manager 0.1.2 is installed on the isolated Host staging
+environment, where manual Discord acceptance is pending. Web presents
+successful Host package history for installed Skills. Package update and
+removal are Host operator operations. Live Web acceptance requires the staging
+HTTPS/OAuth path and private deployment access tracked in GamerHQ #166.
 
 `gamerhq-web` is the user-facing web client for the GamerHQ Skill Platform. It allows Discord administrators to authenticate, choose manageable servers, inspect and add Host-available Skills, configure them through declarative schemas, and control their lifecycle.
 

@@ -8,6 +8,29 @@ It does not record a production deployment. A green pull request, successful con
 
 ## Initial Alpha deployment decision
 
+The isolated staging profile is `docker-compose.staging.yml`. It runs an
+immutable Web image as UID 1001, binds VPS loopback port 13000, and uses only
+the existing `gamerhq-staging-private` network to reach
+`http://gamerhq-staging:8080`. It has no Host database mount. The process has
+a 256 MiB memory limit, half a CPU and bounded logs. Check actual VPS headroom
+before activating it alongside the staging Host.
+
+Use `.env.staging.example` for staging settings. The approved HTTPS reverse
+proxy routes to `127.0.0.1:13000`. The OAuth application and session secret are
+dedicated to staging. The Web service uses the existing staging Host's API
+secret, which stays within trusted runtime configuration. Keep Host port 8080
+private. The approved staging Web deployment identity will need access only to
+this Compose project and the existing private network. The current restricted
+VPS controller can operate the staging bot and its Skill releases. A separate
+owner-approved Web workload path is required for live activation.
+
+CI starts the Web staging Compose project on a disposable runner with the
+actual Host API and Runtime, two synthetic Discord guilds and a temporary
+SQLite database. It exercises install, configuration, stale revisions,
+enable/disable and tenant isolation. It also checks the Web HTTP and OAuth
+redirect boundaries. Live TLS, OAuth login, permissions, and restart and
+rollback acceptance remain separate checks on the approved staging origin.
+
 The first controlled Alpha target is:
 
 - one self-hosted GamerHQ Web container;

@@ -40,7 +40,7 @@ export type SkillDetail = SkillSummary & {
 };
 
 export type ManagementResponse = Record<string, unknown>;
-export type SkillDeployment = { id: string; version: string; state: string; detail: string; created_at: number; updated_at: number };
+export type SkillDeployment = { id: string; version: string; state: string; detail?: string; created_at: number; updated_at: number };
 
 export interface GamerHQPlatformClient {
   listServers(): Promise<ServerSummary[]>;

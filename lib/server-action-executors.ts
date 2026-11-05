@@ -14,6 +14,7 @@ import {
 } from "./management-policy.ts";
 import type { MarketplaceCatalogEntry } from "./marketplace/catalog.ts";
 import {
+  hostPackagePreflight,
   installedSkillPreflight,
   marketplaceCatalogPreflight,
   marketplaceInstallApiFailure,
@@ -339,6 +340,8 @@ export async function executeInstallMarketplaceSkill(
     if (installedPreflight) {
       return installedPreflight;
     }
+    const packagePreflight = hostPackagePreflight(catalog, current);
+    if (packagePreflight) return packagePreflight;
 
     await context.client.installSkill(guildId, skillId);
 

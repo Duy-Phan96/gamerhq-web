@@ -28,6 +28,11 @@ export default async function ServerPage({ params }: { params: Promise<{ guildId
   const skills = await context.client.listSkills(guildId);
   const installed = skills.filter((skill) => skill.state.installed);
   const enabled = installed.filter((skill) => skill.state.enabled).length;
+  const recent = await Promise.allSettled(installed.slice(0, 8).map(async skill =>
+    (await context.client.listSkillDeployments(guildId, skill.id)).filter(row => row.state === "APPLIED")
+      .map(row => ({ ...row, skillName: skill.name, skillId: skill.id }))));
+  const activity = recent.flatMap(result => result.status === "fulfilled" ? result.value : [])
+    .sort((left, right) => right.updated_at - left.updated_at).slice(0, 5);
 
   return (
     <>
@@ -37,6 +42,8 @@ export default async function ServerPage({ params }: { params: Promise<{ guildId
         {context.server.memberCount} members · {installed.length} installed Skills · {enabled} enabled
       </p>
       <div className="actions">
+        <span className="badge success">Host connected</span>
+        <Link className="button" href="/servers">Switch server</Link>
         <Link className="button primary" href={`/servers/${guildId}/skills`}>My Skills</Link>
         <Link className="button" href={`/servers/${guildId}/skills/marketplace`}>Marketplace</Link>
       </div>
@@ -58,10 +65,23 @@ export default async function ServerPage({ params }: { params: Promise<{ guildId
                   </span>
                 </div>
                 <p className="muted">{skill.description}</p>
+                <p className="muted">Version {skill.version} · {skill.health.state}</p>
+                {!skill.state.configured ? <p>Configuration required</p> : null}
+                {skill.missingCapabilities.length ? <p>Host capabilities need attention</p> : null}
               </Link>
             ))}
           </div>
         )}
+      </section>
+      <section className="section">
+        <h2>Recent Host package activity</h2>
+        {activity.length ? <ul>{activity.map(row => <li key={`${row.skillId}-${row.id}`}>
+          {row.skillName} {row.version} · <time dateTime={new Date(row.updated_at * 1000).toISOString()}>
+            {new Date(row.updated_at * 1000).toISOString().slice(0, 10)}
+          </time>
+        </li>)}</ul> : <p className="muted">{recent.some(result => result.status === "rejected")
+          ? "Package history is temporarily unavailable." : "No package changes are recorded."}</p>}
+        <p className="muted">Package updates are managed by the Host.</p>
       </section>
     </>
   );

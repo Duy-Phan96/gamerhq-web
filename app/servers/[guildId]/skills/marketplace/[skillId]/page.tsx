@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { DiscordSessionExpiredError } from "../../../../../../lib/auth/discord-guilds";
 import { getSession } from "../../../../../../lib/auth/session";
 import { getMarketplaceEntry } from "../../../../../../lib/marketplace/catalog";
+import { hostPackagePreflight } from "../../../../../../lib/marketplace/install-policy";
 import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
 import { AddSkillButton } from "./add-skill-button";
 import { installMarketplaceSkill } from "./actions";
@@ -51,7 +52,8 @@ export default async function MarketplaceSkillPage({
   const runtimeSkills = await context.client.listSkills(guildId);
   const runtime = runtimeSkills.find((skill) => skill.id === entry.id) ?? null;
   const installed = Boolean(runtime?.state.installed);
-  const reviewedCapabilities = runtime?.capabilities ?? entry.capabilities;
+  const unavailable = hostPackagePreflight(entry, runtime);
+  const reviewedCapabilities = runtime?.state.available && runtime.version !== "unknown" ? runtime.capabilities : entry.capabilities;
   const installAction = installMarketplaceSkill.bind(null, guildId, skillId);
 
   return (
@@ -193,7 +195,7 @@ export default async function MarketplaceSkillPage({
             This catalog entry is a preview and cannot be added yet.
           </p>
         ) : (
-          runtime ? (
+          !unavailable ? (
             <>
               <p className="muted">
                 This Skill package is available in the current host deployment but has not been
@@ -204,12 +206,8 @@ export default async function MarketplaceSkillPage({
           ) : (
             <>
               <p className="muted">
-                This Skill is in the Marketplace catalog, but its package is not installed in the
-                current host deployment yet. Add-to-Server cannot download arbitrary code at runtime.
+                {unavailable.message}
               </p>
-              <button className="button primary" disabled>
-                Host package unavailable
-              </button>
             </>
           )
         )}

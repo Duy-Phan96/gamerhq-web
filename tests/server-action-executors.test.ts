@@ -512,3 +512,17 @@ test("Marketplace installation revalidates server, catalog and Skill routes", as
     "/servers/guild-1/skills/recurring-posts",
   ]);
 });
+
+test("Marketplace cannot install an unavailable or differently versioned Host package", async () => {
+  for (const skill of [skillDetail({ installed: false, available: false }),
+    { ...skillDetail({ installed: false }), version: "1.4.0" }]) {
+    const client = fakeClient({
+      getSkill: async () => skill,
+      installSkill: async () => assert.fail("An unreviewed runtime selection reached installation."),
+    });
+    const harness = createHarness({ client });
+    const result = await executeInstallMarketplaceSkill(harness.marketplaceDependencies, "guild-1", "recurring-posts");
+    assert.equal(result.ok, false);
+    assert.equal(result.kind, "unavailable");
+  }
+});
