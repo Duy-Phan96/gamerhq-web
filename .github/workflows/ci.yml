@@ -99,6 +99,9 @@ jobs:
           web_name="$(docker compose -f docker-compose.staging.yml ps -q web)"
 
           test "$(docker exec "$web_name" id -u)" = "1001"
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$web_name")" = "true"
+          test "$(docker inspect --format '{{.HostConfig.Memory}}' "$web_name")" = "268435456"
+          test "$(docker port "$web_name" 3000/tcp)" = "127.0.0.1:13000"
 
           health_passed=false
           for attempt in $(seq 1 20); do
@@ -183,3 +186,19 @@ jobs:
               exit 1
             fi
           done
+      - name: Export the tested immutable staging image
+        run: |
+          candidate="$RUNNER_TEMP/gamerhq-web-candidate"
+          mkdir -p "$candidate"
+          docker save gamerhq-web:ci | gzip -n > "$candidate/gamerhq-web.tar.gz"
+          docker image inspect --format '{{.Id}}' gamerhq-web:ci > "$candidate/IMAGE_ID"
+          printf '%s\n' "$GITHUB_SHA" > "$candidate/SOURCE_COMMIT"
+          cd "$candidate"
+          sha256sum gamerhq-web.tar.gz IMAGE_ID SOURCE_COMMIT > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gamerhq-web-staging-${{ github.sha }}
+          path: ${{ runner.temp }}/gamerhq-web-candidate/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0

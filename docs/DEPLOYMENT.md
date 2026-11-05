@@ -28,8 +28,12 @@ CI starts the Web staging Compose project on a disposable runner with the
 actual Host API and Runtime, two synthetic Discord guilds and a temporary
 SQLite database. It exercises install, configuration, stale revisions,
 enable/disable and tenant isolation. It also checks the Web HTTP and OAuth
-redirect boundaries. Live TLS, OAuth login, permissions, and restart and
-rollback acceptance remain separate checks on the approved staging origin.
+redirect boundaries. A successful run exports the tested image, source commit,
+image ID and checksums as a staging artifact. Verify all entries in
+`SHA256SUMS`, load the archive on the approved staging target and compare
+the loaded image ID before selecting it in the staging profile.
+Live TLS, OAuth login, permissions, and restart and rollback acceptance remain
+separate checks on the approved staging origin.
 
 The first controlled Alpha target is:
 
