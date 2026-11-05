@@ -35,26 +35,41 @@ function OperationPreview({ data }: { data: Record<string, unknown> }) {
   const channelId = String(chat?.channelId ?? "");
   const history = data.history && typeof data.history === "object" ? data.history as Record<string, unknown> : null;
   const occurrences = Array.isArray(history?.occurrences) ? history.occurrences as Record<string, unknown>[] : [];
+  const nextSession = valueAtPath(state, "nextSession");
+  const registered = valueAtPath(nextSession, "registered");
+  const capacity = valueAtPath(state, "config.maxPlayers");
+  const session = data.occurrence && typeof data.occurrence === "object" ? data.occurrence as Record<string, unknown> : null;
+  const participants = session?.participants;
   return <>
     {preview.summary ? <p>{preview.summary}</p> : null}
-    {preview.nextOccurrence ? <p>Next occurrence: <time dateTime={preview.nextOccurrence.iso}>{preview.nextOccurrence.label}</time></p> : null}
+    {preview.firstOccurrence ? <p>First event <time dateTime={preview.firstOccurrence.iso}>{preview.firstOccurrence.label}</time></p> : null}
+    {preview.nextOccurrence ? <p>Next session <time dateTime={preview.nextOccurrence.iso}>{preview.nextOccurrence.label}</time></p> : null}
+    {preview.upcomingOccurrences.length > 1 ? <details><summary>Upcoming sessions</summary><ul>
+      {preview.upcomingOccurrences.map(item => <li key={item.iso}><time dateTime={item.iso}>{item.label}</time></li>)}
+    </ul></details> : null}
     {preview.retention ? <p>{preview.retention}</p> : null}
     {state ? <div>
       <p>Status: {String(state.status ?? "Unknown")}</p>
-      <p>Event members: {Array.isArray(state.members) ? state.members.join(", ") || "None" : "Unavailable"}</p>
-      <p>Invited members: {Array.isArray(state.invited) ? state.invited.join(", ") || "None" : "Unavailable"}</p>
+      <p>Event members · {Array.isArray(state.members) ? state.members.length : "Unavailable"}</p>
+      <p>Pending invitations · {Array.isArray(state.invited) ? state.invited.length : "Unavailable"}</p>
+      {typeof registered === "number" && typeof capacity === "number" ? <p>Next session · {registered}/{capacity} registered</p> : null}
+      <p>Event members register for future sessions. Invitations do not reserve a place.</p>
       {/^\d+$/.test(guildId) && /^\d+$/.test(channelId) ?
         <a className="button" href={`https://discord.com/channels/${guildId}/${channelId}`} target="_blank" rel="noreferrer">Open event chat</a>
+        : valueAtPath(state, "config.chatEnabled") === false ? <p className="muted">Event chat is off.</p>
         : <p className="muted">Event chat synchronization is pending.</p>}
     </div> : null}
-    {history ? <div><h4>Occurrence history</h4>{history.truncated === true ? <p>Showing recent history. Earlier records are retained by the Skill.</p> : null}
-      {occurrences.length ? <div className="collection"><table><thead><tr><th>Start</th><th>Status</th><th>Participants</th><th>Attendance</th></tr></thead>
+    {session ? <p>Session · {String(session.status)} · {Array.isArray(participants) ? participants.length :
+      typeof participants === "string" && participants ? participants.split(",").length : 0} registered</p> : null}
+    {history ? <div><h4>Session history</h4>{history.truncated === true ? <p>Showing recent sessions. Earlier records are retained.</p> : null}
+      {occurrences.length ? <div className="collection"><table><thead><tr><th>Start</th><th>Status</th><th>Registered</th><th>Attended</th></tr></thead>
         <tbody>{occurrences.map(row => <tr key={String(row.id)}>
           <td>{typeof row.startAt === "number" ? new Date(row.startAt * 1000).toLocaleString() : "Unknown"}</td>
           <td>{String(row.status)}</td><td>{Array.isArray(row.participants) ? row.participants.length : 0}</td>
           <td>{Array.isArray(row.attendance) ? row.attendance.length : 0}</td></tr>)}</tbody></table></div> : <p>No occurrence history yet.</p>}
     </div> : null}
-    <details><summary>Details</summary><pre className="collection">{JSON.stringify(data, null, 2)}</pre></details>
+    {!history && !state && !session && !preview.summary && !preview.retention && !preview.firstOccurrence && !preview.nextOccurrence
+      ? <details><summary>Details</summary><pre className="collection">{JSON.stringify(data, null, 2)}</pre></details> : null}
   </>;
 }
 
@@ -581,6 +596,7 @@ function CollectionEditor({
 
   const collectionSchema = collection;
   const ops = collectionSchema.operations;
+  const cancelsSession = ops.deleteContract === "event-manager.occurrences-delete.v1";
 
   function identityPayload(itemId: unknown) {
     return { [collectionSchema.itemIdPayloadKey]: itemId };
@@ -800,9 +816,9 @@ function CollectionEditor({
 
       {deleteState ? (
         <div className="card section">
-          <h3>Delete {deleteState.title}?</h3>
+          <h3>{cancelsSession ? "Cancel" : "Delete"} {deleteState.title}?</h3>
           <p className="muted">
-            Review the retention details below before confirming deletion.
+            Review the retention details below before confirming.
           </p>
           {deleteState.preview ? (
             <OperationPreview data={deleteState.preview} />
@@ -813,7 +829,7 @@ function CollectionEditor({
               disabled={pending || !ops.deleteContract}
               onClick={() => execute("delete", { ...identityPayload(deleteState.itemId), ...deleteState.revisionPayload })}
             >
-              {pending ? "Deleting..." : "Confirm delete"}
+              {pending ? "Saving..." : cancelsSession ? "Confirm session cancellation" : "Confirm delete"}
             </button>
             <button className="button" disabled={pending} onClick={() => setDeleteState(null)}>
               Cancel
@@ -878,13 +894,14 @@ function CollectionEditor({
                         {active ? "Pause" : "Resume"}
                       </button>
                     ) : null}
-                    {ops.deleteContract && itemId !== undefined ? (
+                    {ops.deleteContract && itemId !== undefined &&
+                        (!cancelsSession || status === "scheduled" || status === "active") ? (
                       <button
                         className="button"
                         disabled={pending}
                         onClick={() => beginDelete(itemId, title)}
                       >
-                        Delete
+                        {cancelsSession ? "Cancel session" : "Delete"}
                       </button>
                     ) : null}
                   </div>

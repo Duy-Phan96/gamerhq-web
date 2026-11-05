@@ -37,3 +37,15 @@ test("schedule preview displays the backend instant in its declared timezone", (
   assert.equal(collectionPreview({ nextOccurrence: Infinity }).nextOccurrence, null);
   assert.equal(collectionPreview({ nextOccurrence: 1, config: { timezone: "invalid" } }).nextOccurrence, null);
 });
+
+test("event details retain distinct first and upcoming sessions from the Skill", () => {
+  const first = 1894042800;
+  const next = first + 86400;
+  const preview = collectionPreview({ state: { firstOccurrence: first, nextOccurrence: next,
+    upcomingOccurrences: [next, next + 86400], config: { timezone: "Europe/Berlin" } } });
+  assert.equal(preview.firstOccurrence?.iso, new Date(first * 1000).toISOString());
+  assert.equal(preview.nextOccurrence?.iso, new Date(next * 1000).toISOString());
+  assert.equal(preview.upcomingOccurrences.length, 2);
+  assert.ok(preview.upcomingOccurrences[0]?.label.endsWith("(Europe/Berlin)"));
+  assert.equal(collectionPreview({}).firstOccurrence, null);
+});

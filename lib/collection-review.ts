@@ -23,18 +23,22 @@ export function collectionDraftReviewed(
 }
 
 export function collectionPreview(data: Record<string, unknown>) {
-  const summary = typeof data.summary === "string" ? data.summary : null;
+  const state = data.state && typeof data.state === "object" ? data.state as Record<string, unknown> : data;
+  const summary = typeof state.summary === "string" ? state.summary : null;
   const retention = typeof data.retention === "string" ? data.retention : null;
-  let nextOccurrence: { iso: string; label: string } | null = null;
-  if (typeof data.nextOccurrence === "number" && Number.isFinite(data.nextOccurrence)) {
-    const config = data.config && typeof data.config === "object" ? data.config as Record<string, unknown> : {};
-    const zone = typeof config.timezone === "string" ? config.timezone : "UTC";
+  const config = state.config && typeof state.config === "object" ? state.config as Record<string, unknown> : {};
+  const zone = typeof config.timezone === "string" ? config.timezone : "UTC";
+  function instant(value: unknown) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return null;
     try {
-      const date = new Date(data.nextOccurrence * 1000);
-      nextOccurrence = { iso: date.toISOString(), label: `${date.toLocaleString("en-GB", { timeZone: zone })} (${zone})` };
+      const date = new Date(value * 1000);
+      return { iso: date.toISOString(), label: `${date.toLocaleString("en-GB", { timeZone: zone })} (${zone})` };
     } catch {
-      // An invalid optional preview must never prevent an error/response render.
+      return null;
     }
   }
-  return { summary, retention, nextOccurrence };
+  const upcomingOccurrences = Array.isArray(state.upcomingOccurrences)
+    ? state.upcomingOccurrences.slice(0, 3).map(instant).filter(item => item !== null) : [];
+  return { summary, retention, firstOccurrence: instant(state.firstOccurrence),
+    nextOccurrence: instant(state.nextOccurrence), upcomingOccurrences };
 }
