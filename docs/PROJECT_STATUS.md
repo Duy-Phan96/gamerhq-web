@@ -6,6 +6,14 @@
 
 ## Executive summary
 
+**Status: FROZEN.** The GamerHQ Discord server is the immediate priority.
+Web feature development, deployment, and domain, DNS, HTTPS, OAuth and staging
+activation work are paused. The platform's final brand and commercial domain
+are undecided. Existing Web work and public Host contracts are retained.
+During the freeze, essential security fixes or narrowly scoped compatibility
+changes require explicit justification. Only the owner can resume Web
+development. The staging handoff remains recorded in [Host #166](https://github.com/Duy-Phan96/GamerHQ/issues/166).
+
 The owner-authorized platform transformation is tracked in
 [Host #172](https://github.com/Duy-Phan96/GamerHQ/issues/172).
 The Event Manager V2 candidate consumes additive public collection metadata
