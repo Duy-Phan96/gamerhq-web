@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { readOperator } from "../lib/legal";
 import { memberLoginEnabled } from "../lib/public-site";
 
 const links = [
@@ -36,6 +37,12 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names belong to their owners.</p>
+        {readOperator(process.env) && (
+          <p className="legal-links">
+            <Link href="/legal-notice" prefetch={false}>Legal notice (Impressum)</Link>
+            <Link href="/privacy" prefetch={false}>Privacy</Link>
+          </p>
+        )}
       </footer>
     </div>
   );

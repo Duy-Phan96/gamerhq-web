@@ -19,6 +19,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - `/leaderboard` lists the members with the most XP who chose to appear on the website.
 - `/me` shows signed-in members their own level, rank, XP and achievements. The
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
+- `/legal-notice` and `/privacy` show the operator's details from the server settings.
+  They stay hidden until every detail is set.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.
