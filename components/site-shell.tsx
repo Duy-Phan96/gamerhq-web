@@ -1,7 +1,9 @@
 import "./site.css";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { memberLoginEnabled } from "../lib/public-site";
 
 const links = [
   ["Play", "/#play"],
@@ -12,7 +14,9 @@ const links = [
   ["FAQ", "/#faq"],
 ] as const;
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export async function SiteShell({ children }: { children: ReactNode }) {
+  await connection(); // the switch is read at runtime, not at build time
+  const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   return (
     <div className="site">
       <a className="skip" href="#content">Skip to content</a>
@@ -23,6 +27,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </Link>
         <nav aria-label="Main">
           {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          {memberLogin && <Link href="/me" prefetch={false}>My progress</Link>}
         </nav>
         <a className="cta small" href="/join">Join Discord</a>
       </header>

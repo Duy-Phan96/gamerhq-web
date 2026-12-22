@@ -148,6 +148,21 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .finder input { width: min(520px, 100%); height: 54px; padding: 0 18px; font-size: 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--blue); border-radius: 0; }
 .site .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 32px; margin-top: 12px; }
 .site .library li { padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 18px; font-weight: 600; }
+/* My progress */
+.site .notice { margin-top: 20px; padding: 14px 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--window); }
+.site .page .standing { margin-top: 12px; font-size: 24px; }
+.site .standing strong { margin-right: 10px; color: var(--window); }
+.site progress { display: block; width: min(640px, 100%); height: 18px; margin: 24px 0 12px; appearance: none; border: 0; background: var(--deep); }
+.site progress::-webkit-progress-bar { background: var(--deep); }
+.site progress::-webkit-progress-value { background: var(--cyan); }
+.site progress::-moz-progress-bar { background: var(--cyan); }
+.site .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px 64px; margin-top: 44px; }
+.site .stats section { padding: 0; }
+.site .stats h2 { font-size: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
+.site .stats dl { margin: 0; }
+.site .stats dl div, .site .stats li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.site .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.site .signout { margin-top: 44px; padding: 12px 22px; font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 2px solid var(--blue); border-radius: 0; cursor: pointer; }
 @media (max-width: 900px) {
   .site .top { flex-wrap: wrap; gap: 4px 16px; }
   .site .top nav { display: flex; order: 3; width: 100%; margin: 0; overflow-x: auto; }

@@ -5,6 +5,7 @@ import {
   DiscordApiUnavailableError,
   discordApiFetch,
 } from "../../../../../lib/auth/discord-api";
+import { dashboardEnabled } from "../../../../../lib/public-site";
 import {
   OAUTH_COOKIE,
   SESSION_COOKIE,
@@ -36,8 +37,14 @@ type DiscordApiUser = {
   avatar?: string | null;
 };
 
+const isDashboard = () => dashboardEnabled(process.env.GAMERHQ_DASHBOARD_ENABLED);
+
+/** The container only knows its internal address, so redirects start from the configured public one. */
+const publicUrl = (request: NextRequest, path: string) =>
+  new URL(path, process.env.DISCORD_REDIRECT_URI?.trim() || request.url);
+
 function redirectWithError(request: NextRequest, code: string) {
-  const url = new URL("/login", request.url);
+  const url = publicUrl(request, isDashboard() ? "/login" : "/me");
   url.searchParams.set("error", code);
   const response = NextResponse.redirect(url);
   response.cookies.delete(OAUTH_COOKIE);
@@ -128,14 +135,15 @@ export async function GET(request: NextRequest) {
     user,
     discord: {
       accessToken: token.access_token,
-      refreshToken: token.refresh_token ?? null,
+      // Members sign in again when the token ends; only the dashboard keeps a refresh token.
+      refreshToken: isDashboard() ? token.refresh_token ?? null : null,
       tokenType: token.token_type,
       scope: token.scope,
       expiresAt: Date.now() + token.expires_in * 1000,
     },
   };
 
-  const destination = new URL(attempt.returnTo || "/dashboard", request.url);
+  const destination = publicUrl(request, attempt.returnTo || "/dashboard");
   const response = NextResponse.redirect(destination);
   response.cookies.delete(OAUTH_COOKIE);
   response.cookies.set(SESSION_COOKIE, sealJson(session, config.sessionSecret), {
