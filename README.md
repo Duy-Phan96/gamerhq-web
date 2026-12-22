@@ -1,5 +1,7 @@
 # GamerHQ Web
 
+> **Public website (since 2026-12-22):** this repository also serves the public GamerHQ community website at `/`. The owner resumed Web development for it. The Skill dashboard described below is off unless `GAMERHQ_DASHBOARD_ENABLED=true`.
+
 > **Platform relationship:** [Duy-Phan96/GamerHQ](https://github.com/Duy-Phan96/GamerHQ) currently provides the authoritative Host, Runtime and public web API. GamerHQ is the first reference customer/default gaming consumer, not the long-term platform boundary. This repository is the user-facing web client, not a second backend.
 
 GamerHQ Web is the Discord-authenticated dashboard and Skill Marketplace client for the GamerHQ Skill Platform.
@@ -176,8 +178,8 @@ No production environment is implied by the repository assets alone. Follow:
 
 ## Current dependency baseline
 
-- Next.js 16.3.8;
-- React 19.3.0;
+- Next.js 16.5.3;
+- React 19.3.1;
 - TypeScript 5.9.x;
 - Node.js 24 for CI and the production container.
 

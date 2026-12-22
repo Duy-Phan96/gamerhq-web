@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DiscordSessionExpiredError } from "../../lib/auth/discord-guilds";
-import { getSession } from "../../lib/auth/session";
-import { createAuthorizedPlatformClient } from "../../lib/server-platform";
+import { DiscordSessionExpiredError } from "../../../lib/auth/discord-guilds";
+import { getSession } from "../../../lib/auth/session";
+import { createAuthorizedPlatformClient } from "../../../lib/server-platform";
 
 export default async function DashboardPage() {
   const session = await getSession();

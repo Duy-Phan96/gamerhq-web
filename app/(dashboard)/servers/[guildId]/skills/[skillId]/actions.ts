@@ -1,19 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "../../../../../lib/auth/session";
+import { getSession } from "../../../../../../lib/auth/session";
 import type {
   ManagementCollectionActionResult,
   ManagementCollectionOperationName,
   ManagementSaveResult,
   SkillLifecycleResult,
-} from "../../../../../lib/platform-types";
+} from "../../../../../../lib/platform-types";
 import {
   executeCollectionOperation,
   executeSaveManagementDocument,
   executeSetSkillEnabled,
-} from "../../../../../lib/server-action-executors";
-import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+} from "../../../../../../lib/server-action-executors";
+import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
 
 const dependencies = {
   getSession,

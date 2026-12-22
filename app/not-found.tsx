@@ -1,24 +1,16 @@
 import Link from "next/link";
+import { SiteShell } from "../components/site-shell";
+
+export const metadata = { title: "Page not found" };
 
 export default function NotFoundPage() {
   return (
-    <section className="section" aria-labelledby="not-found-title">
-      <div className="card">
-        <div className="eyebrow">Not found</div>
-        <h1 id="not-found-title">This GamerHQ page does not exist</h1>
-        <p className="muted">
-          The link may be outdated, or the selected server or Skill is no longer
-          available to this account.
-        </p>
-        <div className="actions">
-          <Link className="button primary" href="/dashboard">
-            Open dashboard
-          </Link>
-          <Link className="button" href="/servers">
-            View my servers
-          </Link>
-        </div>
-      </div>
-    </section>
+    <SiteShell>
+      <section className="notice">
+        <h1>This page does not exist</h1>
+        <p>The link may be outdated. Everything about GamerHQ is on the home page.</p>
+        <Link className="cta" href="/">Go to the home page</Link>
+      </section>
+    </SiteShell>
   );
 }

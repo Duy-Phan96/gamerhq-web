@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
-import { getSession } from "../../../../../lib/auth/session";
-import { marketplaceCatalog } from "../../../../../lib/marketplace/catalog";
-import { hostPackagePreflight } from "../../../../../lib/marketplace/install-policy";
-import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+import { DiscordSessionExpiredError } from "../../../../../../lib/auth/discord-guilds";
+import { getSession } from "../../../../../../lib/auth/session";
+import { marketplaceCatalog } from "../../../../../../lib/marketplace/catalog";
+import { hostPackagePreflight } from "../../../../../../lib/marketplace/install-policy";
+import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
 
 export default async function MarketplacePage({
   params,

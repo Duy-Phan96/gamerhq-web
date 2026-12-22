@@ -42,6 +42,18 @@ jobs:
           --build-arg GAMERHQ_WEB_VERSION=ci-${GITHUB_SHA}
           --tag gamerhq-web:ci
           .
+      - name: Smoke-test the public site without any credentials
+        run: |
+          trap 'docker rm --force gamerhq-web-public >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name gamerhq-web-public \
+            --publish 127.0.0.1:13001:3000 \
+            --env GAMERHQ_DISCORD_INVITE_URL=https://discord.gg/ci-example \
+            gamerhq-web:ci
+          for attempt in $(seq 1 20); do
+            curl --fail --silent --output /dev/null http://127.0.0.1:13001/api/health && break
+            sleep 1
+          done
+          node scripts/public-http-smoke.mjs http://127.0.0.1:13001 https://discord.gg/ci-example
       - name: Build the reviewed Host API fixture
         env:
           HOST_FIXTURE_COMMIT: 61e20d27323301d69d480f1db3a82c0f7343fcb5

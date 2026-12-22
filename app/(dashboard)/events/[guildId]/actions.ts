@@ -1,9 +1,9 @@
 "use server";
 
-import { getSession } from "../../../lib/auth/session";
-import { GamerHQApiError } from "../../../lib/gamerhq-api";
-import { createEventMemberClient } from "../../../lib/server-platform";
-import { eventMemberContract } from "../../../lib/event-member-policy";
+import { getSession } from "../../../../lib/auth/session";
+import { GamerHQApiError } from "../../../../lib/gamerhq-api";
+import { createEventMemberClient } from "../../../../lib/server-platform";
+import { eventMemberContract } from "../../../../lib/event-member-policy";
 
 export async function eventMemberAction(guildId: string, operation: string, payload: Record<string, unknown>) {
   const session = await getSession();

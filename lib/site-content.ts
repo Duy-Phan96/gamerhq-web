@@ -1,0 +1,42 @@
+/**
+ * Public copy that mirrors the GamerHQ bot. Sources in Duy-Phan96/GamerHQ:
+ * ranks: services/progression_structure.py (RANKS, first level of each rank)
+ * dailies: services/progression_dailies.py (TASKS)
+ * games: data/games_seed.json (a selection; the live library follows with the API)
+ */
+export const ranks = [
+  { name: "Bronze", level: 1, color: "#cd7f32" },
+  { name: "Silver", level: 5, color: "#b0b7c0" },
+  { name: "Gold", level: 10, color: "#f1c40f" },
+  { name: "Platinum", level: 20, color: "#48c9b0" },
+  { name: "Diamond", level: 35, color: "#5dade2" },
+  { name: "Master", level: 50, color: "#e67e22" },
+  { name: "Grandmaster", level: 75, color: "#e0503f" },
+  { name: "Legend", level: 100, color: "#b06fd0" },
+] as const;
+
+export const dailies = [
+  "React to a post",
+  "Write 10 messages",
+  "Post something in #hobbies",
+  "Spend 30 minutes in voice",
+] as const;
+
+export const games = [
+  "Minecraft", "League of Legends", "Counter-Strike 2", "Valorant", "Fortnite",
+  "Rocket League", "World of Warcraft", "Baldur's Gate 3", "Apex Legends", "Helldivers 2",
+  "Overwatch 2", "Dota 2", "Palworld", "Dead by Daylight", "Marvel Rivals",
+  "Phasmophobia", "Path of Exile 2", "Elden Ring", "Rust", "Deep Rock Galactic",
+  "Final Fantasy XIV", "Sea of Thieves", "Among Us", "Monster Hunter Wilds", "Terraria",
+  "Rainbow Six Siege", "Stardew Valley", "Warframe", "EA Sports FC", "Factorio",
+  "Teamfight Tactics", "Euro Truck Simulator 2", "Genshin Impact", "Valheim",
+  "Street Fighter 6", "Roblox",
+] as const;
+
+export const faq = [
+  ["What do I need to join?", "A free Discord account. Open the invite, read the rules and pick your games. That is all."],
+  ["How do I find people to play with?", "Pick your games to see their channels, then ping the game role in #gaming-chat. For something planned, join an event."],
+  ["When are the next events?", "Inside the server, #event-calendar lists every public event of the next two weeks in your own time zone."],
+  ["Can I host an event?", "Yes, just suggest it in the events area of the server. Our Event Managers set it up with you."],
+  ["Which language do you speak?", "English is our community language, so everyone can join in."],
+] as const;

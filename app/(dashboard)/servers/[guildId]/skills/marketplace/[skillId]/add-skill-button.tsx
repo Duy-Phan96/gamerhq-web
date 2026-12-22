@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { SkillInstallResult } from "../../../../../../lib/platform-types";
+import type { SkillInstallResult } from "../../../../../../../lib/platform-types";
 
 export function AddSkillButton({
   action,
