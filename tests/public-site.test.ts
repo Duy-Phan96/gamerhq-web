@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  DEFAULT_INVITE_URL,
   dashboardEnabled,
   discordInviteUrl,
   isDashboardPath,
@@ -31,8 +32,9 @@ test("the public site hides the dashboard and refuses every write", () => {
 test("only real Discord invites are used for /join", () => {
   assert.equal(discordInviteUrl("https://discord.gg/abc-123"), "https://discord.gg/abc-123");
   assert.equal(discordInviteUrl("https://discord.com/invite/abc?x=1"), "https://discord.com/invite/abc");
+  for (const value of [undefined, "", " "]) assert.equal(discordInviteUrl(value), DEFAULT_INVITE_URL);
   for (const value of [
-    undefined, "", "abc", "http://discord.gg/abc", "https://discord.gg/", "https://discord.com/login",
+    "abc", "http://discord.gg/abc", "https://discord.gg/", "https://discord.com/login",
     "https://discord.gg.evil.example/abc", "https://user@discord.gg/abc", "javascript:alert(1)",
   ]) assert.equal(discordInviteUrl(value), null, String(value));
 });
