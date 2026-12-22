@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DiscordSessionExpiredError, listDiscordGuilds } from "../../lib/auth/discord-guilds";
-import { getSession } from "../../lib/auth/session";
+import { DiscordSessionExpiredError, listDiscordGuilds } from "../../../lib/auth/discord-guilds";
+import { getSession } from "../../../lib/auth/session";
 
 export default async function EventServers() {
   const session = await getSession();

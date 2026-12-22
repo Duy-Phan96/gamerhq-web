@@ -6,6 +6,7 @@ services:
     env_file: .env.staging
     environment:
       NODE_ENV: production
+      GAMERHQ_DASHBOARD_ENABLED: "true"
       GAMERHQ_HOST_API_URL: http://gamerhq-staging:8080
     ports:
       - "127.0.0.1:13000:3000"

@@ -1,0 +1,33 @@
+// Checks the public site with the dashboard off:
+// node scripts/public-http-smoke.mjs <origin> [expected invite URL]
+import assert from "node:assert/strict";
+
+const origin = process.argv[2] ?? "http://127.0.0.1:3000";
+const invite = process.argv[3];
+const get = (path, init) => fetch(new URL(path, origin), { redirect: "manual", ...init });
+
+const home = await get("/");
+assert.equal(home.status, 200);
+assert.ok((await home.text()).includes("Find games. Find mates. Play together."));
+assert.equal(home.headers.get("x-frame-options"), "DENY");
+assert.ok(home.headers.get("content-security-policy"));
+
+for (const path of ["/dashboard", "/servers", "/events", "/login", "/api/auth/discord/start", "/nope"]) {
+  const response = await get(path);
+  assert.equal(response.status, 404, `${path} must not be reachable.`);
+  assert.equal(response.headers.get("set-cookie"), null, `${path} must not set cookies.`);
+}
+
+for (const path of ["/", "/join"]) {
+  assert.equal((await get(path, { method: "POST" })).status, 405, `POST ${path} must be refused.`);
+}
+
+const join = await get("/join");
+if (invite) {
+  assert.equal(join.status, 307);
+  assert.equal(join.headers.get("location"), invite);
+} else {
+  assert.equal(join.status, 200);
+  assert.ok((await join.text()).includes("The invite opens soon"));
+}
+console.log("Public site smoke: PASS");

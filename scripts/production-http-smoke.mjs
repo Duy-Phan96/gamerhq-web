@@ -209,7 +209,7 @@ async function run() {
   requireStatus(home, 200, "Home page");
   requireSecurityHeaders(home.response);
   assert.ok(
-    home.body.includes("Build your server from Skills."),
+    home.body.includes("Find games. Find mates. Play together."),
     "Home page content is missing.",
   );
 

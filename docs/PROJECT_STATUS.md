@@ -1,17 +1,24 @@
 # GamerHQ Web — Project Status
 
-> Updated: 2026-11-02
+> Updated: 2026-12-22
 >
 > This document records the evidence-based project status and current execution focus. Update it at meaningful milestones; use GitHub Issues and Pull Requests for day-to-day task tracking.
 
 ## Executive summary
 
-**Status: FROZEN.** The GamerHQ Discord server is the immediate priority.
-Web feature development, deployment, and domain, DNS, HTTPS, OAuth and staging
+**Status: public website in development.** On 2026-12-22 the owner resumed Web
+development for a public GamerHQ community website in this repository. Planned
+order: landing page, read-only bot API (GamerHQ repository), event calendar, games
+and streamer cards, leaderboard, Discord login with member card. Going live still
+needs an owner decision on domain, invite and legal pages.
+
+**The Skill dashboard stays FROZEN** and is off by default
+(`GAMERHQ_DASHBOARD_ENABLED`). The GamerHQ Discord server is the immediate priority.
+Dashboard feature development, deployment, and domain, DNS, HTTPS, OAuth and staging
 activation work are paused. The platform's final brand and commercial domain
 are undecided. Existing Web work and public Host contracts are retained.
 During the freeze, essential security fixes or narrowly scoped compatibility
-changes require explicit justification. Only the owner can resume Web
+changes require explicit justification. Only the owner can resume dashboard
 development. The staging handoff remains recorded in [Host #166](https://github.com/Duy-Phan96/GamerHQ/issues/166).
 
 The owner-authorized platform transformation is tracked in

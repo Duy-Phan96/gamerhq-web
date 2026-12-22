@@ -1,25 +1,25 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SchemaRenderer } from "../../../../../components/schema-renderer";
-import { SkillEnableControl } from "../../../../../components/skill-enable-control";
+import { SchemaRenderer } from "../../../../../../components/schema-renderer";
+import { SkillEnableControl } from "../../../../../../components/skill-enable-control";
 import {
   runCollectionOperation,
   saveManagementDocument,
   setSkillEnabledAction,
 } from "./actions";
-import { DiscordSessionExpiredError } from "../../../../../lib/auth/discord-guilds";
-import { getSession } from "../../../../../lib/auth/session";
+import { DiscordSessionExpiredError } from "../../../../../../lib/auth/discord-guilds";
+import { getSession } from "../../../../../../lib/auth/session";
 import {
   GamerHQApiError,
   managementResponseToConfiguration,
   type SkillDetail,
-} from "../../../../../lib/gamerhq-api";
+} from "../../../../../../lib/gamerhq-api";
 import type {
   ManagementFieldType,
   ManagementScheduleHints,
   ManagementSchema,
-} from "../../../../../lib/platform-types";
-import { resolveAuthorizedServer } from "../../../../../lib/server-platform";
+} from "../../../../../../lib/platform-types";
+import { resolveAuthorizedServer } from "../../../../../../lib/server-platform";
 
 function valueAtPath(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, part) => {

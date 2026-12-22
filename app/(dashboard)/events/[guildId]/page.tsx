@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getSession } from "../../../lib/auth/session";
-import { EventAttendance } from "../../../components/event-attendance";
+import { getSession } from "../../../../lib/auth/session";
+import { EventAttendance } from "../../../../components/event-attendance";
 import { eventMemberAction } from "./actions";
 
 export default async function MemberEvents({ params }: { params: Promise<{ guildId: string }> }) {

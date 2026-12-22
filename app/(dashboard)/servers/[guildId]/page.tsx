@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DiscordSessionExpiredError } from "../../../lib/auth/discord-guilds";
-import { getSession } from "../../../lib/auth/session";
-import { resolveAuthorizedServer } from "../../../lib/server-platform";
+import { DiscordSessionExpiredError } from "../../../../lib/auth/discord-guilds";
+import { getSession } from "../../../../lib/auth/session";
+import { resolveAuthorizedServer } from "../../../../lib/server-platform";
 
 export default async function ServerPage({ params }: { params: Promise<{ guildId: string }> }) {
   const { guildId } = await params;
