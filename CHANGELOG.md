@@ -12,6 +12,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
 - `/join` redirects to the public Discord invite and never to another host.
+- **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for the
+  production server. See `docs/WEBSITE_RELEASE.md`.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.

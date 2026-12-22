@@ -1,0 +1,58 @@
+name: Website release
+# Started by the owner: Actions → Website release → Run workflow (docs/WEBSITE_RELEASE.md).
+# Starting the run is the approval; nothing starts it automatically.
+run-name: Website - ${{ inputs.operation }}
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: status = only look, deploy = current main, rollback = previous version
+        type: choice
+        options: [status, deploy, rollback]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: website-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require green checks on this commit
+        if: inputs.operation == 'deploy'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=web&filter=latest" \
+            --jq '.check_runs[] | select(.app.slug == "github-actions") | .conclusion' | grep -Fxq success \
+            || { echo 'CHECKS_NOT_GREEN: wait for "Web checks" on main, then start again.'; exit 1; }
+      - name: Build and test the image
+        if: inputs.operation == 'deploy'
+        run: |
+          set -euo pipefail
+          docker build --build-arg GAMERHQ_WEB_VERSION="$GITHUB_SHA" --tag gamerhq-web:candidate .
+          trap 'docker rm --force website-smoke >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name website-smoke --read-only --user 1001:1001 --cap-drop ALL \
+            --tmpfs /tmp --tmpfs /app/.next/cache:uid=1001,gid=1001,mode=0700 \
+            --publish 127.0.0.1:13001:3000 gamerhq-web:candidate
+          for _ in $(seq 1 20); do
+            curl --fail --silent --output /dev/null http://127.0.0.1:13001/api/health && break
+            sleep 1
+          done
+          node scripts/public-http-smoke.mjs http://127.0.0.1:13001
+          docker save gamerhq-web:candidate | gzip -n > "$RUNNER_TEMP/image.tar.gz"
+      - name: Run on the server
+        env:
+          OPERATION: ${{ inputs.operation }}
+          RELEASE_ACCESS: ${{ secrets.GAMERHQ_WEB_RELEASE_ACCESS }}
+        run: bash scripts/website-release-client.sh "$OPERATION" "$GITHUB_SHA" "$RUNNER_TEMP/image.tar.gz"
