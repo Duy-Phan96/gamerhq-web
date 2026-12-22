@@ -11,10 +11,13 @@ export type PublicEvent = {
   official: boolean;
   streamer: boolean;
 };
+export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
 export type Game = { name: string; tags: string[] };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
+/** Short, so someone who withdraws disappears even while the bot is unreachable. */
+const LEADERBOARD_STALE_MS = 5 * 60_000;
 const TIMEOUT_MS = 4_000;
 
 type Settings = { url?: string; secret?: string };
@@ -47,6 +50,15 @@ export function parseGames(body: unknown): Game[] | null {
   return games.length ? games : null;
 }
 
+export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
+  const data = body as { entries?: unknown } | null;
+  if (!Array.isArray(data?.entries)) return null;
+  return data.entries.flatMap((item) =>
+    typeof item?.name === "string" && Number.isInteger(item.level) && Number.isInteger(item.totalXp)
+      ? [{ name: item.name, rank: typeof item.rank === "string" ? item.rank : null, level: item.level, totalXp: item.totalXp }]
+      : []);
+}
+
 export function apiLoader({ url, secret }: Settings): Loader | null {
   if (!url?.trim() || !secret?.trim()) return null;
   const base = url.trim();
@@ -64,9 +76,9 @@ export function apiLoader({ url, secret }: Settings): Loader | null {
 
 /**
  * Keeps one answer per source. A failed refresh keeps the last good answer for up
- * to an hour, so a bot restart does not empty the website.
+ * to an hour by default, so a bot restart does not empty the website.
  */
-export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now) {
+export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now, staleMs = STALE_MS) {
   let value: T | null = null;
   let loadedAt = -Infinity;
   let checkedAt = -Infinity;
@@ -79,22 +91,24 @@ export function cached<T>(load: () => Promise<T | null>, now: () => number = Dat
         .finally(() => { checkedAt = now(); pending = null; });
       await pending;
     }
-    return now() - loadedAt < STALE_MS ? value : null;
+    return now() - loadedAt < staleMs ? value : null;
   };
 }
 
-function source<T>(path: string, parse: (body: unknown) => T | null) {
+function source<T>(path: string, parse: (body: unknown) => T | null, staleMs?: number) {
   return cached(async () => {
     const load = apiLoader({
       url: process.env.GAMERHQ_PUBLIC_API_URL,
       secret: process.env.GAMERHQ_PUBLIC_API_SECRET,
     });
     return load ? parse(await load(path)) : null;
-  });
+  }, undefined, staleMs);
 }
 
 const liveGames = source("/public/v1/games", parseGames);
 
 /** null means there is no live calendar right now, which is different from no events. */
 export const getEvents = source("/public/v1/events", parseEvents);
+/** null means the leaderboard is unavailable, which is different from nobody taking part. */
+export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, LEADERBOARD_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

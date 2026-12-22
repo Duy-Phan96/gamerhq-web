@@ -10,6 +10,7 @@ const links = [
   ["Ranks", "/#ranks"],
   ["Events", "/calendar"],
   ["Games", "/games"],
+  ["Leaderboard", "/leaderboard"],
   ["Streamers", "/#streamers"],
   ["FAQ", "/#faq"],
 ] as const;

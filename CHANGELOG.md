@@ -15,6 +15,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - `/calendar` lists the public events of the next two weeks in the visitor's time zone,
   `/games` is the searchable game library. Both read the bot's read-only public API
   and stay usable while it is off or unreachable.
+- `/leaderboard` lists the members with the most XP who chose to appear on the website.
 - `/me` shows signed-in members their own level, rank, XP and achievements. The
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
 - The Skill dashboard and its Discord login are off by default. Set
