@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 const links = [
   ["Play", "/#play"],
   ["Ranks", "/#ranks"],
-  ["Games", "/#games"],
+  ["Events", "/calendar"],
+  ["Games", "/games"],
   ["Streamers", "/#streamers"],
   ["FAQ", "/#faq"],
 ] as const;
@@ -21,7 +22,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           GamerHQ
         </Link>
         <nav aria-label="Main">
-          {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>
         <a className="cta small" href="/join">Join Discord</a>
       </header>

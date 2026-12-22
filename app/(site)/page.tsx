@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
 export default function HomePage() {
@@ -46,6 +47,7 @@ export default function HomePage() {
           <article>
             <h3>Join an event</h3>
             <p>Our team runs events across many games. Press Join on the card and the bot reminds you before it starts.</p>
+            <Link className="more" href="/calendar">See the event calendar</Link>
           </article>
         </div>
         <figure className="ticket">
@@ -100,6 +102,7 @@ export default function HomePage() {
           <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
         </div>
         <ul className="wall">{games.map((game) => <li key={game}>{game}</li>)}</ul>
+        <Link className="cta after" href="/games">Browse all games</Link>
       </section>
 
       <section className="band streamers" id="streamers">

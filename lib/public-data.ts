@@ -1,0 +1,100 @@
+/** Server-only client for the bot's read-only public API. Never import it in client components. */
+import library from "./game-library.json" with { type: "json" };
+
+export type PublicEvent = {
+  title: string;
+  game: string | null;
+  startsAt: string;
+  players: number;
+  capacity: number | null;
+  recurring: boolean;
+  official: boolean;
+  streamer: boolean;
+};
+export type Game = { name: string; tags: string[] };
+
+const FRESH_MS = 60_000;
+const STALE_MS = 60 * 60_000;
+const TIMEOUT_MS = 4_000;
+
+type Settings = { url?: string; secret?: string };
+type Loader = (path: string) => Promise<unknown>;
+
+export function parseEvents(body: unknown): PublicEvent[] | null {
+  const data = body as { available?: unknown; events?: unknown } | null;
+  if (data?.available !== true || !Array.isArray(data.events)) return null;
+  return data.events.flatMap((item) => {
+    if (typeof item?.title !== "string" || Number.isNaN(Date.parse(item.startsAt))) return [];
+    return [{
+      title: item.title,
+      game: typeof item.game === "string" ? item.game : null,
+      startsAt: item.startsAt,
+      players: Number.isInteger(item.players) ? item.players : 0,
+      capacity: Number.isInteger(item.capacity) ? item.capacity : null,
+      recurring: item.recurring === true,
+      official: item.official === true,
+      streamer: item.streamer === true,
+    }];
+  });
+}
+
+export function parseGames(body: unknown): Game[] | null {
+  const data = body as { games?: unknown } | null;
+  if (!Array.isArray(data?.games)) return null;
+  const games = data.games.flatMap((item) => typeof item?.name === "string"
+    ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [] }]
+    : []);
+  return games.length ? games : null;
+}
+
+export function apiLoader({ url, secret }: Settings): Loader | null {
+  if (!url?.trim() || !secret?.trim()) return null;
+  const base = url.trim();
+  return async (path) => {
+    const response = await fetch(new URL(path, base), {
+      headers: { Authorization: `Bearer ${secret.trim()}` },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`Public API answered ${response.status}`);
+    return response.json();
+  };
+}
+
+/**
+ * Keeps one answer per source. A failed refresh keeps the last good answer for up
+ * to an hour, so a bot restart does not empty the website.
+ */
+export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now) {
+  let value: T | null = null;
+  let loadedAt = -Infinity;
+  let checkedAt = -Infinity;
+  let pending: Promise<void> | null = null;
+  return async (): Promise<T | null> => {
+    if (now() - checkedAt >= FRESH_MS) {
+      pending ??= load()
+        .then((next) => { value = next; loadedAt = now(); })
+        .catch(() => { console.warn("GamerHQ public API is unavailable."); })
+        .finally(() => { checkedAt = now(); pending = null; });
+      await pending;
+    }
+    return now() - loadedAt < STALE_MS ? value : null;
+  };
+}
+
+function source<T>(path: string, parse: (body: unknown) => T | null) {
+  return cached(async () => {
+    const load = apiLoader({
+      url: process.env.GAMERHQ_PUBLIC_API_URL,
+      secret: process.env.GAMERHQ_PUBLIC_API_SECRET,
+    });
+    return load ? parse(await load(path)) : null;
+  });
+}
+
+const liveGames = source("/public/v1/games", parseGames);
+
+/** null means there is no live calendar right now, which is different from no events. */
+export const getEvents = source("/public/v1/events", parseEvents);
+export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

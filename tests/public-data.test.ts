@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { groupByDay, timeOf } from "../lib/event-days.ts";
+import { apiLoader, cached, getEvents, getGames, parseEvents, parseGames } from "../lib/public-data.ts";
+
+const event = (startsAt: string, title = "Night") => ({
+  title, game: null, startsAt, players: 2, capacity: 8, recurring: false, official: true, streamer: false,
+});
+
+test("without a configured API the calendar is unavailable and the library is built in", async () => {
+  delete process.env.GAMERHQ_PUBLIC_API_URL;
+  assert.equal(await getEvents(), null);
+  assert.ok((await getGames()).length > 200);
+  assert.equal(apiLoader({ url: "http://bot:8081" }), null);
+});
+
+test("an unavailable calendar differs from an empty one", () => {
+  assert.equal(parseEvents({ available: false, events: [] }), null);
+  assert.deepEqual(parseEvents({ available: true, events: [] }), []);
+  assert.equal(parseEvents("nonsense"), null);
+});
+
+test("only known, valid fields are used", () => {
+  const parsed = parseEvents({ available: true, events: [{ ...event("2027-01-08T19:00:00Z"), host: "x" }, { title: 1 }, null] });
+  assert.deepEqual(parsed, [event("2027-01-08T19:00:00Z")]);
+  assert.deepEqual(parseGames({ games: [{ name: "Rust", tags: ["Survival", 3] }, {}] }), [{ name: "Rust", tags: ["Survival"] }]);
+  assert.equal(parseGames({ games: [] }), null);
+});
+
+test("a failed refresh keeps the last good answer for an hour", async () => {
+  let now = 0;
+  let calls = 0;
+  const read = cached(async () => {
+    calls += 1;
+    if (calls > 1) throw new Error("down");
+    return "good";
+  }, () => now);
+  assert.deepEqual(await Promise.all([read(), read()]), ["good", "good"]);
+  assert.equal(calls, 1);
+  now = 61_000;
+  assert.equal(await read(), "good");
+  now = 62_000;
+  await read();
+  assert.equal(calls, 2, "a failure is not retried on every request");
+  now = 3_700_000;
+  assert.equal(await read(), null);
+});
+
+test("events are grouped by the visitor's own day", () => {
+  const late = event("2027-01-08T23:30:00Z");
+  const now = Date.parse("2027-01-08T12:00:00Z");
+  assert.equal(groupByDay([late], "Europe/Berlin", now)[0].label, "Saturday 9 January");
+  assert.match(groupByDay([late], "America/New_York", now)[0].label, /^Today, Friday/);
+  assert.equal(timeOf(late, "Europe/Berlin"), "00:30");
+  assert.deepEqual(groupByDay([late, event("2027-01-08T10:00:00Z", "Early")], "UTC", now)[0].events.map((e) => e.title), ["Early", "Night"]);
+});

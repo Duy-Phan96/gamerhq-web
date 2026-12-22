@@ -126,3 +126,37 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .cta, .site .ghost { padding-inline: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { html:has(.site) { scroll-behavior: auto; } }
+
+/* Calendar and game library */
+.site .after { margin-top: 40px; }
+.site .more { display: inline-block; margin-top: 8px; padding: 8px 0; color: var(--cyan); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.site .page { padding: clamp(44px, 6vw, 80px) var(--gutter) clamp(60px, 8vw, 100px); background: linear-gradient(118deg, transparent 70%, #2f7bff1f 70% 80%, transparent 80% 82%, #b13bff1f 82%) top / 100% 420px no-repeat; }
+.site .page h1 { font-size: clamp(36px, 4.8vw, 58px); }
+.site .page > p { font-size: 19px; }
+.site .page .zone { font-size: 16px; margin-top: 28px; }
+.site .days > li { margin-top: 36px; }
+.site .days h2 { font-size: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
+.site .days ul li { display: grid; grid-template-columns: 92px 1fr auto; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.site .days time { font: 800 26px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .days .streamer time { color: #d79bff; }
+.site .days ul p { margin: 2px 0 0; }
+.site .days span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.site .empty { margin-top: 36px; padding: 32px; background: var(--deep); clip-path: var(--cut); }
+.site .empty h2 { font-size: 26px; }
+.site .finder { margin-top: 32px; }
+.site .finder label { display: block; font-weight: 700; margin-bottom: 8px; }
+.site .finder input { width: min(520px, 100%); height: 54px; padding: 0 18px; font-size: 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--blue); border-radius: 0; }
+.site .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 32px; margin-top: 12px; }
+.site .library li { padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 18px; font-weight: 600; }
+@media (max-width: 900px) {
+  .site .top { flex-wrap: wrap; gap: 4px 16px; }
+  .site .top nav { display: flex; order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .site .top nav a { flex: none; padding: 10px 12px; }
+  .site .top nav a:first-child { padding-left: 0; }
+  html:has(.site) { scroll-padding-top: 124px; }
+}
+@media (max-width: 600px) {
+  .site .days ul li { grid-template-columns: 74px 1fr; gap: 4px 14px; }
+  .site .days time { font-size: 22px; }
+  .site .days span { grid-column: 2; }
+}
