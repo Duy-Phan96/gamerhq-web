@@ -110,7 +110,7 @@ export default function HomePage() {
           <h2>Streamers play with the community</h2>
           <p>
             Partner streamers get a recurring slot to play and talk with everyone here.
-            Every slot is in the streamer calendar, and anyone can join in.
+            Every slot is in the streamer schedule, and anyone can join in.
           </p>
           <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
