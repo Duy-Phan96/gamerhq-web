@@ -22,6 +22,7 @@ Use this index to find the current project direction, stable technical contracts
 
 - [Integration Contract](integration-contract.md) — ownership boundaries and public Host/API dependency model.
 - [Authentication Boundary](authentication.md) — Discord OAuth, session and authorization design.
+- [Mobile App API](app-api.md) — sign-in and data routes for the GamerHQ mobile app.
 - [Marketplace Catalog Governance](marketplace-catalog.md) — catalog ownership, provenance, availability rules and synchronization workflow.
 
 ## Maintenance rule

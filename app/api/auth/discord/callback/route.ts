@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { appApiEnabled, appLoginUrl, createAppCode } from "../../../../../lib/app-api";
 import { getDiscordOAuthConfig } from "../../../../../lib/auth/config";
+import type { OAuthAttempt } from "../../../../../lib/auth/sign-in";
 import { safeEqual, sealJson, unsealJson } from "../../../../../lib/auth/crypto";
 import {
   DiscordApiUnavailableError,
   discordApiFetch,
 } from "../../../../../lib/auth/discord-api";
-import { dashboardEnabled } from "../../../../../lib/public-site";
+import { dashboardEnabled, memberLoginEnabled } from "../../../../../lib/public-site";
 import {
   OAUTH_COOKIE,
   SESSION_COOKIE,
@@ -14,13 +16,6 @@ import {
 } from "../../../../../lib/auth/session";
 
 export const runtime = "nodejs";
-
-type OAuthAttempt = {
-  state: string;
-  verifier: string;
-  returnTo: string;
-  createdAt: number;
-};
 
 type DiscordTokenResponse = {
   access_token: string;
@@ -43,7 +38,23 @@ const isDashboard = () => dashboardEnabled(process.env.GAMERHQ_DASHBOARD_ENABLED
 const publicUrl = (request: NextRequest, path: string) =>
   new URL(path, process.env.DISCORD_REDIRECT_URI?.trim() || request.url);
 
+function readAttempt(request: NextRequest): OAuthAttempt | null {
+  const sealed = request.cookies.get(OAUTH_COOKIE)?.value;
+  return sealed ? unsealJson<OAuthAttempt>(sealed, getDiscordOAuthConfig().sessionSecret) : null;
+}
+
+/** Back to the mobile app. NextResponse.redirect accepts only web addresses. */
+function redirectToApp(result: Parameters<typeof appLoginUrl>[0]) {
+  const response = new NextResponse(null, {
+    status: 302,
+    headers: { location: appLoginUrl(result), "cache-control": "no-store" },
+  });
+  response.cookies.delete(OAUTH_COOKIE);
+  return response;
+}
+
 function redirectWithError(request: NextRequest, code: string) {
+  if (readAttempt(request)?.appChallenge) return redirectToApp({ error: code });
   const url = publicUrl(request, isDashboard() ? "/login" : "/me");
   url.searchParams.set("error", code);
   const response = NextResponse.redirect(url);
@@ -73,16 +84,19 @@ export async function GET(request: NextRequest) {
 
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  const encryptedAttempt = request.cookies.get(OAUTH_COOKIE)?.value;
-  if (!code || !state || !encryptedAttempt) {
+  const attempt = readAttempt(request);
+  if (!code || !state || !request.cookies.has(OAUTH_COOKIE)) {
     return redirectWithError(request, "invalid_oauth_callback");
   }
 
   const config = getDiscordOAuthConfig();
-  const attempt = unsealJson<OAuthAttempt>(encryptedAttempt, config.sessionSecret);
   const expired = !attempt || Date.now() - attempt.createdAt > 10 * 60 * 1000;
   if (expired || !attempt || !safeEqual(attempt.state, state)) {
     return redirectWithError(request, "invalid_oauth_state");
+  }
+  // The app's sign-in and the website's have separate switches.
+  if (attempt.appChallenge ? !appApiEnabled() : !isDashboard() && !memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED)) {
+    return new NextResponse(null, { status: 404 });
   }
 
   const tokenResponse = await requestDiscord(
@@ -131,6 +145,13 @@ export async function GET(request: NextRequest) {
     avatar: rawUser.avatar ?? null,
   };
 
+  const expiresAt = Date.now() + token.expires_in * 1000;
+
+  if (attempt.appChallenge) {
+    const appSession = { user, accessToken: token.access_token, expiresAt };
+    return redirectToApp({ code: createAppCode(appSession, attempt.appChallenge, config.sessionSecret) });
+  }
+
   const session: GamerHQSession = {
     user,
     discord: {
@@ -139,7 +160,7 @@ export async function GET(request: NextRequest) {
       refreshToken: isDashboard() ? token.refresh_token ?? null : null,
       tokenType: token.token_type,
       scope: token.scope,
-      expiresAt: Date.now() + token.expires_in * 1000,
+      expiresAt,
     },
   };
 

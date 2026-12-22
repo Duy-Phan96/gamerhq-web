@@ -1,0 +1,83 @@
+/** Server-only: what the GamerHQ mobile app needs from this server. See docs/app-api.md. */
+import { safeEqual, sealJson, sha256Base64Url, unsealJson } from "./auth/crypto.ts";
+import type { DiscordUser } from "./auth/session";
+
+/** Only the GamerHQ app opens this address, so a sign-in can never be sent to another place. */
+const APP_LOGIN_URL = "gamerhq://login";
+const CODE_LIFETIME_MS = 60_000;
+const MAX_BODY = 4096;
+
+export type AppSession = { user: DiscordUser; accessToken: string; expiresAt: number };
+// `kind` keeps the two apart: both are sealed with the same key as the website's cookies.
+type SealedCode = { kind: "app-code"; challenge: string; createdAt: number; session: AppSession };
+type SealedSession = AppSession & { kind: "app-session" };
+
+/** Off unless exactly "true". */
+export function appApiEnabled(value = process.env.GAMERHQ_APP_API_ENABLED): boolean {
+  return value?.trim().toLowerCase() === "true";
+}
+
+/** The app keeps a random verifier and sends only its SHA-256 hash. */
+export function validChallenge(value: string | null): value is string {
+  return value !== null && /^[\w-]{43}$/.test(value);
+}
+
+export function appLoginUrl(result: { code: string } | { error: string }): string {
+  return `${APP_LOGIN_URL}?${new URLSearchParams(result)}`;
+}
+
+/** The code travels through the phone's browser. It is useless without the app's verifier. */
+export function createAppCode(session: AppSession, challenge: string, secret: string, now = Date.now()): string {
+  return sealJson({ kind: "app-code", challenge, createdAt: now, session } satisfies SealedCode, secret);
+}
+
+/** Returns the token for later requests, or null when code and verifier do not match. */
+export function redeemAppCode(code: unknown, verifier: unknown, secret: string, now = Date.now()) {
+  if (typeof code !== "string" || typeof verifier !== "string" || !/^[\w-]{43,128}$/.test(verifier)) return null;
+  const sealed = unsealJson<SealedCode>(code, secret);
+  if (sealed?.kind !== "app-code" || now - sealed.createdAt > CODE_LIFETIME_MS) return null;
+  if (!safeEqual(sha256Base64Url(verifier), sealed.challenge)) return null;
+  return {
+    token: sealJson({ ...sealed.session, kind: "app-session" } satisfies SealedSession, secret),
+    expiresAt: new Date(sealed.session.expiresAt).toISOString(),
+  };
+}
+
+export function readAppSession(authorization: string | null, secret: string, now = Date.now()): AppSession | null {
+  const token = /^Bearer ([\w.-]{1,4096})$/.exec(authorization ?? "")?.[1];
+  const session = token ? unsealJson<SealedSession>(token, secret) : null;
+  return session?.kind === "app-session" && session.expiresAt > now ? session : null;
+}
+
+export function publicUser(user: DiscordUser) {
+  return {
+    name: user.globalName || user.username,
+    avatarUrl: user.avatar
+      ? `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.png?size=256`
+      : null,
+  };
+}
+
+/** Reads a small JSON object; anything else is null. */
+export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  const length = Number(request.headers.get("content-length"));
+  if (!Number.isInteger(length) || length < 1 || length > MAX_BODY) return null;
+  try {
+    const body: unknown = await request.json();
+    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function appJson(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+export function appError(status: number, code: string, message: string): Response {
+  return appJson({ code, message }, status);
+}
+
+export const appNotFound = () => appError(404, "not_found", "Not found.");
+export const appSignInRequired = () => appError(401, "sign_in_required", "Sign in with Discord again.");
+export const appUnavailable = () => appError(503, "unavailable", "GamerHQ data is temporarily unavailable.");

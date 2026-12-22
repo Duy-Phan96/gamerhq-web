@@ -15,6 +15,16 @@ export function memberLoginEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
 }
 
+/** The mobile app's routes and the method each one accepts. */
+const APP_PATHS = new Map([
+  ["/api/app/v1/login", "GET"],
+  ["/api/app/v1/token", "POST"],
+  ["/api/app/v1/me", "GET"],
+  ["/api/app/v1/events", "GET"],
+  // Discord returns every sign-in to this one registered address.
+  ["/api/auth/discord/callback", "GET"],
+]);
+
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
@@ -32,7 +42,11 @@ export function publicSiteDecision(
   method: string,
   pathname: string,
   memberLogin = false,
+  appApi = false,
 ): "allow" | "not-found" | "method-not-allowed" {
+  const appMethod = appApi ? APP_PATHS.get(pathname) : undefined;
+  if (appMethod) return method === appMethod || (appMethod === "GET" && method === "HEAD") ? "allow" : "method-not-allowed";
+  if (pathname.toLowerCase().startsWith("/api/app/")) return "not-found";
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
   if (pathname.toLowerCase() === "/me") return "not-found";

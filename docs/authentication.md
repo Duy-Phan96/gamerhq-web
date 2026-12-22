@@ -20,6 +20,8 @@ encrypted HttpOnly GamerHQ session
 authenticated server components / BFF routes
 ```
 
+The mobile app uses the same Discord callback; its last step differs, see [app API](app-api.md).
+
 ## Authentication security properties
 
 - Discord client secrets never enter browser JavaScript.

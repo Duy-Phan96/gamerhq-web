@@ -17,6 +17,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   and stay usable while it is off or unreachable.
 - `/me` shows signed-in members their own level, rank, XP and achievements. The
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
+- `/api/app/v1` lets the GamerHQ mobile app sign in with Discord and read the member's
+  progress and the public events. Off unless `GAMERHQ_APP_API_ENABLED=true`.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.
