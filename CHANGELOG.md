@@ -11,6 +11,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
+- Sharp GamerHQ emblem and tab icon, redrawn from the approved branding.
 - `/join` redirects to the configured Discord invite and never to another host.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
