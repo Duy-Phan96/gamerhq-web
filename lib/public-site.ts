@@ -1,6 +1,9 @@
 /** Paths that belong to the signed-in dashboard rather than the public site. */
 const DASHBOARD_PREFIXES = ["/dashboard", "/servers", "/events", "/login", "/api/auth"];
 
+/** The community's public invite. GAMERHQ_DISCORD_INVITE_URL replaces it without a new build. */
+export const DEFAULT_INVITE_URL = "https://discord.gg/AV9S2RjrwN";
+
 const INVITE_HOSTS = new Set(["discord.gg", "discord.com", "www.discord.com"]);
 
 export function dashboardEnabled(value: string | undefined): boolean {
@@ -27,10 +30,9 @@ export function publicSiteDecision(
   return "allow";
 }
 
-/** Returns a verified Discord invite, or null so /join never redirects elsewhere. */
+/** Returns the configured or default invite, or null for an unsafe setting so /join never redirects elsewhere. */
 export function discordInviteUrl(value: string | undefined): string | null {
-  const raw = value?.trim();
-  if (!raw) return null;
+  const raw = value?.trim() || DEFAULT_INVITE_URL;
   let url: URL;
   try {
     url = new URL(raw);

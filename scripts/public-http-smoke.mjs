@@ -1,9 +1,9 @@
 // Checks the public site with the dashboard off:
-// node scripts/public-http-smoke.mjs <origin> [expected invite URL]
+// node scripts/public-http-smoke.mjs <origin> [expected invite URL, or "none" for an unsafe setting]
 import assert from "node:assert/strict";
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3000";
-const invite = process.argv[3];
+const invite = process.argv[3] ?? "https://discord.gg/AV9S2RjrwN";
 const get = (path, init) => fetch(new URL(path, origin), { redirect: "manual", ...init });
 
 const home = await get("/");
@@ -23,7 +23,7 @@ for (const path of ["/", "/join"]) {
 }
 
 const join = await get("/join");
-if (invite) {
+if (invite !== "none") {
   assert.equal(join.status, 307);
   assert.equal(join.headers.get("location"), invite);
 } else {
