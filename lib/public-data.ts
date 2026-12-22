@@ -12,12 +12,13 @@ export type PublicEvent = {
   streamer: boolean;
 };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string };
 export type Game = { name: string; tags: string[] };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
 /** Short, so someone who withdraws disappears even while the bot is unreachable. */
-const LEADERBOARD_STALE_MS = 5 * 60_000;
+const CONSENT_STALE_MS = 5 * 60_000;
 const TIMEOUT_MS = 4_000;
 
 type Settings = { url?: string; secret?: string };
@@ -57,6 +58,26 @@ export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
     typeof item?.name === "string" && Number.isInteger(item.level) && Number.isInteger(item.totalXp)
       ? [{ name: item.name, rank: typeof item.rank === "string" ? item.rank : null, level: item.level, totalXp: item.totalXp }]
       : []);
+}
+
+const PLATFORMS = { "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "kick.com": "Kick", "tiktok.com": "TikTok" };
+
+/** The stream platform of a safe https link, or null for any other address. */
+export function streamPlatform(link: unknown): string | null {
+  if (typeof link !== "string" || !URL.canParse(link)) return null;
+  const { protocol, hostname, username, password, port } = new URL(link);
+  if (protocol !== "https:" || username || password || port) return null;
+  return Object.entries(PLATFORMS).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
+}
+
+export function parseStreamers(body: unknown): Streamer[] | null {
+  const data = body as { streamers?: unknown } | null;
+  if (!Array.isArray(data?.streamers)) return null;
+  return data.streamers.flatMap((item) => {
+    const platform = streamPlatform(item?.link);
+    if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
+    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about }];
+  });
 }
 
 export function apiLoader({ url, secret }: Settings): Loader | null {
@@ -110,5 +131,7 @@ const liveGames = source("/public/v1/games", parseGames);
 /** null means there is no live calendar right now, which is different from no events. */
 export const getEvents = source("/public/v1/events", parseEvents);
 /** null means the leaderboard is unavailable, which is different from nobody taking part. */
-export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, LEADERBOARD_STALE_MS);
+export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, CONSENT_STALE_MS);
+/** null means the list is unavailable, which is different from no cards yet. */
+export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSENT_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

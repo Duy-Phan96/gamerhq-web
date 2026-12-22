@@ -157,6 +157,17 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .board tbody td:first-child { width: 48px; font: 800 22px "Montserrat Variable", sans-serif; color: var(--window); }
 .site .page .how { margin-top: 56px; font-size: 26px; }
 
+/* Streamers */
+.site .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px; margin-top: 36px; }
+.site .cards li { display: flex; flex-direction: column; padding: 28px; background: var(--deep); border-top: 3px solid var(--blue); overflow-wrap: anywhere; }
+.site .cards h2 { font-size: 24px; }
+.site .cards p { margin: 8px 0 0; }
+.site .cards dl { margin: 18px 0; }
+.site .cards dl div { padding: 8px 0; }
+.site .cards dt { color: var(--soft); font-size: 15px; }
+.site .cards dd { margin: 0; color: var(--ink); font-weight: 600; }
+.site .cards .more { margin-top: auto; align-self: flex-start; }
+
 /* My progress */
 .site .notice { margin-top: 20px; padding: 14px 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--window); }
 .site .page .standing { margin-top: 12px; font-size: 24px; }

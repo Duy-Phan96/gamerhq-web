@@ -112,6 +112,7 @@ export default function HomePage() {
             Partner streamers get a recurring slot to play and talk with everyone here.
             Every slot is in the streamer calendar, and anyone can join in.
           </p>
+          <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
         <ol className="path">
           <li><h3>Apply</h3><p>Press Apply as Streamer in the server. Small channels are welcome.</p></li>
