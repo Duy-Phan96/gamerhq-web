@@ -37,6 +37,6 @@ export const faq = [
   ["What do I need to join?", "A free Discord account. Open the invite, read the rules and pick your games. That is all."],
   ["How do I find people to play with?", "Pick your games to see their channels, then ping the game role in #gaming-chat. For something planned, join an event."],
   ["When are the next events?", "Inside the server, #event-calendar lists every public event of the next two weeks in your own time zone."],
-  ["Can I host an event?", "Suggest it with Create Event in #create-event. Our Event Managers set it up with you."],
+  ["Can I host an event?", "Yes, just suggest it in the events area of the server. Our Event Managers set it up with you."],
   ["Which language do you speak?", "English is our community language, so everyone can join in."],
 ] as const;
