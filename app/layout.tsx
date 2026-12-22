@@ -4,9 +4,11 @@ import "./globals.css";
 import type { ReactNode } from "react";
 
 export const metadata = {
+  metadataBase: new URL("https://gamerhq.app"),
   title: { default: "GamerHQ", template: "%s · GamerHQ" },
   description:
     "GamerHQ is a gaming community on Discord. Find people for your games, join events, talk in voice and rank up from Bronze to Legend.",
+  openGraph: { siteName: "GamerHQ", type: "website", images: ["/gamerhq-emblem.webp"] },
 };
 
 export const viewport = { themeColor: "#030b24", colorScheme: "dark" };
