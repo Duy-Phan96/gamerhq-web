@@ -15,6 +15,13 @@ export function memberLoginEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
 }
 
+/** Signed-in members can change their own profile. Needs the sign-in; off unless exactly "true". */
+export function memberEditEnabled(environment: Record<string, string | undefined>): boolean {
+  return memberLoginEnabled(environment.GAMERHQ_MEMBER_LOGIN_ENABLED)
+    && environment.GAMERHQ_MEMBER_EDIT_ENABLED?.trim().toLowerCase() === "true";
+}
+
+const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard"].map((section) => `/api/me/${section}`));
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
@@ -32,10 +39,13 @@ export function publicSiteDecision(
   method: string,
   pathname: string,
   memberLogin = false,
+  memberEdit = false,
 ): "allow" | "not-found" | "method-not-allowed" {
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
-  if (pathname.toLowerCase() === "/me") return "not-found";
+  if (memberEdit && pathname === "/me/profile") return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";
+  if (/^\/(api\/)?me(\/|$)/i.test(pathname)) return "not-found";
   if (isDashboardPath(pathname)) return "not-found";
   if (method !== "GET" && method !== "HEAD") return "method-not-allowed";
   return "allow";

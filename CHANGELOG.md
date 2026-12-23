@@ -20,6 +20,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - `/leaderboard` lists the members with the most XP who chose to appear on the website.
 - `/me` shows signed-in members their own level, rank, XP and achievements. The
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
+- `/me/profile` lets signed-in members choose games, platforms, hobbies and notifications,
+  edit their member card with a live preview and decide about the public leaderboard. The
+  bot applies every change. Off unless `GAMERHQ_MEMBER_EDIT_ENABLED=true`.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.
   They stay hidden until every detail is set.
 - **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for
