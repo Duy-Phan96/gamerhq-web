@@ -22,8 +22,8 @@ export function memberEditEnabled(environment: Record<string, string | undefined
 }
 
 const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking"].map((section) => `/api/me/${section}`));
-const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests", "/me/members"]);
-const CARD_PAGE = /^\/me\/members\/\d{1,20}$/;
+const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress"]);
+const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
@@ -45,7 +45,7 @@ export function publicSiteDecision(
 ): "allow" | "not-found" | "method-not-allowed" {
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
-  if (memberEdit && (EDIT_PAGES.has(pathname) || CARD_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  if (memberEdit && (EDIT_PAGES.has(pathname) || DETAIL_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
   if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";
   if (/^\/(api\/)?me(\/|$)/i.test(pathname)) return "not-found";
   if (isDashboardPath(pathname)) return "not-found";

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { readOperator } from "../lib/legal";
-import { memberEditEnabled, memberLoginEnabled } from "../lib/public-site";
+import { memberLoginEnabled } from "../lib/public-site";
 
 const links = [
   ["Play", "/#play"],
@@ -29,9 +29,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         </Link>
         <nav aria-label="Main">
           {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
-          {memberLogin && (memberEditEnabled(process.env)
-            ? <Link href="/me/profile" prefetch={false}>My profile</Link>
-            : <Link href="/me" prefetch={false}>My progress</Link>)}
+          {memberLogin && <Link href="/me" prefetch={false}>My GamerHQ</Link>}
         </nav>
         <a className="cta small" href="/join">Join Discord</a>
       </header>

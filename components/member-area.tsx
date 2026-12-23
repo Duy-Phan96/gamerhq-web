@@ -13,14 +13,16 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-export function MemberTabs({ current }: { current: "profile" | "events" | "requests" | "members" | "progress" }) {
+export function MemberTabs({ current }: { current: "home" | "profile" | "games" | "events" | "requests" | "members" | "progress" }) {
   return (
     <nav className="tabs" aria-label="Your GamerHQ">
+      <Link href="/me" prefetch={false} aria-current={current === "home" ? "page" : undefined}>Home</Link>
       <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
+      <Link href="/me/games" prefetch={false} aria-current={current === "games" ? "page" : undefined}>Games</Link>
       <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
       <Link href="/me/members" prefetch={false} aria-current={current === "members" ? "page" : undefined}>Members</Link>
       <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
-      <Link href="/me" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
+      <Link href="/me/progress" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
       {/* The invite opens the server itself for people who are already in it. */}
       <a href="/join" target="_blank" rel="noopener">Open Discord</a>
     </nav>

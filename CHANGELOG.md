@@ -27,6 +27,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   switch reminder messages. Same switch as the profile.
 - `/me/requests` lets signed-in members open a support ticket, suggest events, games and
   improvements, and apply for open team positions. Same switch as the profile.
+- `/me` is a personal home: next events, invitations, who is looking for players in the own
+  games, and the level. `/me/progress` adds an achievement gallery that shows what is closest
+  to done. `/me/games` has a page per game with its events, players and Discord channel.
 - `/me/members` lets signed-in members browse member cards, filter them by game and platform,
   and hide their own card. Same switch as the profile.
 - Members can show for a few hours that they look for players in one of their games; the

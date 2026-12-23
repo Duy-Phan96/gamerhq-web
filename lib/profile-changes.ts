@@ -1,7 +1,8 @@
 /** Shared by server and browser: a member's profile and what differs from the saved one. */
 export type Profile = {
   name: string;
-  games: { id: string; name: string; tags: string[]; selected: boolean }[];
+  /** `url` is the game's own Discord channel, if this member can open it. */
+  games: { id: string; name: string; tags: string[]; selected: boolean; url: string | null }[];
   groups: { id: string; single: boolean; options: { key: string; label: string; selected: boolean }[] }[];
   texts: Record<TextName, { value: string; limit: number }>;
   leaderboard: boolean;

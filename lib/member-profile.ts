@@ -1,4 +1,5 @@
 /** Server-only: read and change a signed-in member's own profile, events and requests, and member cards, through the bot. */
+import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
@@ -57,7 +58,7 @@ export function parseProfile(body: unknown): Profile | null {
     leaderboard: data.leaderboard,
     texts,
     games: list(data.games).filter((game) => text(game?.id) && text(game.name)).map((game) => ({
-      id: game.id, name: game.name, tags: list(game.tags).filter(text), selected: game.selected === true,
+      id: game.id, name: game.name, tags: list(game.tags).filter(text), selected: game.selected === true, url: chatLink(game.url),
     })),
     groups: list(data.groups).filter((group) => text(group?.id)).map((group) => ({
       id: group.id,
@@ -92,6 +93,15 @@ export async function getMemberRequests(
   if (!answer.ok) return { state: "refused", code: answer.code };
   const requests = parseRequests(answer.body);
   return requests ? { state: "ok", requests } : { state: "refused", code: "unavailable" };
+}
+
+export async function getCollection(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; collection: Collection } | { state: "refused"; code: string }> {
+  const answer = await ask("achievements", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const collection = parseCollection(answer.body);
+  return collection ? { state: "ok", collection } : { state: "refused", code: "unavailable" };
 }
 
 export async function getMemberCards(
