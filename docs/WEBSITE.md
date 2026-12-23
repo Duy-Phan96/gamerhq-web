@@ -24,6 +24,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
+| `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
 
 If the bot is off or does not answer, the public pages stay usable and say so.
 
@@ -35,7 +36,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | --- | --- | --- |
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
-| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests` |
+| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members` |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both
 sides together and undo a failed step:
@@ -60,6 +61,8 @@ arrived, so it asks the member to reload.
 ## Privacy rules (owner)
 
 - Streamers and members appear publicly only after their own consent.
+- Member cards are visible only to signed-in members of the server. Everyone can hide their
+  own (owner 2026-12-23).
 - Public events show a number of players, never names.
 - No tokens, `.env` values or live member data in this repository, an issue or a chat.
 - Discord messages are not shown on the website. A link opens Discord in a new tab

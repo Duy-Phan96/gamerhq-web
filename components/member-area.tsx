@@ -13,11 +13,12 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-export function MemberTabs({ current }: { current: "profile" | "events" | "requests" | "progress" }) {
+export function MemberTabs({ current }: { current: "profile" | "events" | "requests" | "members" | "progress" }) {
   return (
     <nav className="tabs" aria-label="Your GamerHQ">
       <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
       <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
+      <Link href="/me/members" prefetch={false} aria-current={current === "members" ? "page" : undefined}>Members</Link>
       <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
       <Link href="/me" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
       {/* The invite opens the server itself for people who are already in it. */}
@@ -30,6 +31,7 @@ const REFUSALS: Record<string, [title: string, text: string]> = {
   not_a_member: ["You are not in GamerHQ yet", "Join our Discord with this account. Then this page is ready for you."],
   rules_first: ["Accept the server rules first", "Open GamerHQ in Discord and accept the rules. Then reload this page."],
   timed_out: ["You are timed out on the server", "You can use this page again when the timeout ends."],
+  gone: ["This card is not available", "The member hid the card or left the server."],
   unavailable: ["This page is not available right now", "Nothing is lost. Try again in a few minutes, or use our Discord."],
 };
 
