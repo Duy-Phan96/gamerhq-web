@@ -48,7 +48,7 @@ export function VoteBox({ vote }: { vote: GameVote }) {
           {own && <button type="button" className="plain" disabled={state === "saving"} onClick={() => send(null)}>Take back my vote</button>}
         </div>
         <p role="status">{state === "problem" ? "We could not confirm your vote. Reload the page to see the current state."
-          : own ? `You voted for ${own.name}. Nobody sees who voted for what.` : "Nobody sees who voted for what."}</p>
+          : own ? `You voted for ${own.name}. Others only see the number of votes.` : "Others only see the number of votes."}</p>
       </form>
       <h2 className="how">This week</h2>
       {ranked.length ? (
