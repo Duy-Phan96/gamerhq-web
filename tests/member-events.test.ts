@@ -35,7 +35,7 @@ test("members get only the buttons that work", () => {
 });
 
 test("a change that Discord still has to follow is reported", async () => {
-  assert.deepEqual(await saveSection("events", "{}", "t", settings, answer(200, { saved: true, pending: true })), { ok: true, pending: true });
+  assert.deepEqual(await saveSection("events", "{}", "t", settings, answer(200, { saved: true, pending: true })), { ok: true, pending: true, existing: false, url: null });
   assert.deepEqual(await saveSection("events", "{}", "t", settings, answer(409, { code: "full" })), { ok: false, code: "full" });
 });
 
