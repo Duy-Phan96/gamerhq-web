@@ -1,4 +1,5 @@
 /** Server-only: read and change a signed-in member's own profile, events and requests, and member cards, through the bot. */
+import { parseVote, type GameVote } from "./game-vote.ts";
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
@@ -6,7 +7,7 @@ import { chatLink, parseRequests, type MemberRequests } from "./member-requests.
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
-type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking";
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "vote";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
@@ -104,6 +105,15 @@ export async function getCollection(
   return collection ? { state: "ok", collection } : { state: "refused", code: "unavailable" };
 }
 
+export async function getVote(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; vote: GameVote } | { state: "refused"; code: string }> {
+  const answer = await ask("vote", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const vote = parseVote(answer.body);
+  return vote ? { state: "ok", vote } : { state: "refused", code: "unavailable" };
+}
+
 export async function getMemberCards(
   accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
 ): Promise<{ state: "ok"; list: CardList } | { state: "refused"; code: string }> {
@@ -138,7 +148,7 @@ export async function saveSection(
   return { ok: true, pending: pending === true, existing: existing === true, url: chatLink(url) };
 }
 
-const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking"];
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "vote"];
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */

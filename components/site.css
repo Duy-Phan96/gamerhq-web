@@ -273,8 +273,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; max-width: 440px; }
 .site .acts .in { color: var(--cyan); font-weight: 700; }
 .site .acts button { border: 0; font-family: inherit; cursor: pointer; }
-.site .acts .plain { min-height: 44px; padding: 0 16px; color: var(--ink); background: transparent; border: 2px solid var(--blue); font-size: 16px; font-weight: 600; }
-.site .acts .plain:hover { border-color: var(--cyan); }
+.site .acts .plain, .site .filters .plain { min-height: 44px; padding: 0 16px; color: var(--ink); background: transparent; border: 2px solid var(--blue); font-size: 16px; font-weight: 600; }
+.site .acts .plain:hover, .site .filters .plain:hover { border-color: var(--cyan); }
 .site .acts button:disabled { opacity: .6; cursor: progress; }
 .site .toast { position: sticky; bottom: 0; z-index: 4; max-width: none; margin: 36px 0 0; padding: 16px 20px; color: var(--ink); font-weight: 600; background: #0b1f57; border: 2px solid var(--blue); }
 .site .toast[data-open="false"] { visibility: hidden; }
@@ -345,3 +345,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery progress::-webkit-progress-bar { background: var(--night); }
 .site .gallery li .state { margin-top: auto; padding-top: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .site .gallery .unlocked .state { color: var(--window); }
+.site .votes { max-width: 640px; margin-top: 16px; }
+.site .votes li { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.site .votes progress { grid-column: 1 / -1; width: 100%; height: 10px; margin: 0; }
