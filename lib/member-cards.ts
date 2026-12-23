@@ -1,6 +1,16 @@
 /** Shared by server and browser: member cards that signed-in members can browse. */
-export type CardSummary = { id: string; name: string; rank: string | null; games: string[]; platforms: string[]; lookingFor: string };
-export type CardList = { visible: boolean; own: string | null; cards: CardSummary[] };
+export type CardSummary = {
+  id: string;
+  name: string;
+  rank: string | null;
+  games: string[];
+  platforms: string[];
+  lookingFor: string;
+  /** Set while the member is looking for players right now. */
+  now: { game: string; until: string } | null;
+};
+export type OwnGame = { id: string; name: string };
+export type CardList = { visible: boolean; own: string | null; games: OwnGame[]; cards: CardSummary[] };
 export type Card = CardSummary & {
   about: string;
   interests: string;
@@ -22,6 +32,7 @@ function parseSummary(body: unknown): CardSummary | null {
   return {
     id: item.id, name: item.name, rank: text(item.rank) ? item.rank : null,
     games: texts(item.games), platforms: texts(item.platforms), lookingFor: text(item.lookingFor) ? item.lookingFor : "",
+    now: text(item.now?.game) && !Number.isNaN(Date.parse(item.now.until)) ? { game: item.now.game, until: item.now.until } : null,
   };
 }
 
@@ -32,6 +43,8 @@ export function parseCards(body: unknown): CardList | null {
   return {
     visible: data.visible,
     own: isCardId(data.own) ? data.own : null,
+    games: (Array.isArray(data.games) ? data.games : []).filter((game: OwnGame | null) => text(game?.id) && text(game?.name))
+      .map(({ id, name }: OwnGame) => ({ id, name })),
     cards: data.cards.map(parseSummary).filter((card: CardSummary | null) => card !== null),
   };
 }
@@ -56,6 +69,10 @@ export function filterCards(cards: CardSummary[], { name, game, platform }: Card
   return cards.filter((card) => card.name.toLowerCase().includes(needle)
     && (!game || card.games.includes(game)) && (!platform || card.platforms.includes(platform)));
 }
+
+/** Members who are looking for players right now come first, the soonest to end last. */
+export const nowFirst = (cards: CardSummary[]) =>
+  [...cards].sort((a, b) => (b.now?.until ?? "").localeCompare(a.now?.until ?? ""));
 
 /** The choices of a filter: everything that at least one card has. */
 export const choicesOf = (cards: CardSummary[], key: "games" | "platforms") =>

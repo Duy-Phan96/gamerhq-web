@@ -29,6 +29,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   improvements, and apply for open team positions. Same switch as the profile.
 - `/me/members` lets signed-in members browse member cards, filter them by game and platform,
   and hide their own card. Same switch as the profile.
+- Members can show for a few hours that they look for players in one of their games; the
+  member list puts them first.
 - Saving the profile shows what is being saved and how far it is.
 - The signed-in area has a link that opens Discord in a new tab.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.

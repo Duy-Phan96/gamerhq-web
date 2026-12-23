@@ -20,6 +20,7 @@ function Details({ card }: { card: Card }) {
     <>
       <h1>{card.name}</h1>
       <p className="standing"><strong>{card.rank ?? "No rank yet"}</strong>{card.level !== null && ` Level ${card.level}`}</p>
+      {card.now && <p className="now">Looking for players in {card.now.game} right now</p>}
       <div className="stats">
         <section className="facts">
           <h2>Member card</h2>

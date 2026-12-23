@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choicesOf, filterCards, parseCard, parseCards, type Card } from "../lib/member-cards.ts";
+import { choicesOf, filterCards, nowFirst, parseCard, parseCards, type Card } from "../lib/member-cards.ts";
 import { getMemberCard, getMemberCards, saveSection } from "../lib/member-profile.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
-const summary = { id: "7001", name: "Nova", rank: "Gold", games: ["Arena", "Minecraft"], platforms: ["PC"], lookingFor: "Mates" };
-const luna = { id: "7002", name: "Luna", rank: null, games: ["Minecraft"], platforms: [], lookingFor: "" };
-const list = { visible: true, own: "7001", cards: [summary, luna] };
+const summary = { id: "7001", name: "Nova", rank: "Gold", games: ["Arena", "Minecraft"], platforms: ["PC"], lookingFor: "Mates", now: null };
+const luna = { id: "7002", name: "Luna", rank: null, games: ["Minecraft"], platforms: [], lookingFor: "", now: { game: "Minecraft", until: "2026-12-23T20:00:00Z" } };
+const list = { visible: true, own: "7001", games: [{ id: "1", name: "Arena" }], cards: [summary, luna] };
 const card: Card = {
   ...summary, about: "Hi", interests: "", since: "2026-12-01T00:00:00Z", level: 7,
   achievements: [{ name: "First Steps", times: 1 }], url: "https://discord.com/channels/1/2/7001",
@@ -16,7 +16,7 @@ const answer = (status: number, json: unknown) => (async () => new Response(JSON
 
 test("the bot's cards are checked before use", async () => {
   assert.deepEqual(parseCards(list), list);
-  assert.deepEqual(parseCards({ ...list, own: 7, cards: [{ ...luna, id: "../x" }, null, luna] }), { visible: true, own: null, cards: [luna] });
+  assert.deepEqual(parseCards({ ...list, own: 7, cards: [{ ...luna, id: "../x" }, null, luna] }), { visible: true, own: null, games: list.games, cards: [luna] });
   assert.equal(parseCards({ cards: [] }), null);
   assert.deepEqual(parseCard(card), card);
   assert.equal(parseCard({ ...card, url: "https://evil.example/channels/1/2/3" }), null);
@@ -43,5 +43,7 @@ test("members are found by name, game and platform", () => {
   assert.deepEqual(names({}), ["Nova", "Luna"]);
   assert.deepEqual(names({ name: " LUN" }), ["Luna"]);
   assert.deepEqual(names({ game: "Minecraft", platform: "PC" }), ["Nova"]);
+  assert.deepEqual(nowFirst(list.cards).map((item) => item.name), ["Luna", "Nova"]);
+  assert.equal(publicSiteDecision("PUT", "/api/me/looking", true, true), "allow");
   assert.deepEqual(choicesOf(list.cards, "games"), ["Arena", "Minecraft"]);
 });

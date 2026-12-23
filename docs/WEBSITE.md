@@ -24,7 +24,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
-| `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
+| `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
 
 If the bot is off or does not answer, the public pages stay usable and say so.
 
