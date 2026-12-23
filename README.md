@@ -1,6 +1,6 @@
 # GamerHQ Web
 
-> **Public website (since 2026-12-22):** this repository also serves the public GamerHQ community website at `/`. The owner resumed Web development for it. The Skill dashboard described below is off unless `GAMERHQ_DASHBOARD_ENABLED=true`.
+> **Public website (since 2026-12-22):** this repository also serves the public GamerHQ community website at `/`. The owner resumed Web development for it. The Skill dashboard described below is off unless `GAMERHQ_DASHBOARD_ENABLED=true`. Guide: [docs/WEBSITE.md](docs/WEBSITE.md).
 
 > **Platform relationship:** [Duy-Phan96/GamerHQ](https://github.com/Duy-Phan96/GamerHQ) currently provides the authoritative Host, Runtime and public web API. GamerHQ is the first reference customer/default gaming consumer, not the long-term platform boundary. This repository is the user-facing web client, not a second backend.
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { changesBetween, draftOf, type Draft, type Profile, type TextName } from "../lib/profile-changes";
+import { changesBetween, draftOf, type Draft, type Profile, type Section, type TextName } from "../lib/profile-changes";
 
 const GROUP_TEXT: Record<string, [title: string, hint: string]> = {
   platforms: ["Platforms", "Where do you usually play?"],
@@ -27,7 +27,11 @@ const PROBLEMS: Record<string, string> = {
 };
 const UNCONFIRMED = "We could not confirm that everything was saved. Reload the page to see your current profile.";
 
-type Status = { kind: "idle" | "saving" | "saved" } | { kind: "problem"; code: string };
+const STEPS: Record<Section, string> = {
+  games: "your games", options: "your options", texts: "your member card", leaderboard: "your leaderboard choice",
+};
+
+type Status = { kind: "idle" | "saved" } | { kind: "saving"; section: Section; step: number; steps: number } | { kind: "problem"; code: string };
 
 export function ProfileEditor({ profile }: { profile: Profile }) {
   const [saved, setSaved] = useState<Draft>(() => draftOf(profile));
@@ -51,8 +55,9 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
     list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
   async function save() {
-    setStatus({ kind: "saving" });
-    for (const { section, body } of changesBetween(saved, draft).requests) {
+    const { requests } = changesBetween(saved, draft);
+    for (const [index, { section, body }] of requests.entries()) {
+      setStatus({ kind: "saving", section, step: index + 1, steps: requests.length });
       let code: string | null = null;
       try {
         const response = await fetch(`/api/me/${section}`, {
@@ -144,10 +149,10 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
           <p>Everyone on the internet can then see your server name, rank, level and total XP. You can hide yourself here at any time.</p>
         </section>
       </fieldset>
-      <div className="savebar" data-open={count > 0 || status.kind !== "idle"}>
+      <div className="savebar" data-open={count > 0 || status.kind !== "idle"} data-saving={saving}>
         <p role="status">
           {status.kind === "problem" ? PROBLEMS[status.code] ?? UNCONFIRMED
-            : saving ? "Saving. Many games can take a moment."
+            : status.kind === "saving" ? `Saving ${STEPS[status.section]}${status.steps > 1 ? ` (${status.step} of ${status.steps})` : ""}…`
               : count ? `${count} unsaved ${count === 1 ? "change" : "changes"}`
                 : status.kind === "saved" ? "Saved. Your Discord profile is up to date." : ""}
         </p>
@@ -155,7 +160,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         {count > 0 && (
           <>
             <button type="button" className="undo" disabled={saving} onClick={() => { setDraft(saved); setStatus({ kind: "idle" }); }}>Undo</button>
-            <button className="cta small" disabled={saving}>Save changes</button>
+            <button className="cta small" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
           </>
         )}
       </div>

@@ -20,6 +20,8 @@ export function MemberTabs({ current }: { current: "profile" | "events" | "reque
       <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
       <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
       <Link href="/me" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
+      {/* The invite opens the server itself for people who are already in it. */}
+      <a href="/join" target="_blank" rel="noopener">Open Discord</a>
     </nav>
   );
 }
