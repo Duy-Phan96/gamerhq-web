@@ -314,3 +314,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .cards dd { white-space: pre-line; }
 .site .facts dd { white-space: pre-line; overflow-wrap: anywhere; }
 .site .back { margin-bottom: 20px; }
+.site .now { width: fit-content; margin-top: 12px; padding: 4px 12px; color: var(--night); background: var(--window); font-weight: 700; }
+.site .looking { margin-top: 32px; padding: 24px; background: var(--deep); border-top: 3px solid var(--window); }
+.site .looking h2 { font-size: 24px; }
+.site .looking .cta { margin-top: 20px; border: 0; font-family: inherit; cursor: pointer; }
+.site .looking .cta:disabled { opacity: .6; cursor: progress; }
+.site .looking [role="status"]:empty { display: none; }
