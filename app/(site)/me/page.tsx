@@ -1,24 +1,12 @@
 import { notFound } from "next/navigation";
 import { getSession } from "../../../lib/auth/session";
 import { getProgress, type Progress } from "../../../lib/member-progress";
-import { memberLoginEnabled } from "../../../lib/public-site";
+import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
+import { MemberTabs, SignIn } from "../../../components/member-area";
 
 export const metadata = { title: "My progress", robots: { index: false } };
 
 const number = new Intl.NumberFormat("en-GB");
-
-function SignIn({ message }: { message?: string }) {
-  return (
-    <section className="page">
-      <h1>My progress</h1>
-      {message && <p className="notice" role="status">{message}</p>}
-      <p>Sign in with Discord to see your level, rank, XP and achievements. Only you can see this page.</p>
-      {/* A plain link: this leaves the site for Discord. */}
-      <a className="cta after" href="/api/auth/discord/start">Sign in with Discord</a>
-      <p className="zone">We ask Discord only who you are. Your sign-in stays in an encrypted cookie in your browser.</p>
-    </section>
-  );
-}
 
 function Stats({ name, progress }: { name: string; progress: Progress }) {
   const { level, levelXp, levelXpNeeded, nextRank, sources, achievements } = progress;
@@ -62,6 +50,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   if (result.state === "signed-out") return <SignIn message="Your sign-in has ended. Please sign in again." />;
   return (
     <section className="page">
+      {memberEditEnabled(process.env) && <MemberTabs current="progress" />}
       {result.state === "ok" && <Stats name={session.user.globalName ?? session.user.username} progress={result.progress} />}
       {result.state === "not-a-member" && (
         <>

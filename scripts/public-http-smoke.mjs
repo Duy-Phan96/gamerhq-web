@@ -12,7 +12,7 @@ assert.ok((await home.text()).includes("Find games. Find mates. Play together.")
 assert.equal(home.headers.get("x-frame-options"), "DENY");
 assert.ok(home.headers.get("content-security-policy"));
 
-for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/api/auth/discord/start", "/nope"]) {
+for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/me/profile", "/api/me/games", "/api/auth/discord/start", "/nope"]) {
   const response = await get(path);
   assert.equal(response.status, 404, `${path} must not be reachable.`);
   assert.equal(response.headers.get("set-cookie"), null, `${path} must not set cookies.`);
