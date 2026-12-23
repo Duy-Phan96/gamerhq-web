@@ -11,6 +11,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
+- Sharp GamerHQ emblem and tab icon, redrawn from the approved branding.
 - `/join` redirects to the public Discord invite and never to another host.
 - `/calendar` lists the public events of the next two weeks in the visitor's time zone,
   `/games` is the searchable game library. Both read the bot's read-only public API
