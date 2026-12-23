@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
 export default function HomePage() {
@@ -46,6 +47,7 @@ export default function HomePage() {
           <article>
             <h3>Join an event</h3>
             <p>Our team runs events across many games. Press Join on the card and the bot reminds you before it starts.</p>
+            <Link className="more" href="/calendar">See the event calendar</Link>
           </article>
         </div>
         <figure className="ticket">
@@ -100,6 +102,7 @@ export default function HomePage() {
           <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
         </div>
         <ul className="wall">{games.map((game) => <li key={game}>{game}</li>)}</ul>
+        <Link className="cta after" href="/games">Browse all games</Link>
       </section>
 
       <section className="band streamers" id="streamers">
@@ -107,8 +110,9 @@ export default function HomePage() {
           <h2>Streamers play with the community</h2>
           <p>
             Partner streamers get a recurring slot to play and talk with everyone here.
-            Every slot is in the streamer calendar, and anyone can join in.
+            Every slot is in the streamer schedule, and anyone can join in.
           </p>
+          <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
         <ol className="path">
           <li><h3>Apply</h3><p>Press Apply as Streamer in the server. Small channels are welcome.</p></li>

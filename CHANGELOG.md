@@ -11,7 +11,19 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
+- Sharp GamerHQ emblem and tab icon, redrawn from the approved branding.
 - `/join` redirects to the public Discord invite and never to another host.
+- `/calendar` lists the public events of the next two weeks in the visitor's time zone,
+  `/games` is the searchable game library. Both read the bot's read-only public API
+  and stay usable while it is off or unreachable.
+- `/streamers` shows the cards of streamers who chose to appear on the website.
+- `/leaderboard` lists the members with the most XP who chose to appear on the website.
+- `/me` shows signed-in members their own level, rank, XP and achievements. The
+  Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
+- `/legal-notice` and `/privacy` show the operator's details from the server settings.
+  They stay hidden until every detail is set.
+- **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for
+  Staging or Production. Production accepts only the version that runs on Staging. See `docs/WEBSITE_RELEASE.md`.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.

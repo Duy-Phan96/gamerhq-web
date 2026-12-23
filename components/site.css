@@ -112,8 +112,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .foot strong { color: var(--ink); margin-right: 8px; }
 
 @media (max-width: 900px) {
-  .site .top nav { display: none; }
-  .site .top { justify-content: space-between; }
   .site .hero-band { grid-template-columns: 1fr; padding-block: 36px 60px; gap: 36px; }
   .site .emblem { order: -1; box-shadow: 0 0 60px #2f7bff80, 0 0 0 10px #18dcf51a; }
   .site .emblem img { width: min(250px, 58vw); }
@@ -126,3 +124,85 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .cta, .site .ghost { padding-inline: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { html:has(.site) { scroll-behavior: auto; } }
+
+/* Calendar and game library */
+.site .after { margin-top: 40px; }
+.site .more { display: inline-block; margin-top: 8px; padding: 8px 0; color: var(--cyan); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.site .page { padding: clamp(44px, 6vw, 80px) var(--gutter) clamp(60px, 8vw, 100px); background: linear-gradient(118deg, transparent 70%, #2f7bff1f 70% 80%, transparent 80% 82%, #b13bff1f 82%) top / 100% 420px no-repeat; }
+.site .page h1 { font-size: clamp(36px, 4.8vw, 58px); }
+.site .page > p { font-size: 19px; }
+.site .page .zone { font-size: 16px; margin-top: 28px; }
+.site .days > li { margin-top: 36px; }
+.site .days h2 { font-size: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
+.site .days ul li { display: grid; grid-template-columns: 92px 1fr auto; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.site .days time { font: 800 26px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .days .streamer time { color: #d79bff; }
+.site .days ul p { margin: 2px 0 0; }
+.site .days span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.site .empty { margin-top: 36px; padding: 32px; background: var(--deep); clip-path: var(--cut); }
+.site .empty h2 { font-size: 26px; }
+.site .finder { margin-top: 32px; }
+.site .finder label { display: block; font-weight: 700; margin-bottom: 8px; }
+.site .finder input { width: min(520px, 100%); height: 54px; padding: 0 18px; font-size: 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--blue); border-radius: 0; }
+.site .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 32px; margin-top: 12px; }
+.site .library li { padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 18px; font-weight: 600; }
+/* Leaderboard */
+.site .board { margin-top: 36px; max-width: 900px; overflow-x: auto; }
+.site .board table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.site .board th, .site .board td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.site .board td { white-space: nowrap; }
+.site .board thead th { color: var(--soft); font-size: 15px; font-weight: 600; border-bottom: 2px solid var(--blue); }
+.site .board tbody th { width: 45%; color: var(--ink); font-size: 18px; overflow-wrap: anywhere; }
+.site .board td:nth-child(n + 4), .site .board thead th:nth-child(n + 4) { padding-right: 0; padding-left: 16px; text-align: right; }
+.site .board tbody td:first-child { width: 48px; font: 800 22px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .page .how { margin-top: 56px; font-size: 26px; }
+
+/* Streamers */
+.site .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 24px; margin-top: 36px; }
+.site .cards li { display: flex; flex-direction: column; padding: 28px; background: var(--deep); border-top: 3px solid var(--blue); overflow-wrap: anywhere; }
+.site .cards h2 { font-size: 24px; }
+.site .cards p { margin: 8px 0 0; }
+.site .cards dl { margin: 18px 0; }
+.site .cards dl div { padding: 8px 0; }
+.site .cards dt { color: var(--soft); font-size: 15px; }
+.site .cards dd { margin: 0; color: var(--ink); font-weight: 600; }
+.site .cards .more { margin-top: auto; align-self: flex-start; }
+
+/* My progress */
+.site .notice { margin-top: 20px; padding: 14px 18px; color: var(--ink); background: var(--deep); border: 2px solid var(--window); }
+.site .page .standing { margin-top: 12px; font-size: 24px; }
+.site .standing strong { margin-right: 10px; color: var(--window); }
+.site progress { display: block; width: min(640px, 100%); height: 18px; margin: 24px 0 12px; appearance: none; border: 0; background: var(--deep); }
+.site progress::-webkit-progress-bar { background: var(--deep); }
+.site progress::-webkit-progress-value { background: var(--cyan); }
+.site progress::-moz-progress-bar { background: var(--cyan); }
+.site .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 40px 64px; margin-top: 44px; }
+.site .stats section { padding: 0; }
+.site .stats h2 { font-size: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
+.site .stats dl { margin: 0; }
+.site .stats dl div, .site .stats li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+.site .stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.site .signout { margin-top: 44px; padding: 12px 22px; font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 2px solid var(--blue); border-radius: 0; cursor: pointer; }
+@media (max-width: 1140px) {
+  .site .top { flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+  .site .top nav { display: flex; order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .site .top nav a { flex: none; padding: 10px 12px; }
+  .site .top nav a:first-child { padding-left: 0; }
+  html:has(.site) { scroll-padding-top: 124px; }
+}
+@media (max-width: 600px) {
+  .site .days ul li { grid-template-columns: 74px 1fr; gap: 4px 14px; }
+  .site .days time { font-size: 22px; }
+  .site .board th, .site .board td { padding-right: 10px; }
+  .site .board td:nth-child(4), .site .board thead th:nth-child(4) { display: none; }
+  .site .board tbody td:first-child { width: 36px; font-size: 18px; }
+  .site .days span { grid-column: 2; }
+}
+
+/* Legal pages */
+.site .legal-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.site .legal-links a { color: var(--ink); padding: 4px 0; }
+.site .legal h2 { margin-top: 40px; font-size: 24px; }
+.site .legal > p, .site .legal address { max-width: 68ch; font-size: 17px; font-style: normal; overflow-wrap: anywhere; }
+.site .legal h2 + p, .site .legal h2 + address { margin-top: 10px; }
+.site .legal a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

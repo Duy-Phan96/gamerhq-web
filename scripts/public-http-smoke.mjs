@@ -12,11 +12,15 @@ assert.ok((await home.text()).includes("Find games. Find mates. Play together.")
 assert.equal(home.headers.get("x-frame-options"), "DENY");
 assert.ok(home.headers.get("content-security-policy"));
 
-for (const path of ["/dashboard", "/servers", "/events", "/login", "/api/auth/discord/start", "/nope"]) {
+for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/api/auth/discord/start", "/nope"]) {
   const response = await get(path);
   assert.equal(response.status, 404, `${path} must not be reachable.`);
   assert.equal(response.headers.get("set-cookie"), null, `${path} must not set cookies.`);
 }
+
+// Both legal pages appear together, once the operator's details are set.
+const legal = await Promise.all(["/legal-notice", "/privacy"].map(async (path) => (await get(path)).status));
+assert.deepEqual(legal, process.env.GAMERHQ_SMOKE_LEGAL === "true" ? [200, 200] : [404, 404]);
 
 for (const path of ["/", "/join"]) {
   assert.equal((await get(path, { method: "POST" })).status, 405, `POST ${path} must be refused.`);

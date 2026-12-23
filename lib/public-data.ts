@@ -1,0 +1,137 @@
+/** Server-only client for the bot's read-only public API. Never import it in client components. */
+import library from "./game-library.json" with { type: "json" };
+
+export type PublicEvent = {
+  title: string;
+  game: string | null;
+  startsAt: string;
+  players: number;
+  capacity: number | null;
+  recurring: boolean;
+  official: boolean;
+  streamer: boolean;
+};
+export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string };
+export type Game = { name: string; tags: string[] };
+
+const FRESH_MS = 60_000;
+const STALE_MS = 60 * 60_000;
+/** Short, so someone who withdraws disappears even while the bot is unreachable. */
+const CONSENT_STALE_MS = 5 * 60_000;
+const TIMEOUT_MS = 4_000;
+
+type Settings = { url?: string; secret?: string };
+type Loader = (path: string) => Promise<unknown>;
+
+export function parseEvents(body: unknown): PublicEvent[] | null {
+  const data = body as { available?: unknown; events?: unknown } | null;
+  if (data?.available !== true || !Array.isArray(data.events)) return null;
+  return data.events.flatMap((item) => {
+    if (typeof item?.title !== "string" || Number.isNaN(Date.parse(item.startsAt))) return [];
+    return [{
+      title: item.title,
+      game: typeof item.game === "string" ? item.game : null,
+      startsAt: item.startsAt,
+      players: Number.isInteger(item.players) ? item.players : 0,
+      capacity: Number.isInteger(item.capacity) ? item.capacity : null,
+      recurring: item.recurring === true,
+      official: item.official === true,
+      streamer: item.streamer === true,
+    }];
+  });
+}
+
+export function parseGames(body: unknown): Game[] | null {
+  const data = body as { games?: unknown } | null;
+  if (!Array.isArray(data?.games)) return null;
+  const games = data.games.flatMap((item) => typeof item?.name === "string"
+    ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [] }]
+    : []);
+  return games.length ? games : null;
+}
+
+export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
+  const data = body as { entries?: unknown } | null;
+  if (!Array.isArray(data?.entries)) return null;
+  return data.entries.flatMap((item) =>
+    typeof item?.name === "string" && Number.isInteger(item.level) && Number.isInteger(item.totalXp)
+      ? [{ name: item.name, rank: typeof item.rank === "string" ? item.rank : null, level: item.level, totalXp: item.totalXp }]
+      : []);
+}
+
+const PLATFORMS = { "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "kick.com": "Kick", "tiktok.com": "TikTok" };
+
+/** The stream platform of a safe https link, or null for any other address. */
+export function streamPlatform(link: unknown): string | null {
+  if (typeof link !== "string" || !URL.canParse(link)) return null;
+  const { protocol, hostname, username, password, port } = new URL(link);
+  if (protocol !== "https:" || username || password || port) return null;
+  return Object.entries(PLATFORMS).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
+}
+
+export function parseStreamers(body: unknown): Streamer[] | null {
+  const data = body as { streamers?: unknown } | null;
+  if (!Array.isArray(data?.streamers)) return null;
+  return data.streamers.flatMap((item) => {
+    const platform = streamPlatform(item?.link);
+    if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
+    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about }];
+  });
+}
+
+export function apiLoader({ url, secret }: Settings): Loader | null {
+  if (!url?.trim() || !secret?.trim()) return null;
+  const base = url.trim();
+  return async (path) => {
+    const response = await fetch(new URL(path, base), {
+      headers: { Authorization: `Bearer ${secret.trim()}` },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`Public API answered ${response.status}`);
+    return response.json();
+  };
+}
+
+/**
+ * Keeps one answer per source. A failed refresh keeps the last good answer for up
+ * to an hour by default, so a bot restart does not empty the website.
+ */
+export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now, staleMs = STALE_MS) {
+  let value: T | null = null;
+  let loadedAt = -Infinity;
+  let checkedAt = -Infinity;
+  let pending: Promise<void> | null = null;
+  return async (): Promise<T | null> => {
+    if (now() - checkedAt >= FRESH_MS) {
+      pending ??= load()
+        .then((next) => { value = next; loadedAt = now(); })
+        .catch(() => { console.warn("GamerHQ public API is unavailable."); })
+        .finally(() => { checkedAt = now(); pending = null; });
+      await pending;
+    }
+    return now() - loadedAt < staleMs ? value : null;
+  };
+}
+
+function source<T>(path: string, parse: (body: unknown) => T | null, staleMs?: number) {
+  return cached(async () => {
+    const load = apiLoader({
+      url: process.env.GAMERHQ_PUBLIC_API_URL,
+      secret: process.env.GAMERHQ_PUBLIC_API_SECRET,
+    });
+    return load ? parse(await load(path)) : null;
+  }, undefined, staleMs);
+}
+
+const liveGames = source("/public/v1/games", parseGames);
+
+/** null means there is no live calendar right now, which is different from no events. */
+export const getEvents = source("/public/v1/events", parseEvents);
+/** null means the leaderboard is unavailable, which is different from nobody taking part. */
+export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, CONSENT_STALE_MS);
+/** null means the list is unavailable, which is different from no cards yet. */
+export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSENT_STALE_MS);
+export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;
