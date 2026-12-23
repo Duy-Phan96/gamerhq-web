@@ -8,8 +8,8 @@ import { choicesOf, filterCards, nowFirst, type CardList } from "../lib/member-c
 const PAGE = 24;
 const MAX_GAMES = 4;
 
-export function CardBrowser({ list }: { list: CardList }) {
-  const [filter, setFilter] = useState({ name: "", game: "", platform: "" });
+export function CardBrowser({ list, game = "" }: { list: CardList; game?: string }) {
+  const [filter, setFilter] = useState({ name: "", game, platform: "" });
   const [limit, setLimit] = useState(PAGE);
   const [onlyNow, setOnlyNow] = useState(false);
   const found = nowFirst(filterCards(list.cards, filter).filter((card) => !onlyNow || card.now));

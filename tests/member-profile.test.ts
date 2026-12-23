@@ -7,7 +7,7 @@ import { memberEditEnabled, publicSiteDecision } from "../lib/public-site.ts";
 const settings = { url: "http://bot:8081", secret: "s".repeat(32) };
 const profile: Profile = {
   name: "Nova", leaderboard: false,
-  games: [{ id: "1", name: "Minecraft", tags: ["Sandbox"], selected: true }, { id: "2", name: "Rocket League", tags: [], selected: false }],
+  games: [{ id: "1", name: "Minecraft", tags: ["Sandbox"], selected: true, url: "https://discord.com/channels/1/2" }, { id: "2", name: "Rocket League", tags: [], selected: false, url: null }],
   groups: [{ id: "age", single: true, options: [{ key: "age-18-20", label: "18–20", selected: true }, { key: "age-21-22", label: "21–22", selected: false }] }],
   texts: { about: { value: "Hi", limit: 400 }, interests: { value: "", limit: 200 }, lookingFor: { value: "", limit: 200 } },
 };
@@ -35,6 +35,7 @@ test("the bot's profile is checked before use", () => {
   assert.equal(parseProfile({ ...profile, leaderboard: "no" }), null);
   assert.equal(parseProfile(null), null);
   assert.deepEqual(parseProfile({ ...profile, games: [{ id: 1, name: "x" }, null] })?.games, []);
+  assert.equal(parseProfile({ ...profile, games: [{ id: "1", name: "x", url: "https://evil.example/" }] })?.games[0].url, null);
 });
 
 test("a change goes to the bot with the member's own token", async () => {
