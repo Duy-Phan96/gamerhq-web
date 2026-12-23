@@ -1,10 +1,13 @@
-/** Server-only: read and change a signed-in member's own profile through the bot. */
+/** Server-only: read and change a signed-in member's own profile and events through the bot. */
+import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
+type ChangeName = Section | "events" | "invitations" | "reminders";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
+  "full", "paused", "application", "host", "events_off",
 ]);
 
 const settingsOf = (environment = process.env) => ({
@@ -70,17 +73,27 @@ export async function getProfile(accessToken: string, settings = settingsOf(), f
   return profile ? { state: "ok", profile } : { state: "refused", code: "unavailable" };
 }
 
+export async function getMemberEvents(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; events: MemberEvents } | { state: "refused"; code: string }> {
+  const answer = await ask("events", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const events = parseEvents(answer.body);
+  return events ? { state: "ok", events } : { state: "refused", code: "unavailable" };
+}
+
 /** Discord takes one step per role, so a large change can need a while. */
 export async function saveSection(
-  section: Section, body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: true } | { ok: false; code: string }> {
+  section: ChangeName, body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; pending: boolean } | { ok: false; code: string }> {
   const answer = await ask(section, accessToken, {
     method: "PUT", body, headers: { "Content-Type": "application/json" },
   }, 90_000, settings, fetchImpl);
-  return answer.ok ? { ok: true } : answer;
+  return answer.ok ? { ok: true, pending: (answer.body as { pending?: unknown }).pending === true } : answer;
 }
 
-export const isSection = (value: string): value is Section => (SECTIONS as readonly string[]).includes(value);
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders"];
+export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */
 export function fromOurSite(headers: Headers, redirectUri = process.env.DISCORD_REDIRECT_URI): boolean {
