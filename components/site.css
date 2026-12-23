@@ -205,6 +205,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .legal h2 { margin-top: 40px; font-size: 24px; }
 .site .legal > p, .site .legal address { max-width: 68ch; font-size: 17px; font-style: normal; overflow-wrap: anywhere; }
 .site .legal h2 + p, .site .legal h2 + address { margin-top: 10px; }
+.site .legal ul { max-width: 68ch; margin-top: 10px; padding-left: 22px; list-style: disc; font-size: 17px; color: var(--soft); }
+.site .legal li + li { margin-top: 6px; }
 .site .legal a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* My profile */

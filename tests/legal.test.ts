@@ -15,3 +15,9 @@ test("legal pages exist only with every detail of the operator", () => {
     assert.equal(readOperator({ ...complete, GAMERHQ_LEGAL_EMAIL: email }), null, email);
   }
 });
+
+test("phone and tax number are optional", () => {
+  assert.deepEqual([readOperator(complete)?.phone, readOperator(complete)?.vatId], [null, null]);
+  const full = readOperator({ ...complete, GAMERHQ_LEGAL_PHONE: " +49 30 000000 ", GAMERHQ_LEGAL_VAT_ID: "DE000000000" });
+  assert.deepEqual([full?.phone, full?.vatId], ["+49 30 000000", "DE000000000"]);
+});

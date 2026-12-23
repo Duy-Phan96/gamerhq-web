@@ -33,6 +33,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   member list puts them first.
 - Saving the profile shows what is being saved and how far it is.
 - The signed-in area has a link that opens Discord in a new tab.
+- The privacy policy covers the member area, member cards and our own YouTube uploads. The
+  legal notice can also show a phone number and a tax number.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.
   They stay hidden until every detail is set.
 - **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for
