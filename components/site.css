@@ -244,6 +244,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .groups legend + p { margin-top: 4px; }
 .site .savebar { position: sticky; bottom: 0; z-index: 4; display: none; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 48px; padding: 14px 20px; background: #0b1f57; border: 2px solid var(--blue); }
 .site .savebar[data-open="true"] { display: flex; }
+.site .savebar[data-saving="true"]::before { content: ""; position: absolute; top: -2px; left: 0; width: 30%; height: 4px; background: var(--window); animation: saving 1.2s ease-in-out infinite alternate; }
+@keyframes saving { to { left: 70%; } }
+@media (prefers-reduced-motion: reduce) { .site .savebar[data-saving="true"]::before { width: 100%; animation: none; } }
 .site .savebar p { flex: 1 1 240px; max-width: none; margin: 0; color: var(--ink); font-weight: 600; }
 .site .savebar button { border: 0; font-family: inherit; cursor: pointer; }
 .site .savebar .undo { min-height: 44px; padding: 0 18px; color: var(--ink); background: transparent; border: 2px solid var(--blue); font-size: 16px; font-weight: 600; }
