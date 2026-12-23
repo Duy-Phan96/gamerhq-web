@@ -5,6 +5,7 @@ import { getGames } from "../../../lib/public-data";
 export const metadata = {
   title: "Games",
   description: "Search the GamerHQ game library and find people who play your games.",
+  alternates: { canonical: "/games" },
 };
 
 export default async function GamesPage() {

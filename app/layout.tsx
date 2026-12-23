@@ -8,7 +8,8 @@ export const metadata = {
   title: { default: "GamerHQ", template: "%s · GamerHQ" },
   description:
     "GamerHQ is a gaming community on Discord. Find people for your games, join events, talk in voice and rank up from Bronze to Legend.",
-  openGraph: { siteName: "GamerHQ", type: "website", images: ["/gamerhq-emblem.webp"] },
+  openGraph: { siteName: "GamerHQ", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport = { themeColor: "#030b24", colorScheme: "dark" };

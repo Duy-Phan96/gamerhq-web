@@ -1,9 +1,13 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getGames } from "../../lib/public-data";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
-export default function HomePage() {
+export const metadata = { alternates: { canonical: "/" } };
+
+export default async function HomePage() {
+  const library = await getGames();
   return (
     <>
       <section className="hero-band">
@@ -98,7 +102,7 @@ export default function HomePage() {
 
       <section className="band games" id="games">
         <div className="lead">
-          <h2>More than 200 games in the library</h2>
+          <h2>{library.length} games in the library</h2>
           <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
         </div>
         <ul className="wall">{games.map((game) => <li key={game}>{game}</li>)}</ul>

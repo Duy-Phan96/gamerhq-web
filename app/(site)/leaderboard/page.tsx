@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { getLeaderboard } from "../../../lib/public-data";
+import { memberEditEnabled } from "../../../lib/public-site";
 
 export const metadata = {
   title: "Leaderboard",
   description: "The GamerHQ members with the most XP. Only members who chose to appear are listed.",
+  alternates: { canonical: "/leaderboard" },
 };
 
 const number = new Intl.NumberFormat("en-GB");
@@ -35,7 +38,9 @@ export default async function LeaderboardPage() {
         </div>
       )}
       <h2 className="how">Want to be listed?</h2>
-      <p>In our Discord, open My Progression and choose Show Me on the Website. You can hide yourself there at any time.</p>
+      {memberEditEnabled(process.env)
+        ? <p>Switch it on in <Link className="textlink" href="/me/profile" prefetch={false}>your profile</Link>, or in our Discord under My Progression with Show Me on the Website. You can hide yourself again at any time.</p>
+        : <p>In our Discord, open My Progression and choose Show Me on the Website. You can hide yourself there at any time.</p>}
       <a className="cta after" href="/join">Join us on Discord</a>
     </section>
   );

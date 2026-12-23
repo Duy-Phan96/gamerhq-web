@@ -78,7 +78,7 @@ arrived, so it asks the member to reload.
 2. Read it in a small `lib/` file that checks the answer before use. Unknown error codes
    become `unavailable`.
 3. A new member path must be added to `lib/public-site.ts`, otherwise it is a 404.
-4. Cover it in `tests/`, extend `scripts/public-http-smoke.mjs`, update this page and the
+4. Cover it in `tests/`, extend `scripts/public-http-smoke.mjs` and `scripts/site-check.mjs`, update this page and the
    changelog.
 
 Look: colours and sizes are the variables at the top of `components/site.css`. Site text is English.
@@ -91,7 +91,27 @@ npm run lint && npm run typecheck && npm test
 npm run build
 ```
 
+Then open every page as phone, tablet and desktop, the member area with made-up data
+(`scripts/site-check-bot.mjs`): `npm run check:site`. It needs Chrome or `CHROME_PATH`;
+`SITE_CHECK_SHOTS=<folder>` keeps screenshots to look at.
+
 `next build` can rewrite `next-env.d.ts` and `tsconfig.json`; do not commit that.
+
+## Test and improve: the cycle
+
+Every round, for an improvement as well as a new feature:
+
+1. **Collect**: the owner's feedback, member suggestions and the last site check become a
+   short list. Bugs come first, then what most visitors see, then new features.
+2. **Build**: one pull request per topic. *Web checks* open every page and fail on text that
+   does not fit, script errors, accessibility barriers, dead links, slow or heavy pages. A new page
+   is added to `scripts/site-check.mjs`, with its made-up data.
+3. **Test on Staging**: the owner releases `main` to Staging and gets at most five things to
+   click, on a phone as well.
+4. **Release**: accepted? The owner releases the same version to Production.
+5. **Check live**: Actions → *Site check* → **Run workflow** opens the public pages of
+   gamerhq.app. It also runs every Monday and only reads. A red run is the start of the
+   next round; GitHub sends the owner an e-mail.
 
 ## Operate
 

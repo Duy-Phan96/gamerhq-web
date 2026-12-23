@@ -28,6 +28,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Open every page in a browser as phone, tablet and desktop
+        run: npm run check:site
       - name: Validate deployment Compose
         env:
           GAMERHQ_PRIVATE_NETWORK: gamerhq-ci-private
