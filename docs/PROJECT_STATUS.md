@@ -6,13 +6,12 @@
 
 ## Executive summary
 
-**Status: public website in development.** On 2026-12-22 the owner resumed Web
+**Status: public website live.** On 2026-12-22 the owner resumed Web
 development for a public GamerHQ community website in this repository. Planned
 order: landing page, read-only bot API (GamerHQ repository), event calendar, games
-and streamer cards, leaderboard, Discord login with member card. These parts are built;
-since 2026-12-23 the site runs on Staging, where the owner tests it. It is not public.
-Domain (`gamerhq.app`) and invite are decided. Before the public launch the site still
-needs the legal details on the server, DNS and a first Production release.
+and streamer cards, leaderboard, Discord login with member card. These parts are
+live: since 2026-12-23 [gamerhq.app](https://gamerhq.app) is public and connected to the
+Production bot. New versions run on Staging first, until the owner has tested them.
 What exists and how it works: [WEBSITE.md](WEBSITE.md). What comes next:
 [website roadmap](https://github.com/Duy-Phan96/GamerHQ/blob/develop/docs/ROADMAP.md#website).
 
