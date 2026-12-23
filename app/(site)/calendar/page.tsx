@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { EventCalendar } from "../../../components/event-calendar";
 import { getEvents } from "../../../lib/public-data";
+import { memberEditEnabled } from "../../../lib/public-site";
 
 export const metadata = {
   title: "Event calendar",
@@ -27,6 +29,9 @@ export default async function CalendarPage() {
           <h2>No events planned right now</h2>
           <p>New ones are added all the time. Have an idea? Suggest an event in the server.</p>
         </div>
+      )}
+      {memberEditEnabled(process.env) && (
+        <p>Already a member? <Link className="textlink" href="/me/events" prefetch={false}>Join events here on the website</Link>.</p>
       )}
       <a className="cta after" href="/join">Join us on Discord</a>
     </section>

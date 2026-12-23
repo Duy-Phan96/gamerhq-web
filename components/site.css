@@ -256,3 +256,41 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .editing { grid-template-columns: 1fr; }
   .site .membercard { position: static; }
 }
+
+/* My events */
+.site .textlink { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.site .flash { margin: 20px 0; padding: 12px 18px; color: var(--ink); background: var(--deep); border-left: 4px solid var(--window); }
+.site .invitations { margin-top: 36px; }
+.site .invitations h2 { font-size: 24px; }
+.site .invitations li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 20px; margin-top: 12px; background: var(--deep); border-left: 4px solid var(--window); }
+.site .board-events > .picks { margin-top: 28px; }
+.site .days details { margin-top: 6px; border: 0; }
+.site .days summary { padding: 4px 0; color: var(--soft); font-size: 16px; font-weight: 500; }
+.site .days details p { max-width: 68ch; white-space: pre-line; overflow-wrap: anywhere; }
+.site .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; max-width: 440px; }
+.site .acts .in { color: var(--cyan); font-weight: 700; }
+.site .acts button { border: 0; font-family: inherit; cursor: pointer; }
+.site .acts .plain { min-height: 44px; padding: 0 16px; color: var(--ink); background: transparent; border: 2px solid var(--blue); font-size: 16px; font-weight: 600; }
+.site .acts .plain:hover { border-color: var(--cyan); }
+.site .acts button:disabled { opacity: .6; cursor: progress; }
+.site .toast { position: sticky; bottom: 0; z-index: 4; max-width: none; margin: 36px 0 0; padding: 16px 20px; color: var(--ink); font-weight: 600; background: #0b1f57; border: 2px solid var(--blue); }
+.site .toast[data-open="false"] { visibility: hidden; }
+@media (max-width: 600px) {
+  .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
+}
+
+/* My requests */
+.site .desk fieldset { margin: 0; padding: 0; border: 0; }
+.site .desk > .picks { margin-top: 32px; }
+.site .desk legend { padding: 0; margin-bottom: 12px; font-weight: 700; }
+.site .desk form { max-width: 680px; margin-top: 40px; }
+.site .desk h2 { font-size: 30px; }
+.site .desk form fieldset { margin-top: 24px; }
+.site .desk .cta { margin-top: 28px; border: 0; font-family: inherit; cursor: pointer; }
+.site .desk .cta:disabled { opacity: .6; cursor: progress; }
+.site .entry input, .site .entry select { display: block; width: 100%; height: 54px; padding: 0 16px; font: inherit; color: var(--ink); background: var(--deep); border: 2px solid var(--blue); border-radius: 0; }
+.site .desk section { margin-top: 56px; }
+.site .own li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.site .own li div { flex: 1 1 320px; overflow-wrap: anywhere; }
+.site .own p { margin: 2px 0 0; }
+.site .own span { color: var(--cyan); font-weight: 700; }

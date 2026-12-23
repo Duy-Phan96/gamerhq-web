@@ -23,6 +23,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - `/me/profile` lets signed-in members choose games, platforms, hobbies and notifications,
   edit their member card with a live preview and decide about the public leaderboard. The
   bot applies every change. Off unless `GAMERHQ_MEMBER_EDIT_ENABLED=true`.
+- `/me/events` lets signed-in members join, skip or leave events, answer invitations and
+  switch reminder messages. Same switch as the profile.
+- `/me/requests` lets signed-in members open a support ticket, suggest events, games and
+  improvements, and apply for open team positions. Same switch as the profile.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.
   They stay hidden until every detail is set.
 - **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for

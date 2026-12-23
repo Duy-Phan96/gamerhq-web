@@ -4,7 +4,7 @@ export function SignIn({ message }: { message?: string }) {
   return (
     <section className="page">
       <h1>Your GamerHQ</h1>
-      {message && <p className="notice" role="status">{message}</p>}
+      {message && <p className="flash" role="status">{message}</p>}
       <p>Sign in with Discord to see your level, rank, XP and achievements. Only you can see this page.</p>
       {/* A plain link: this leaves the site for Discord. */}
       <a className="cta after" href="/api/auth/discord/start">Sign in with Discord</a>
@@ -13,11 +13,35 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-export function MemberTabs({ current }: { current: "profile" | "progress" }) {
+export function MemberTabs({ current }: { current: "profile" | "events" | "requests" | "progress" }) {
   return (
     <nav className="tabs" aria-label="Your GamerHQ">
       <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
+      <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
+      <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
       <Link href="/me" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
     </nav>
   );
+}
+
+const REFUSALS: Record<string, [title: string, text: string]> = {
+  not_a_member: ["You are not in GamerHQ yet", "Join our Discord with this account. Then this page is ready for you."],
+  rules_first: ["Accept the server rules first", "Open GamerHQ in Discord and accept the rules. Then reload this page."],
+  timed_out: ["You are timed out on the server", "You can use this page again when the timeout ends."],
+  unavailable: ["This page is not available right now", "Nothing is lost. Try again in a few minutes, or use our Discord."],
+};
+
+export function MemberRefusal({ code }: { code: string }) {
+  const [title, text] = REFUSALS[code] ?? REFUSALS.unavailable;
+  return (
+    <>
+      <h1>{title}</h1>
+      <p>{text}</p>
+      {code === "not_a_member" && <a className="cta after" href="/join">Join us on Discord</a>}
+    </>
+  );
+}
+
+export function SignOut() {
+  return <form action="/api/auth/logout" method="post"><button className="signout">Sign out</button></form>;
 }
