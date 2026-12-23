@@ -6,7 +6,7 @@ set -euo pipefail
 umask 077
 
 fail() { echo "WEBSITE_RELEASE_FAILED: $*" >&2; exit 1; }
-[[ $# == 3 && "$1" =~ ^(status|deploy|rollback)$ && "$2" =~ ^[0-9a-f]{40}$ ]] || fail 'unexpected request'
+[[ $# == 4 && "$1" =~ ^(staging|production)$ && "$2" =~ ^(status|deploy|rollback)$ && "$3" =~ ^[0-9a-f]{40}$ ]] || fail 'unexpected request'
 [[ -n "${RELEASE_ACCESS:-}" ]] || fail 'the secret GAMERHQ_WEB_RELEASE_ACCESS is missing (docs/WEBSITE_RELEASE.md)'
 
 work="$(mktemp -d)"
@@ -21,11 +21,11 @@ sed -n '/^-----BEGIN OPENSSH PRIVATE KEY-----$/,/^-----END OPENSSH PRIVATE KEY--
 ssh-keygen -y -P '' -f "$work/key" >/dev/null 2>&1 || fail 'the key in the secret is incomplete'
 printf 'gamerhq-web-host %s\n' "$hostkey" > "$work/known_hosts"
 
-request="$1"
+request="$1 $2"
 input=/dev/null
-if [[ "$1" == deploy ]]; then
-    input="$3"
-    request="deploy $2 $(sha256sum "$input" | cut -d' ' -f1)"
+if [[ "$2" == deploy ]]; then
+    input="$4"
+    request="$1 deploy $3 $(sha256sum "$input" | cut -d' ' -f1)"
 fi
 ssh -F /dev/null -T -p "$port" -i "$work/key" -o BatchMode=yes -o IdentitiesOnly=yes \
     -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null \
