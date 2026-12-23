@@ -22,6 +22,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.
   They stay hidden until every detail is set.
+- **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for
+  Staging or Production. Production accepts only the version that runs on Staging. See `docs/WEBSITE_RELEASE.md`.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.
