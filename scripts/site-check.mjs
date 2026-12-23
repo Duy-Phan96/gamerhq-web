@@ -1,4 +1,4 @@
-// Opens the website in a real browser as phone, tablet and desktop. It only reads.
+// Opens the website in a real browser as phone, tablet, laptop and desktop. It only reads.
 //   npm run check:site                          this build with made-up data, member area included
 //   npm run check:site -- https://gamerhq.app   the public pages of a running website
 // Needs Chrome, or CHROME_PATH. SITE_CHECK_SHOTS=<folder> keeps a screenshot of every page.
@@ -11,7 +11,7 @@ import { startBot } from "./site-check-bot.mjs";
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress"];
-const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1440, height: 900 } };
+const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
 const MAX_PAINT_MS = 2_500;
@@ -147,7 +147,7 @@ const browser = await chromium.launch({
 try {
   const links = [];
   await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
-    const touch = name !== "desktop";
+    const touch = name === "phone" || name === "tablet";
     const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
     for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
     if (name === "phone") await checkMenu(context, site.origin);

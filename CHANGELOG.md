@@ -12,6 +12,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - Phones and tablets get a menu button; before, half of the navigation and the sign-in were
   off-screen. Long names and labels no longer get cut off or overlap on member cards.
+- The member menu takes two rows on a phone instead of three.
+- Laptop-sized windows keep more space at the left and right edge.
 - Shared links show a large preview picture. Search engines get `robots.txt`, a sitemap and
   canonical addresses; browsers get a `favicon.ico` and a home screen icon.
 - The home page names the real number of games. The sign-in, leaderboard and FAQ texts

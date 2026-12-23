@@ -10,7 +10,7 @@
   --ink: #f4f8ff;
   --soft: #b9c7e8;
   --cut: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
-  --gutter: max(20px, calc((100vw - 1200px) / 2));
+  --gutter: max(clamp(20px, 3vw, 40px), calc((100vw - 1200px) / 2));
   background: var(--night);
   color: var(--ink);
   font: 17px/1.6 "Figtree Variable", system-ui, sans-serif;
@@ -44,7 +44,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .cta, .site .ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; font-weight: 700; font-size: 18px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
 .site .cta { background: var(--window); color: #1b1400; }
 .site .cta:hover { background: #ffe26b; }
-.site .cta.small { min-height: 44px; font-size: 16px; padding: 0 24px; flex: none; }
+.site .cta.small { gap: .3em; min-height: 44px; font-size: 16px; padding: 0 24px; flex: none; }
 .site .ghost { background: #12306e; color: var(--ink); }
 .site .ghost:hover { background: #1b4396; }
 .site .cta:focus-visible, .site .ghost:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px var(--blue); }
@@ -83,7 +83,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 .site .stairs { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 6px; }
 .site .stairs li { height: calc(64px + var(--n) * 34px); background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 35%, var(--night))); clip-path: polygon(0 14px, 14px 0, 100% 0, 100% 100%, 0 100%); padding: 16px 12px; color: #050b1c; font-size: 15px; line-height: 1.3; }
-.site .stairs strong { display: block; font: 800 16px "Montserrat Variable", sans-serif; }
+.site .stairs strong { display: block; font: 800 clamp(13px, 1.25vw, 16px) "Montserrat Variable", sans-serif; }
 .site .earn { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 48px; }
 .site .earn li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .site .earn ul { margin-top: 10px; }
@@ -122,7 +122,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .play .lead { margin-bottom: 0; }
   .site .stairs { grid-template-columns: 1fr; }
   .site .stairs li { height: auto; width: calc(44% + var(--n) * 7%); padding: 10px 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, var(--night)), var(--c)); }
-  .site .stairs strong { display: inline; margin-right: 8px; }
+  .site .stairs strong { display: inline; margin-right: 8px; font-size: 16px; }
   .site .path { grid-template-columns: 1fr; gap: 34px; }
   .site .cta, .site .ghost { padding-inline: 26px; }
 }
@@ -225,7 +225,13 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .tabs a { padding: 12px 18px; white-space: nowrap; font-weight: 700; color: var(--soft); border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .site .tabs a:hover { color: var(--cyan); }
 .site .tabs [aria-current] { color: var(--ink); border-color: var(--window); }
-@media (max-width: 600px) { .site .tabs a { padding: 10px 12px; } }
+@media (max-width: 600px) {
+  /* Two rows instead of three, so the page itself starts higher. */
+  .site .page:has(> .tabs) { padding-top: 16px; }
+  .site .tabs { gap: 0; margin-bottom: 24px; }
+  .site .tabs a { padding: 10px 7px; font-size: 15px; }
+  .site .tabs a span { display: none; }
+}
 .site .profile fieldset { margin: 0; padding: 0; border: 0; }
 .site .profile .parts > section { margin-top: 56px; }
 .site .profile h2 { font-size: 30px; }
