@@ -33,8 +33,8 @@ export default function GlobalError({ reset }: {
           </p>
           <h1>Something went wrong</h1>
           <p style={{ color: "#9aa4b5", lineHeight: 1.6 }}>
-            The application could not render this page. No server or Skill change
-            was confirmed.
+            This page could not be loaded. If you just changed something, reload
+            and check whether it arrived.
           </p>
           <button
             type="button"

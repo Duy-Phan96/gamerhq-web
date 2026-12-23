@@ -3,6 +3,7 @@ import { buildWebSecurityHeaders } from "./lib/http-security";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   async headers() {
     return [
       {

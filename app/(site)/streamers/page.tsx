@@ -4,6 +4,7 @@ import { getStreamers } from "../../../lib/public-data";
 export const metadata = {
   title: "Streamers",
   description: "Meet the streamers who play with the GamerHQ community.",
+  alternates: { canonical: "/streamers" },
 };
 
 export default async function StreamersPage() {
@@ -23,7 +24,7 @@ export default async function StreamersPage() {
                 <div><dt>Games</dt><dd>{games}</dd></div>
                 <div><dt>Usually live</dt><dd>{when}</dd></div>
               </dl>
-              <a className="more" href={link} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Watch ${name} on ${platform}`}>Watch on {platform}</a>
+              <a className="more" href={link} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Watch on ${platform}: ${name}`}>Watch on {platform}</a>
             </li>
           ))}
         </ul>

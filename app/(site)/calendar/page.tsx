@@ -7,6 +7,7 @@ import { memberEditEnabled } from "../../../lib/public-site";
 export const metadata = {
   title: "Event calendar",
   description: "All public GamerHQ events of the next two weeks, in your time zone.",
+  alternates: { canonical: "/calendar" },
 };
 
 export default async function CalendarPage() {

@@ -148,7 +148,7 @@ function Session({ session, zone, busy, attend }: {
         )}
         {leave && (
           <button
-            className="plain" disabled={busy} aria-label={`${recurring ? "Skip this session of" : "Leave"} ${title}`}
+            className="plain" disabled={busy} aria-label={`${recurring ? "Skip this one:" : "Leave"} ${title}`}
             onClick={() => attend(session, "leave", recurring ? "You skip this session." : `You left ${title}.`)}
           >{recurring ? "Skip this one" : "Leave"}</button>
         )}

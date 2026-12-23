@@ -36,7 +36,7 @@ export const games = [
 export const faq = [
   ["What do I need to join?", "A free Discord account. Open the invite, read the rules and pick your games. That is all."],
   ["How do I find people to play with?", "Pick your games to see their channels, then ping the game role in #gaming-chat. For something planned, join an event."],
-  ["When are the next events?", "Inside the server, #event-calendar lists every public event of the next two weeks in your own time zone."],
+  ["When are the next events?", "The event calendar on this website lists every public event of the next two weeks in your own time zone. Members also find it in #event-calendar on the server."],
   ["Can I host an event?", "Yes, just suggest it in the events area of the server. Our Event Managers set it up with you."],
   ["Do you have a YouTube channel?", "Yes. We publish our own GamerHQ clips there. Our internal app GamerHQ YouTube uploads them with the YouTube API, only to our own channel. You never have to connect a Google account."],
   ["Which language do you speak?", "English is our community language, so everyone can join in."],

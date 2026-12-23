@@ -10,6 +10,14 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Phones and tablets get a menu button; before, half of the navigation and the sign-in were
+  off-screen. Long names and labels no longer get cut off or overlap on member cards.
+- Shared links show a large preview picture. Search engines get `robots.txt`, a sitemap and
+  canonical addresses; browsers get a `favicon.ico` and a home screen icon.
+- The home page names the real number of games. The sign-in, leaderboard and FAQ texts
+  mention what now works on the website.
+- `npm run check:site` opens every page in a browser as phone, tablet and desktop. It runs in
+  *Web checks*, and *Site check* runs it against gamerhq.app.
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
 - Sharp GamerHQ emblem and tab icon, redrawn from the approved branding.
 - `/join` redirects to the public Discord invite and never to another host.

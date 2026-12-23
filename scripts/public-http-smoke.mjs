@@ -18,6 +18,9 @@ for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/me/p
   assert.equal(response.headers.get("set-cookie"), null, `${path} must not set cookies.`);
 }
 
+for (const path of ["/robots.txt", "/sitemap.xml", "/favicon.ico"]) assert.equal((await get(path)).status, 200, `${path} is missing.`);
+assert.equal(home.headers.get("x-powered-by"), null);
+
 // Both legal pages appear together, once the operator's details are set.
 const legal = await Promise.all(["/legal-notice", "/privacy"].map(async (path) => (await get(path)).status));
 assert.deepEqual(legal, process.env.GAMERHQ_SMOKE_LEGAL === "true" ? [200, 200] : [404, 404]);
