@@ -107,7 +107,7 @@ Every round, for an improvement as well as a new feature:
    does not fit, script errors, accessibility barriers, dead links, slow or heavy pages. A new page
    is added to `scripts/site-check.mjs`, with its made-up data.
 3. **Test on Staging**: the owner releases `main` to Staging and gets at most five things to
-   click, on a phone as well.
+   click. Staging opens only on the owner's PC, so a phone is a narrow browser window.
 4. **Release**: accepted? The owner releases the same version to Production.
 5. **Check live**: Actions → *Site check* → **Run workflow** opens the public pages of
    gamerhq.app. It also runs every Monday and only reads. A red run is the start of the
