@@ -15,13 +15,14 @@ export function memberLoginEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
 }
 
-/** Signed-in members can change their own profile and join events. Needs the sign-in; off unless exactly "true". */
+/** Signed-in members can change their own profile, join events and send requests. Needs the sign-in; off unless exactly "true". */
 export function memberEditEnabled(environment: Record<string, string | undefined>): boolean {
   return memberLoginEnabled(environment.GAMERHQ_MEMBER_LOGIN_ENABLED)
     && environment.GAMERHQ_MEMBER_EDIT_ENABLED?.trim().toLowerCase() === "true";
 }
 
-const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders"].map((section) => `/api/me/${section}`));
+const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests"].map((section) => `/api/me/${section}`));
+const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests"]);
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
@@ -43,7 +44,7 @@ export function publicSiteDecision(
 ): "allow" | "not-found" | "method-not-allowed" {
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
-  if (memberEdit && (pathname === "/me/profile" || pathname === "/me/events")) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  if (memberEdit && EDIT_PAGES.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
   if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";
   if (/^\/(api\/)?me(\/|$)/i.test(pathname)) return "not-found";
   if (isDashboardPath(pathname)) return "not-found";

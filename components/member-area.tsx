@@ -13,11 +13,12 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-export function MemberTabs({ current }: { current: "profile" | "events" | "progress" }) {
+export function MemberTabs({ current }: { current: "profile" | "events" | "requests" | "progress" }) {
   return (
     <nav className="tabs" aria-label="Your GamerHQ">
       <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
       <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
+      <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
       <Link href="/me" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
     </nav>
   );

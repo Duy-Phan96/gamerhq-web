@@ -1,13 +1,15 @@
-/** Server-only: read and change a signed-in member's own profile and events through the bot. */
+/** Server-only: read and change a signed-in member's own profile, events and requests through the bot. */
 import { parseEvents, type MemberEvents } from "./member-events.ts";
+import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
-type ChangeName = Section | "events" | "invitations" | "reminders";
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
   "full", "paused", "application", "host", "events_off",
+  "game_exists", "closed", "not_ready", "wait",
 ]);
 
 const settingsOf = (environment = process.env) => ({
@@ -82,17 +84,31 @@ export async function getMemberEvents(
   return events ? { state: "ok", events } : { state: "refused", code: "unavailable" };
 }
 
+export async function getMemberRequests(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; requests: MemberRequests } | { state: "refused"; code: string }> {
+  const answer = await ask("requests", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const requests = parseRequests(answer.body);
+  return requests ? { state: "ok", requests } : { state: "refused", code: "unavailable" };
+}
+
+/** What the browser may know about a saved change. */
+export type Saved = { pending: boolean; existing: boolean; url: string | null };
+
 /** Discord takes one step per role, so a large change can need a while. */
 export async function saveSection(
   section: ChangeName, body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
-): Promise<{ ok: true; pending: boolean } | { ok: false; code: string }> {
+): Promise<({ ok: true } & Saved) | { ok: false; code: string }> {
   const answer = await ask(section, accessToken, {
     method: "PUT", body, headers: { "Content-Type": "application/json" },
   }, 90_000, settings, fetchImpl);
-  return answer.ok ? { ok: true, pending: (answer.body as { pending?: unknown }).pending === true } : answer;
+  if (!answer.ok) return answer;
+  const { pending, existing, url } = answer.body as Record<string, unknown>;
+  return { ok: true, pending: pending === true, existing: existing === true, url: chatLink(url) };
 }
 
-const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders"];
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests"];
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */

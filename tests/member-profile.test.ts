@@ -43,7 +43,7 @@ test("a change goes to the bot with the member's own token", async () => {
     sent = { url: String(url), init: init! };
     return new Response('{"saved":true}');
   }) as typeof fetch);
-  assert.deepEqual(result, { ok: true, pending: false });
+  assert.deepEqual(result, { ok: true, pending: false, existing: false, url: null });
   assert.equal(sent?.url, "http://bot:8081/public/v1/me/games");
   assert.equal(sent?.init.method, "PUT");
   assert.equal(new Headers(sent?.init.headers).get("x-discord-access-token"), "member-token");
@@ -81,7 +81,7 @@ test("only small JSON bodies are read", async () => {
 test("editing has its own switch and opens only its own paths", () => {
   assert.equal(memberEditEnabled({ GAMERHQ_MEMBER_EDIT_ENABLED: "true" }), false);
   assert.equal(memberEditEnabled({ GAMERHQ_MEMBER_EDIT_ENABLED: "true", GAMERHQ_MEMBER_LOGIN_ENABLED: "true" }), true);
-  for (const path of ["/me/profile", "/me/events", "/api/me/games", "/api/me/events"]) {
+  for (const path of ["/me/profile", "/me/events", "/me/requests", "/api/me/games", "/api/me/requests"]) {
     assert.equal(publicSiteDecision("GET", path), "not-found");
     assert.equal(publicSiteDecision("PUT", path, true), "not-found");
   }
