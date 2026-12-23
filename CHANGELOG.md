@@ -27,6 +27,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   switch reminder messages. Same switch as the profile.
 - `/me/requests` lets signed-in members open a support ticket, suggest events, games and
   improvements, and apply for open team positions. Same switch as the profile.
+- Saving the profile shows what is being saved and how far it is.
+- The signed-in area has a link that opens Discord in a new tab.
 - `/legal-notice` and `/privacy` show the operator's details from the server settings.
   They stay hidden until every detail is set.
 - **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for

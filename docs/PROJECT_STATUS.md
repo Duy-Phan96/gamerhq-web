@@ -1,6 +1,6 @@
 # GamerHQ Web — Project Status
 
-> Updated: 2026-12-22
+> Updated: 2026-12-23
 >
 > This document records the evidence-based project status and current execution focus. Update it at meaningful milestones; use GitHub Issues and Pull Requests for day-to-day task tracking.
 
@@ -9,8 +9,12 @@
 **Status: public website in development.** On 2026-12-22 the owner resumed Web
 development for a public GamerHQ community website in this repository. Planned
 order: landing page, read-only bot API (GamerHQ repository), event calendar, games
-and streamer cards, leaderboard, Discord login with member card. Going live still
-needs an owner decision on domain, invite and legal pages.
+and streamer cards, leaderboard, Discord login with member card. These parts are built;
+since 2026-12-23 the site runs on Staging, where the owner tests it. It is not public.
+Domain (`gamerhq.app`) and invite are decided. Before the public launch the site still
+needs the legal details on the server, DNS and a first Production release.
+What exists and how it works: [WEBSITE.md](WEBSITE.md). What comes next:
+[website roadmap](https://github.com/Duy-Phan96/GamerHQ/blob/develop/docs/ROADMAP.md#website).
 
 **The Skill dashboard stays FROZEN** and is off by default
 (`GAMERHQ_DASHBOARD_ENABLED`). The GamerHQ Discord server is the immediate priority.
