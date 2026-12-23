@@ -209,7 +209,7 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > "$candidate/SOURCE_COMMIT"
           cd "$candidate"
           sha256sum gamerhq-web.tar.gz IMAGE_ID SOURCE_COMMIT > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: gamerhq-web-staging-${{ github.sha }}
           path: ${{ runner.temp }}/gamerhq-web-candidate/
