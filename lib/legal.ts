@@ -9,6 +9,9 @@ export type Operator = {
   country: string;
   email: string;
   hosting: string;
+  /** Only shown when set. */
+  phone: string | null;
+  vatId: string | null;
 };
 
 export function readOperator(environment: Record<string, string | undefined>): Operator | null {
@@ -22,5 +25,6 @@ export function readOperator(environment: Record<string, string | undefined>): O
     hosting: read("HOSTING"),
   };
   if (Object.values(operator).some((value) => !value)) return null;
-  return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(operator.email) ? operator : null;
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(operator.email)) return null;
+  return { ...operator, phone: read("PHONE") || null, vatId: read("VAT_ID") || null };
 }

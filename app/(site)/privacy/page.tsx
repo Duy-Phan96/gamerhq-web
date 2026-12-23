@@ -10,10 +10,11 @@ export default async function PrivacyPage() {
   const operator = readOperator(process.env);
   if (!operator) notFound();
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
+  const memberEdit = memberEditEnabled(process.env);
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
-      <p>We collect as little as possible: no tracking, no advertising, no analytics and no content loaded from other companies.</p>
+      <p>We collect as little as possible: no tracking, no advertising networks, no analytics and no content loaded from other companies. Updated in December 2026.</p>
 
       <h2>Who is responsible</h2>
       <address>
@@ -23,30 +24,59 @@ export default async function PrivacyPage() {
       </address>
 
       <h2>When you open this website</h2>
-      <p>Your browser sends your IP address and technical details such as the page you want. Our server needs them to answer and does not write them to an access log. The legal basis is our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).</p>
-      <p>The website runs on a server of {operator.hosting}, which processes this data on our behalf.</p>
+      <p>Your browser sends your IP address and technical details such as the page you want. Our server needs them to answer. We keep no access log. If something fails, a short technical error message can be stored until newer messages overwrite it. The legal basis is our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).</p>
+      <p>The website runs on a server of {operator.hosting}, which processes this data on our behalf (Art. 28 GDPR).</p>
 
       <h2>Cookies</h2>
       {memberLogin
-        ? <p>Browsing sets no cookies. Only when you sign in, we set cookies that the sign-in needs. They need no separate consent (§ 25(2) TDDDG).</p>
+        ? <p>Browsing sets no cookies. Only when you sign in, we set two cookies that the sign-in needs: one for the way to Discord and back, for ten minutes, and one that keeps you signed in until the access from Discord expires, usually after seven days, or until you sign out. They need no separate consent (§ 25(2) TDDDG).</p>
         : <p>This website sets no cookies.</p>}
 
       {memberLogin && (
         <>
           <h2>When you sign in with Discord</h2>
-          <p>Discord tells us your user ID, your name and your profile picture reference. Together with the access that Discord grants us, they are stored encrypted in a cookie in your browser, not in a database of this website. We use them only to show you your own level, rank, XP and achievements. {memberEditEnabled(process.env) && "When you change your profile here, our Discord bot saves the change exactly as if you had made it in Discord: as roles and as texts on your member card, which other members can see. Age and gender are optional. The same goes for events you join or leave here: the host and the other players see it in Discord. Requests go to our team as a private ticket or suggestion in Discord. "}The cookie ends when the sign-in expires or when you sign out. The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR).</p>
+          <p>Discord tells us your user ID, your names and your profile picture reference. Together with the access that Discord grants us, they are stored encrypted in a cookie in your browser, not in a database of this website. With them, our Discord bot shows you your own level, rank, XP and achievements. The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR). You can also remove our access in Discord under Settings, Authorized Apps.</p>
+        </>
+      )}
+
+      {memberEdit && (
+        <>
+          <h2>What you do in the member area</h2>
+          <p>Our Discord bot saves your choices as if you had made them in Discord. The legal basis is providing the features you use (Art. 6(1)(b) GDPR). For age group and gender, which are optional, it is your consent (Art. 6(1)(a) GDPR). You withdraw it by choosing “Prefer not to say”.</p>
+          <ul>
+            <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
+            <li>Events: the host and the other players see in Discord that you take part.</li>
+            <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
+            <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
+          </ul>
+
+          <h2>Member cards</h2>
+          <p>Signed-in members of our Discord can see member cards here: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page.</p>
         </>
       )}
 
       <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on this website only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
+      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2>Discord</h2>
-      <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies.</p>
+      <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
+
+      <h2 id="youtube">Our YouTube uploads</h2>
+      <p>With our internal app “GamerHQ YouTube” we upload our own videos to our own YouTube channel. The app uses YouTube API Services. Only the operator of GamerHQ connects a Google account to it. Visitors and members never do, and we receive no Google data about them.</p>
+      <ul>
+        <li>What the app accesses: only the permission to upload videos to our own channel. For each upload we store the video ID, the publishing date and whether it worked.</li>
+        <li>How we use it: only to publish our videos and to check that the upload worked. Not for advertising, not to train AI models.</li>
+        <li>Who receives it: nobody besides Google. We do not sell or share it.</li>
+        <li>How it is protected and deleted: the access key is stored encrypted on our own server, which only the operator can reach, and is sent only over encrypted connections. We delete it when the app is no longer used or the access is withdrawn. Backups that contain it are replaced after 14 days.</li>
+      </ul>
+      <p>The access can be withdrawn at any time in the <a href="https://myaccount.google.com/permissions" rel="noreferrer">Google security settings</a>. For YouTube, the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a> and the <a href="https://www.youtube.com/t/terms" rel="noreferrer">YouTube Terms of Service</a> apply. Write to the email address above with questions, complaints or a request for deletion.</p>
+
+      <h2>How long we keep data</h2>
+      <p>{memberLogin ? "This website itself stores nothing about you besides the cookies in your browser. What our Discord bot stores" : "This website itself stores nothing about you. What our Discord bot stores about members"} is kept while you are a member. When you leave the server, your card texts and your choices for this website are deleted. Requests stay as long as we need them to handle them. You can ask us to delete the rest at any time.</p>
 
       <h2>Your rights</h2>
-      <p>You can ask us for access to your data, for correction, deletion, restriction or a copy of it, and you can object to its use. Write to the email address above. You can also complain to a data protection authority, for example the one where you live.</p>
+      <p>You can ask us for access to your data, for correction, deletion, restriction or a copy of it, and you can withdraw a consent at any time for the future. <strong>You can object to any use that is based on our legitimate interest (Art. 21 GDPR).</strong> Write to the email address above. You can also complain to a data protection authority, for example the one where you live. You do not have to give us any data, but without the sign-in the member area does not work. We make no automated decisions about you.</p>
     </section>
   );
 }
