@@ -22,8 +22,8 @@ export default async function VotePage() {
       <MemberTabs current="vote" />
       {result.state === "ok" ? (
         <>
-          <h1>What should we play next?</h1>
-          <p>One vote per week. Our event team uses the winner to plan a game night.</p>
+          <h1>Game night vote</h1>
+          <p>Which game should we play at the next GamerHQ game night? The vote decides what our event team plans. You have one vote per week and can change it.</p>
           <VoteBox vote={result.vote} />
         </>
       ) : <MemberRefusal code={result.code} />}

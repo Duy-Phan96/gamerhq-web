@@ -31,6 +31,18 @@ export function parseCollection(body: unknown): Collection | null {
   };
 }
 
+/**
+ * How far a locked achievement is, ready to show. Without a count from the bot it is a single
+ * step that is still open. Voice time is counted in minutes but described in hours.
+ */
+export function stepsOf({ description, progress }: Pick<Achievement, "description" | "progress">): { current: number; target: number; unit: string } {
+  if (!progress) return { current: 0, target: 1, unit: "" };
+  const hours = Number(description.match(/([\d,]+) active hours/)?.[1].replaceAll(",", ""));
+  return hours * 60 === progress.target
+    ? { current: Math.floor(progress.current / 60), target: hours, unit: " hours" }
+    : { ...progress, unit: "" };
+}
+
 const share = ({ progress }: Achievement) => (progress ? progress.current / progress.target : 0);
 
 /** Locked ones first, the closest to done on top; then the unlocked ones. */

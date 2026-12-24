@@ -25,7 +25,7 @@ export function MemberTabs({ current }: { current: "home" | "profile" | "games" 
       <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
       <Link href="/me/games" prefetch={false} aria-current={current === "games" ? "page" : undefined}>Games</Link>
       <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
-      <Link href="/me/vote" prefetch={false} aria-current={current === "vote" ? "page" : undefined}>Vote</Link>
+      <Link href="/me/vote" prefetch={false} aria-current={current === "vote" ? "page" : undefined}>Game night<span> vote</span></Link>
       <Link href="/me/members" prefetch={false} aria-current={current === "members" ? "page" : undefined}>Members</Link>
       <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
       <Link href="/me/progress" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>

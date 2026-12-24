@@ -10,8 +10,12 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Every achievement has its own picture, in the gallery and on member cards, and every one in
+  the gallery has a progress bar. Voice achievements count in hours, like their description.
 - Phones and tablets get a menu button; before, half of the navigation and the sign-in were
   off-screen. Long names and labels no longer get cut off or overlap on member cards.
+- "Vote" in the member menu is now "Game night vote", and the page says what the vote decides.
+  `npm run check:site` also votes, changes the vote and takes it back.
 - The member menu takes two rows on a phone instead of three.
 - Laptop-sized windows keep more space at the left and right edge.
 - Shared links show a large preview picture. Search engines get `robots.txt`, a sitemap and
