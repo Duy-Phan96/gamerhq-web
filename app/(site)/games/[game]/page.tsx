@@ -13,7 +13,7 @@ const OPEN_EVENTS = 2;
 
 async function find(params: Props["params"]) {
   const { game: slug } = await params;
-  const games = gamesWithPage(await getGames());
+  const games = gamesWithPage(await getGames(), true);
   return { games, game: games.find((item) => item.slug === slug) };
 }
 

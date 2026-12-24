@@ -238,6 +238,19 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
+/** The mock bot has three games with enough members for a page, a fourth without. */
+async function checkGamePages(browser, origin, links) {
+  const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
+  const paths = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
+  if (paths.length !== 3) report("game pages", `the sitemap names ${paths.length} instead of 3`);
+  if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
+  await Promise.all(["phone", "desktop"].map(async (name) => {
+    const context = await browser.newContext({ viewport: SCREENS[name], colorScheme: name === "phone" ? "dark" : "light" });
+    for (const path of paths) links.push(...await checkPage(context, origin, path, name));
+    await context.close();
+  }));
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -279,6 +292,7 @@ try {
     }
     await context.close();
   }));
+  if (site.session) await checkGamePages(browser, site.origin, links);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);

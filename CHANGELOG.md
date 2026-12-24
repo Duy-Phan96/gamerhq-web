@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- New public pages for the most played games (`/games/<game>`): how many members play it, what else they play, the next
+  events and how to find a group. Only from 10 members on and without names, once the bot returns the numbers.
 - A shared `gamerhq.app/join` shows the GamerHQ picture and text instead of Discord's preview; people still go straight to Discord.
 - Search results say what a page is about: clearer titles and descriptions for the home page, games, events and `/vote`,
   and the home page tells search engines the name and logo of the website.
