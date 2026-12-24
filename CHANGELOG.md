@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- New page `/team`: casters, event managers and moderators apply on the website, like streamers.
 - Events and streamer cards show the spoken languages with flags, once the bot returns them.
 - New page `/streamers/apply`: streamers apply on the website after signing in with Discord. The
   sign-in leads back to the page, and the team answers in the same private chat as before.

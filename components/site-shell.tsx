@@ -40,6 +40,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/#play">How it works</Link>
           <Link href="/#ranks">Ranks</Link>
           <Link href="/#faq">FAQ</Link>
+          <Link href="/team" prefetch={false}>Join the team</Link>
           <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
           {readOperator(process.env) && (
             <>

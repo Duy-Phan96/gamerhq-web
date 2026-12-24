@@ -59,7 +59,11 @@ const ANSWERS = {
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
   "me/requests": {
-    eventRequests: true, applications: [{ position: "mod", label: "Moderator", question: "How would you help?" }, { position: "STREAMER_APPLICATION", label: "Streamer", question: "Where do you stream?" }],
+    eventRequests: true, applications: [
+      { position: "MODERATOR_APPLICATION", label: "Moderator", question: "How would you help or resolve a conflict?" },
+      { position: "EVENT_MANAGER_APPLICATION", label: "Event Manager", question: "What kind of events would you organize?" },
+      { position: "COMMENTATOR_APPLICATION", label: "Commentator", question: "Which games would you like to cast?" },
+      { position: "STREAMER_APPLICATION", label: "Streamer", question: "Where do you stream?" }],
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
@@ -87,9 +91,10 @@ function vote(choice) {
 function apply({ kind, fields }) {
   const names = ["position", "motivation", "contribution"];
   if (kind !== "application" || Object.keys(fields).length !== 3 || !names.every((name) => fields[name])) return undefined;
-  if (fields.position !== "STREAMER_APPLICATION" || Math.max(fields.motivation.length, fields.contribution.length) > 250) return undefined;
+  const type = ANSWERS["me/requests"].applications.find(({ position }) => position === fields.position)?.label;
+  if (!type || Math.max(fields.motivation.length, fields.contribution.length) > 250) return undefined;
   const url = "https://discord.com/channels/1/4";
-  ANSWERS["me/requests"].tickets.unshift({ type: "Streamer Application", subject: "Streamer Application", status: "OPEN", createdAt: at(0), url });
+  ANSWERS["me/requests"].tickets.unshift({ type: `${type} Application`, subject: `${type} Application`, status: "OPEN", createdAt: at(0), url });
   return { saved: true, existing: false, url };
 }
 const CHANGES = { "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };

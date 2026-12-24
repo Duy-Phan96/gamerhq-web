@@ -3,6 +3,7 @@ import test from "node:test";
 import { getMemberRequests, saveSection } from "../lib/member-profile.ts";
 import { chatLink, parseRequests, statusText } from "../lib/member-requests.ts";
 import { memberReturnPath } from "../lib/auth/return-path.ts";
+import { teamState } from "../lib/team-application.ts";
 import { LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
@@ -50,6 +51,18 @@ test("only an application the team still works on replaces the form", () => {
 });
 
 test("the sign-in returns only to known pages", () => {
-  assert.equal(memberReturnPath("/streamers/apply"), "/streamers/apply");
+  for (const page of ["/streamers/apply", "/team"]) assert.equal(memberReturnPath(page), page);
   for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x"]) assert.equal(memberReturnPath(other), "/me");
+});
+
+test("the team page offers open positions without a running application", () => {
+  const position = (key: string, label: string) => ({ position: `${key}_APPLICATION`, label, question: "?" });
+  const ticket = (type: string, status: string) => ({ type, subject: type, status, createdAt: "", url: null });
+  const state = teamState({
+    eventRequests: true, suggestions: [],
+    applications: [position("MODERATOR", "Moderator"), position("EVENT_MANAGER", "Event Manager"), position("STREAMER", "Streamer")],
+    tickets: [ticket("Moderator Application", "OPEN"), ticket("Event Manager Application", "CLOSED"), ticket("Streamer Application", "OPEN"), ticket("General Support", "OPEN")],
+  });
+  assert.deepEqual(state.running.map(({ type }) => type), ["Moderator Application"]);
+  assert.deepEqual(state.positions.map(({ label }) => label), ["Event Manager"]);
 });
