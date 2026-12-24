@@ -3,8 +3,8 @@ import { GameLibrary } from "../../../components/game-library";
 import { getGames } from "../../../lib/public-data";
 
 export const metadata = {
-  title: "Games",
-  description: "Search the GamerHQ game library and find people who play your games.",
+  title: "Find people to play your games with",
+  description: "Find people who play Minecraft, Valorant, League of Legends, Counter-Strike 2 and many more games. Search the GamerHQ library and meet them on Discord.",
   alternates: { canonical: "/games" },
 };
 

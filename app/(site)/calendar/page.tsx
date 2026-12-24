@@ -5,8 +5,8 @@ import { getEvents } from "../../../lib/public-data";
 import { memberEditEnabled } from "../../../lib/public-site";
 
 export const metadata = {
-  title: "Event calendar",
-  description: "All public GamerHQ events of the next two weeks, in your time zone.",
+  title: "Gaming events on Discord",
+  description: "Game nights and community events of the next two weeks, in your time zone. Pick one and join in on the GamerHQ Discord.",
   alternates: { canonical: "/calendar" },
 };
 

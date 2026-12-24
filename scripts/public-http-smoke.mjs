@@ -33,6 +33,9 @@ const join = await get("/join");
 if (invite !== "none") {
   assert.equal(join.status, 307);
   assert.equal(join.headers.get("location"), invite);
+  const preview = await get("/join", { headers: { "User-Agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)" } });
+  assert.equal(preview.status, 200);
+  assert.ok((await preview.text()).includes('property="og:title" content="Join GamerHQ on Discord"'));
 } else {
   assert.equal(join.status, 200);
   assert.ok((await join.text()).includes("The invite opens soon"));
