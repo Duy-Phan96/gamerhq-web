@@ -59,7 +59,7 @@ const ANSWERS = {
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
   "me/requests": {
-    eventRequests: true, applications: [{ position: "mod", label: "Moderator", question: "How would you help?" }],
+    eventRequests: true, applications: [{ position: "mod", label: "Moderator", question: "How would you help?" }, { position: "STREAMER_APPLICATION", label: "Streamer", question: "Where do you stream?" }],
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
@@ -83,16 +83,27 @@ function vote(choice) {
   state.own = choice;
 }
 
+/** Takes a streamer application with exactly the fields that the bot expects. */
+function apply({ kind, fields }) {
+  const names = ["position", "motivation", "contribution"];
+  if (kind !== "application" || Object.keys(fields).length !== 3 || !names.every((name) => fields[name])) return undefined;
+  if (fields.position !== "STREAMER_APPLICATION" || Math.max(fields.motivation.length, fields.contribution.length) > 250) return undefined;
+  const url = "https://discord.com/channels/1/4";
+  ANSWERS["me/requests"].tickets.unshift({ type: "Streamer Application", subject: "Streamer Application", status: "OPEN", createdAt: at(0), url });
+  return { saved: true, existing: false, url };
+}
+const CHANGES = { "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
+
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
   const server = createServer(async (request, response) => {
     const section = request.url.replace("/public/v1/", "");
-    if (request.method === "PUT" && section === "me/vote") {
-      let body = "";
-      for await (const part of request) body += part;
-      vote(JSON.parse(body).game);
+    let answer = request.method === "GET" ? ANSWERS[section] : undefined;
+    if (request.method === "PUT") {
+      let text = "";
+      for await (const part of request) text += part;
+      answer = CHANGES[section]?.(JSON.parse(text));
     }
-    const answer = request.method === "GET" || section === "me/vote" ? ANSWERS[section] : undefined;
     response.writeHead(answer ? 200 : 404, { "Content-Type": "application/json" });
     response.end(JSON.stringify(answer ?? { code: "gone" }));
   });

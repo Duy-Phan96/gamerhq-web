@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { getStreamers } from "../../../lib/public-data";
 
@@ -35,8 +36,8 @@ export default async function StreamersPage() {
         </div>
       )}
       <h2 className="how">Do you stream?</h2>
-      <p>Press Apply as Streamer in our Discord. Small channels are welcome.</p>
-      <a className="cta after" href="/join">Join us on Discord</a>
+      <p>Get your own slot and play with the community. Small channels are welcome.</p>
+      <Link className="cta after" href="/streamers/apply">Apply as a streamer</Link>
     </section>
   );
 }

@@ -60,14 +60,14 @@ export default async function HomePage() {
         <div className="lead">
           <h2>Climb from Bronze to Legend</h2>
           <p>
-            Being active earns XP. XP raises your level from 1 to 100, and your level
-            sets your rank. Bronze to Diamond each have four steps, IV to I.
+            Being active earns XP. XP raises your level, and your level sets your
+            rank. Bronze to Diamond each have four steps, IV to I.
           </p>
         </div>
         <ol className="stairs">
           {ranks.map((rank, i) => (
             <li key={rank.name} style={{ "--c": rank.color, "--n": i + 1 } as CSSProperties}>
-              <span><strong>{rank.name}</strong> Level {rank.level}{rank.level < 100 ? "+" : ""}</span>
+              <span><strong>{rank.name}</strong> Level {rank.level}+</span>
             </li>
           ))}
         </ol>
@@ -107,7 +107,7 @@ export default async function HomePage() {
           <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
         <ol className="path">
-          <li><h3>Apply</h3><p>Press Apply as Streamer in the server. Small channels are welcome.</p></li>
+          <li><h3>Apply</h3><p><Link className="textlink" href="/streamers/apply">Send your application</Link>. Small channels are welcome.</p></li>
           <li><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></li>
           <li><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></li>
         </ol>

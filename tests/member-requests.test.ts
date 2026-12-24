@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getMemberRequests, saveSection } from "../lib/member-profile.ts";
 import { chatLink, parseRequests, statusText } from "../lib/member-requests.ts";
+import { memberReturnPath } from "../lib/auth/return-path.ts";
+import { LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
 const url = "https://discord.com/channels/1/22";
@@ -33,4 +35,21 @@ test("requests use the member switch, unknown states stay readable", () => {
   assert.equal(publicSiteDecision("PUT", "/api/me/requests", true, true), "allow");
   assert.equal(statusText("WAITING_FOR_USER"), "Waiting for you");
   assert.equal(statusText("SOMETHING"), "Open");
+});
+
+test("a streamer application fits the bot's fields", () => {
+  assert.deepEqual(streamerFields(" twitch.tv/x ", "Rust", "Fun "), { position: STREAMER, motivation: "Fun", contribution: "twitch.tv/x\nRust" });
+  assert.ok(streamerFields("x".repeat(LIMITS.channel), "x".repeat(LIMITS.games), "").contribution.length <= 250);
+});
+
+test("only an application the team still works on replaces the form", () => {
+  const requests = (type: string, status: string) => ({ ...body, tickets: [{ ...body.tickets[0], type, status }] });
+  assert.equal(openApplication(requests("Streamer Application", "WAITING_FOR_USER"))?.url, url);
+  assert.equal(openApplication(requests("Streamer Application", "CLOSED")), undefined);
+  assert.equal(openApplication(requests("Moderator Application", "OPEN")), undefined);
+});
+
+test("the sign-in returns only to known pages", () => {
+  assert.equal(memberReturnPath("/streamers/apply"), "/streamers/apply");
+  for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x"]) assert.equal(memberReturnPath(other), "/me");
 });
