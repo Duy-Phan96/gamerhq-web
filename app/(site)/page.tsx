@@ -107,7 +107,7 @@ export default async function HomePage() {
           <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
         <ol className="path">
-          <li><h3>Apply</h3><p><Link className="textlink" href="/streamers/apply">Send your application</Link>. Small channels are welcome.</p></li>
+          <li><h3>Apply</h3><p><Link className="textlink" href="/streamers/apply">Send your application</Link>. Every streamer is welcome.</p></li>
           <li><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></li>
           <li><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></li>
         </ol>

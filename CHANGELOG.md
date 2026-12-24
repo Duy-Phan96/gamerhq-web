@@ -11,6 +11,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - My progress shows today's Dailies and the XP history, My GamerHQ how many Dailies are done, once the bot returns them.
+- The streamer pages invite every streamer and no longer mention the size of a channel.
 - New page `/team`: casters, event managers and moderators apply on the website, like streamers.
 - Events and streamer cards show the spoken languages with flags, once the bot returns them.
 - New page `/streamers/apply`: streamers apply on the website after signing in with Discord. The

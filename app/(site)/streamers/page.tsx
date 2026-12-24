@@ -38,7 +38,7 @@ export default async function StreamersPage() {
         </div>
       )}
       <h2 className="how">Do you stream?</h2>
-      <p>Get your own slot and play with the community. Small channels are welcome.</p>
+      <p>Come play with us and get your own slot. Every streamer is welcome.</p>
       <Link className="cta after" href="/streamers/apply">Apply as a streamer</Link>
     </section>
   );
