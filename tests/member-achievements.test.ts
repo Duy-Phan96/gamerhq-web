@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { pictureOf } from "../lib/achievement-pictures.ts";
-import { closestFirst, parseCollection, stepsOf } from "../lib/member-achievements.ts";
+import { closestFirst, lastUnlocked, nearlyDone, parseCollection, stepsOf } from "../lib/member-achievements.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
 const item = (name: string, more = {}) => ({ name, description: "", category: "Voice", unlocked: false, times: 0, progress: null, ...more });
@@ -11,6 +11,18 @@ test("the collection is checked before use", () => {
   assert.deepEqual(parseCollection(body)?.achievements.map(({ name, times, progress }) => [name, times, progress]), [["A", 2, null], ["B", 0, null]]);
   assert.equal(parseCollection({ ...body, earned: "1" }), null);
   assert.equal(parseCollection(null), null);
+});
+
+test("only a real date counts as the day of unlocking", () => {
+  const dates = ["2026-12-23T20:00:00Z", "soon", null].map((unlockedAt) => item("A", { unlocked: true, unlockedAt }));
+  assert.deepEqual(parseCollection({ total: 3, earned: 3, hidden: 0, achievements: dates })?.achievements.map((one) => one.unlockedAt), ["2026-12-23T20:00:00Z", undefined, undefined]);
+});
+
+test("the last unlocked and the nearly finished achievements are picked", () => {
+  const day = (name: string, unlockedAt?: string) => item(name, { unlocked: true, unlockedAt });
+  assert.deepEqual(lastUnlocked([day("Old", "2026-01-01T00:00:00Z"), day("No date"), item("Locked"), day("New", "2026-12-01T00:00:00Z")], 2).map(({ name }) => name), ["New", "Old"]);
+  const near = [item("Untouched", { progress: { current: 0, target: 5 } }), item("Near", { progress: { current: 4, target: 5 } }), item("Started", { progress: { current: 1, target: 5 } }), item("Uncounted")];
+  assert.deepEqual(nearlyDone(near, 3).map(({ name }) => name), ["Near", "Started"]);
 });
 
 test("the closest achievement comes first, unlocked ones last", () => {

@@ -14,7 +14,7 @@ has no database: the bot stays the only place that stores or changes community d
 
 | Path | What it shows | Data | Code |
 | --- | --- | --- | --- |
-| `/` | Landing page | Built in | `app/(site)/page.tsx`, `lib/site-content.ts` |
+| `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer) | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
 | `/join` | Redirects to the Discord invite | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
@@ -24,7 +24,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
-| `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |
+| `/me` | Home: rank, Dailies, last unlocked and nearly finished achievements, next events, invitations, players looking for a game, news, links to vote. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx`, `components/dashboard.tsx` |
 | `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
 | `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
 | `/me/streamer` | A streamer's own card, and whether the website shows it. Linked from the profile for members with the Streamer role | Bot, changes too | `components/streamer-card-editor.tsx`, `lib/member-streamer.ts` |

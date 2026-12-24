@@ -10,6 +10,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The home page shows how many people are online on the Discord server; the more, the more windows are lit. News moved up,
+  achievements stand next to the ranks, and the links to vote for the server are on the page and in the menu.
+- My GamerHQ opens with the rank, the Dailies, the last unlocked and the nearly finished achievements, then events,
+  players, news and the links to vote.
 - The game night vote (`/me/vote`) is gone. The page `/vote` for server lists stays.
 - The app API returns the owner's announcements for the News tab of the app.
 - The app API lets members change their own texts, games and platforms.

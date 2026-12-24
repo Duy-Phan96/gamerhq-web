@@ -50,3 +50,12 @@ const share = ({ progress }: Achievement) => (progress ? progress.current / prog
 /** Locked ones first, the closest to done on top; then the unlocked ones. */
 export const closestFirst = (items: Achievement[]) =>
   [...items].sort((a, b) => Number(a.unlocked) - Number(b.unlocked) || share(b) - share(a) || a.name.localeCompare(b.name));
+
+const day = ({ unlockedAt }: Achievement) => (unlockedAt ? Date.parse(unlockedAt) : 0);
+
+export const lastUnlocked = (items: Achievement[], most: number) =>
+  items.filter((item) => item.unlocked).sort((a, b) => day(b) - day(a)).slice(0, most);
+
+/** Started ones only: a bar at zero says nothing. */
+export const nearlyDone = (items: Achievement[], most: number) =>
+  closestFirst(items.filter((item) => !item.unlocked && share(item) > 0)).slice(0, most);

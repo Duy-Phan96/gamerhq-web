@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dailies } from "../lib/member-dailies";
-import { closestFirst, stepsOf, type Achievement, type Collection } from "../lib/member-achievements";
+import { lastUnlocked, nearlyDone, stepsOf, type Collection } from "../lib/member-achievements";
 import { AchievementArt } from "./achievement-art";
 
 const number = new Intl.NumberFormat("en-GB");
@@ -26,13 +26,10 @@ export function DailyWindows({ dailies: { tasks, bonus } }: { dailies: Dailies }
   );
 }
 
-const latest = (items: Achievement[]) =>
-  items.filter((item) => item.unlocked).sort((a, b) => Date.parse(b.unlockedAt ?? "") - Date.parse(a.unlockedAt ?? "") || 0);
-
 /** The last unlocked achievements and the ones that are nearly done. */
 export function AchievementShelf({ collection: { total, earned, achievements } }: { collection: Collection }) {
-  const unlocked = latest(achievements).slice(0, SHOWN);
-  const near = closestFirst(achievements).filter((item) => !item.unlocked && item.progress && item.progress.current > 0).slice(0, SHOWN);
+  const unlocked = lastUnlocked(achievements, SHOWN);
+  const near = nearlyDone(achievements, SHOWN);
   return (
     <section className="tile shelf">
       <header>

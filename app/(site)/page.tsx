@@ -2,12 +2,12 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AchievementArt } from "../../components/achievement-art";
-import { GoingOn } from "../../components/going-on";
 import { Houses } from "../../components/houses";
 import { Icon } from "../../components/icon";
+import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
 import { VoteBand } from "../../components/vote-band";
-import { getOnline, getPulse } from "../../lib/community-pulse";
+import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
 import { dailies, faq, games, ranks, showcase } from "../../lib/site-content";
 
@@ -16,7 +16,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function HomePage() {
   await connection();
   const now = new Date().getTime();
-  const [library, events, news, online, pulse] = await Promise.all([getGames(), getEvents(), getNews(), getOnline(), getPulse()]);
+  const [library, events, news, online] = await Promise.all([getGames(), getEvents(), getNews(), getOnline()]);
   return (
     <>
       <section className="hero-band">
@@ -27,7 +27,7 @@ export default async function HomePage() {
             GamerHQ is a gaming community on Discord. Pick what you play, meet people
             who play it too, and join them in voice or at the next event.
           </p>
-          {online && <p className="online"><i aria-hidden="true" />{online} people are online on our Discord right now</p>}
+          {online && <p className="online"><i aria-hidden="true" />{online} online on our Discord right now</p>}
           <div className="buttons">
             <a className="cta" href="/join">Join us on Discord</a>
             <a className="ghost" href="#play">See how it works</a>
@@ -36,7 +36,13 @@ export default async function HomePage() {
         <NextEvents events={(events ?? []).slice(0, 3)} now={now} />
       </section>
 
-      <GoingOn news={news ?? []} pulse={pulse} />
+      {news && news.length > 0 && (
+        <section className="band now-on" id="news">
+          <h2>What is going on at GamerHQ</h2>
+          <NewsList news={news} most={3} />
+          <Link className="more" href="/news">All news</Link>
+        </section>
+      )}
 
       <section className="band play" id="play">
         <div className="lead">

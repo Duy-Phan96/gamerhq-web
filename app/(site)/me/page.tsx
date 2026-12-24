@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AchievementShelf, DailyWindows } from "../../../components/dashboard";
 import { EventList } from "../../../components/event-list";
-import { LocalTime } from "../../../components/local-time";
 import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../components/member-area";
+import { NewsList } from "../../../components/news-list";
 import { EarnedList, Standing, XpSources } from "../../../components/progress-view";
 import { VoteBand } from "../../../components/vote-band";
 import { getSession } from "../../../lib/auth/session";
@@ -79,11 +79,9 @@ async function Home({ token, progress }: { token: string; progress: ProgressResu
         </section>
       </div>
       {news && news.length > 0 && (
-        <section className="fresh">
+        <section className="own-news">
           <h2>News</h2>
-          <ul>{news.slice(0, 2).map(({ id, title, publishedAt }) => (
-            <li key={id}><LocalTime at={publishedAt} format="day" /><Link href={`/news#${id}`}>{title}</Link></li>
-          ))}</ul>
+          <NewsList news={news} most={2} />
         </section>
       )}
       <VoteBand title="Help more players find us" text="Vote for GamerHQ on the Discord server lists." />
