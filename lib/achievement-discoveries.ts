@@ -1,14 +1,13 @@
-/** Server-only: which hidden achievements members have found. Never how to get one. */
-import { apiLoader, cached, CONSENT_STALE_MS } from "./public-data.ts";
+/** Server-only: which hidden achievements have been found, and how many members have them. Never how to get one. */
+import { percentOf } from "./member-achievements.ts";
+import { apiLoader, cached } from "./public-data.ts";
 
-/** Without a name the member did not agree to appear, or left the server. */
-export type Finder = { name: string | null; date: string };
-export type Discovery = { name: string; xp: number; members: number; finders: [Finder, ...Finder[]] };
+export type Discovery = { name: string; xp: number; percent: number };
 export type Discoveries = { total: number; hidden: number; discovered: number; discoveries: Discovery[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 
+/** The rarest first. */
 export function parseDiscoveries(body: unknown): Discoveries | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
   const data = body as any;
@@ -17,16 +16,14 @@ export function parseDiscoveries(body: unknown): Discoveries | null {
     total: data.total, hidden: data.hidden, discovered: data.discovered,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
     discoveries: data.discoveries.flatMap((item: any): Discovery[] => {
-      if (typeof item?.name !== "string" || !count(item.xp) || !count(item.members) || !Array.isArray(item.finders)) return [];
-      const [first, ...others]: Finder[] = item.finders.filter((finder: Partial<Finder> | null) => isDay(finder?.date))
-        .map(({ name, date }: Finder) => ({ name: typeof name === "string" ? name : null, date }));
-      return first ? [{ name: item.name, xp: item.xp, members: item.members, finders: [first, ...others] }] : [];
-    }),
+      const percent = percentOf(item?.percent);
+      return typeof item?.name === "string" && count(item.xp) && percent !== undefined ? [{ name: item.name, xp: item.xp, percent }] : [];
+    }).sort((a: Discovery, b: Discovery) => a.percent - b.percent || a.name.localeCompare(b.name)),
   };
 }
 
-/** null while the bot is older or does not answer. Expires early, because a member can take the name back. */
+/** null while the bot is older or does not answer. */
 export const getDiscoveries = cached(async () => {
   const load = apiLoader({ url: process.env.GAMERHQ_PUBLIC_API_URL, secret: process.env.GAMERHQ_PUBLIC_API_SECRET });
   return load ? parseDiscoveries(await load("/public/v1/achievements")) : null;
-}, undefined, CONSENT_STALE_MS);
+});

@@ -7,11 +7,17 @@ export type Achievement = {
   times: number;
   progress: { current: number; target: number } | null;
   unlockedAt?: string;
+  /** Share of members who have it. Missing while the bot is older. */
+  percent?: number;
 };
-/** `nameVisible`: whether the public list of hidden achievements shows the member's name. Missing while the bot is older. */
-export type Collection = { total: number; earned: number; hidden: number; nameVisible?: boolean; achievements: Achievement[] };
+export type Collection = { total: number; earned: number; hidden: number; achievements: Achievement[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** A share of members from 0 to 100, or undefined. */
+export const percentOf = (value: unknown) => (typeof value === "number" && value >= 0 && value <= 100 ? value : undefined);
+const oneDecimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+export const shareText = (percent: number) => (percent > 0 && percent < 0.1 ? "Less than 0.1%" : `${oneDecimal.format(percent)}%`);
 
 export function parseCollection(body: unknown): Collection | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
@@ -19,7 +25,6 @@ export function parseCollection(body: unknown): Collection | null {
   if (![data?.total, data?.earned, data?.hidden].every(count) || !Array.isArray(data.achievements)) return null;
   return {
     total: data.total, earned: data.earned, hidden: data.hidden,
-    ...(typeof data.nameVisible === "boolean" && { nameVisible: data.nameVisible }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
     achievements: data.achievements.filter((item: any) => typeof item?.name === "string" && typeof item.unlocked === "boolean")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
@@ -29,6 +34,7 @@ export function parseCollection(body: unknown): Collection | null {
         category: typeof item.category === "string" ? item.category : "General",
         times: count(item.times) ? item.times : 0,
         unlockedAt: typeof item.unlockedAt === "string" && !Number.isNaN(Date.parse(item.unlockedAt)) ? item.unlockedAt : undefined,
+        percent: percentOf(item.percent),
         progress: count(item.progress?.current) && count(item.progress?.target) && item.progress.target > 0
           ? { current: item.progress.current, target: item.progress.target } : null,
       })),

@@ -1,8 +1,8 @@
 import type { Achievement, Collection } from "../lib/member-achievements";
-import { closestFirst, stepsOf } from "../lib/member-achievements";
+import { closestFirst, shareText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
-import { NameVisibility } from "./name-visibility";
+import { LocalTime } from "./local-time";
 
 const number = new Intl.NumberFormat("en-GB");
 
@@ -64,21 +64,20 @@ function State({ item }: { item: Achievement }) {
     <>
       <progress value={item.unlocked ? raw.target : Math.min(raw.current, raw.target)} max={raw.target} aria-label={`Progress for ${item.name}`} />
       <p className="state">
-        {item.unlocked ? `Unlocked${item.times > 1 ? ` ×${number.format(item.times)}` : ""}` : `${number.format(current)} of ${number.format(target)}${unit}`}
+        {item.unlocked ? <>Unlocked{item.unlockedAt && <> <LocalTime at={item.unlockedAt} format="stamp" /></>}{item.times > 1 && `, ×${number.format(item.times)}`}</> : `${number.format(current)} of ${number.format(target)}${unit}`}
       </p>
     </>
   );
 }
 
 export function Gallery({ collection }: { collection: Collection }) {
-  const { total, earned, hidden, nameVisible, achievements } = collection;
+  const { total, earned, hidden, achievements } = collection;
   const categories = [...new Set(achievements.map((item) => item.category))].sort();
   return (
     <div className="gallery">
       <h2>Achievements</h2>
       <p>You have {number.format(earned)} of {number.format(total)}.
         {hidden > 0 && ` ${number.format(hidden)} hidden ${hidden === 1 ? "one is" : "ones are"} still waiting for you.`}</p>
-      {nameVisible !== undefined && <NameVisibility visible={nameVisible} />}
       {categories.map((category) => (
         <section key={category}>
           <h3>{category}</h3>
@@ -89,6 +88,7 @@ export function Gallery({ collection }: { collection: Collection }) {
                 <h4>{item.name}</h4>
                 {item.description && <p>{item.description}</p>}
                 <State item={item} />
+                {item.percent !== undefined && <p className="rarity">{shareText(item.percent)} of members have it</p>}
               </li>
             ))}
           </ul>

@@ -20,7 +20,7 @@ const cards = NAMES.map((name, i) => ({
 const choices = (...labels) => labels.map((label, i) => ({ key: label.toLowerCase(), label, selected: i === 0 }));
 const achievements = Array.from({ length: 24 }, (_, i) => ({
   name: `Achievement with a longer name ${i + 1}`, unlockedAt: i % 4 === 0 ? at(-i * 24) : null, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
-  unlocked: i % 4 === 0, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
+  unlocked: i % 4 === 0, percent: i * 1.7, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
 // Every picture once: a few locked ones, with and without a count.
 const pictures = readFileSync(new URL("../lib/achievement-pictures.ts", import.meta.url), "utf8").split("] as const")[0].match(/"[a-z-]+"/g)
@@ -42,9 +42,9 @@ const ANSWERS = {
   achievements: {
     total: 60, hidden: 24, discovered: 3,
     discoveries: [
-      { name: "A hidden achievement with a longer name", emoji: "🌙", xp: 100, members: 14, finders: Array.from({ length: 10 }, (_, i) => ({ name: i % 2 ? NAMES[i % NAMES.length] : null, date: "2026-12-26" })) },
-      { name: "Paper Crown", emoji: "👑", xp: 25, members: 2, finders: [{ name: NAMES[4], date: "2026-12-25" }, { name: null, date: "2026-12-26" }] },
-      { name: "Second Moon", emoji: "🌙", xp: 25, members: 1, finders: [{ name: null, date: "2026-12-24" }] },
+      { name: "A hidden achievement with a longer name", xp: 100, percent: 0.4 },
+      { name: "Paper Crown", xp: 25, percent: 3.4 },
+      { name: "Second Moon", xp: 25, percent: 12 },
     ],
   },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
@@ -80,7 +80,7 @@ const ANSWERS = {
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
-  "me/achievements": { total: 58, earned: 33, hidden: 6, nameVisible: false, achievements },
+  "me/achievements": { total: 58, earned: 33, hidden: 6, achievements },
   "me/dailies": {
     resetAt: at(9), bonus: { xp: 10, done: false },
     tasks: [
@@ -129,13 +129,7 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
-function showName({ visible }) {
-  if (typeof visible !== "boolean") return undefined;
-  ANSWERS["me/achievements"].nameVisible = visible;
-  return { saved: true };
-}
 const CHANGES = {
-  "me/achievement-name": showName,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 /** Starts on a free local port and returns its address. */

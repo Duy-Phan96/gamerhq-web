@@ -1,41 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { getDiscoveries, type Discovery } from "../../../lib/achievement-discoveries";
+import { getDiscoveries } from "../../../lib/achievement-discoveries";
+import { shareText } from "../../../lib/member-achievements";
 import { memberEditEnabled } from "../../../lib/public-site";
 
 export const metadata = {
   title: "Hidden achievements",
-  description: "The hidden achievements of GamerHQ: how many there are, which ones have been found, by whom and when.",
+  description: "The hidden achievements of GamerHQ: how many there are, which ones have been found, and how rare they are.",
   alternates: { canonical: "/achievements" },
 };
-
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-/** A day without a time, on one line. */
-const show = (date: string) => day.format(new Date(date)).replaceAll(" ", "\u00a0");
-const members = (count: number) => (count === 1 ? "1 member" : `${count} members`);
-
-function Found({ item: { name, xp, members: found, finders: [first, ...others] } }: { item: Discovery }) {
-  const unlisted = found - 1 - others.length;
-  return (
-    <li>
-      <i aria-hidden="true" />
-      <div>
-        <h3>{name}</h3>
-        <p>First found by <strong>{first.name ?? "Anonymous"}</strong> on {show(first.date)}</p>
-        {others.length > 0 && (
-          <details>
-            <summary>{found === 2 ? "1 more member" : `${found - 1} more members`}</summary>
-            <ol>
-              {others.map((finder, index) => <li key={index}><span>{finder.name ?? "Anonymous"}</span><span>{show(finder.date)}</span></li>)}
-              {unlisted > 0 && <li>And {unlisted} more</li>}
-            </ol>
-          </details>
-        )}
-      </div>
-      <p className="worth">{xp} XP<span>{members(found)}</span></p>
-    </li>
-  );
-}
 
 export default async function AchievementsPage() {
   await connection();
@@ -59,7 +32,7 @@ export default async function AchievementsPage() {
       <div className="hunt">
         <div>
           <h1>Hidden achievements</h1>
-          <p>GamerHQ has {total} achievements, and {hidden} of them are hidden. See which ones have been found, who found them first, and when.</p>
+          <p>GamerHQ has {total} achievements, and {hidden} of them are hidden. See which ones have been found, and how rare they are.</p>
           <p>How to get them stays a secret.</p>
         </div>
         <div className="lights">
@@ -69,9 +42,21 @@ export default async function AchievementsPage() {
         </div>
       </div>
 
-      <h2 className="how">Found so far</h2>
+      <h2 className="how">Found so far, the rarest first</h2>
       <ul className="finds">
-        {discoveries.map((item) => <Found key={item.name} item={item} />)}
+        {discoveries.map(({ name, xp, percent }) => (
+          <li key={name}>
+            <i aria-hidden="true" />
+            <div>
+              <h3>{name}</h3>
+              <p>{xp} XP</p>
+            </div>
+            <div className="share">
+              <progress value={percent} max={100} aria-label={`Members who have ${name}`} />
+              <p><strong>{shareText(percent)}</strong> of members</p>
+            </div>
+          </li>
+        ))}
         {left > 0 && (
           <li className="secret">
             <i aria-hidden="true" />
@@ -82,11 +67,7 @@ export default async function AchievementsPage() {
           </li>
         )}
       </ul>
-
-      <h2 className="how">Whose names are shown?</h2>
-      {memberEditEnabled(process.env)
-        ? <p>Only members who chose it. Everyone else is listed as Anonymous. Members can switch their name on or off in <Link className="textlink" href="/me/progress" prefetch={false}>their progress</Link>, or in our Discord under My Achievements.</p>
-        : <p>Only members who chose it. Everyone else is listed as Anonymous. Members can switch their name on or off in our Discord under My Achievements.</p>}
+      {memberEditEnabled(process.env) && <p className="zone">You are a member? See yours in <Link className="textlink" href="/me/progress" prefetch={false}>your progress</Link>.</p>}
       <a className="cta after" href="/join">Join us on Discord</a>
     </section>
   );

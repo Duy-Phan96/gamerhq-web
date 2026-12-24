@@ -10,8 +10,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
-- New page `/achievements`: how many hidden achievements there are, which ones have been found, by whom and when, once the
-  bot returns them. Members are Anonymous until they switch their name on in their progress.
+- New page `/achievements`: how many hidden achievements there are, which ones have been found and how many percent of the
+  members have them, once the bot returns them. My progress shows it for every
+  achievement, and the member's own unlock date and time.
 - The home page shows the most chosen games and the totals of the last seven days, once the bot returns them.
 - The home page shows how many people are online on the Discord server; the more, the more windows are lit. News moved up,
   achievements stand next to the ranks, and the links to vote for the server are on the page and in the menu.

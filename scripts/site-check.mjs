@@ -238,23 +238,6 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
-/** The name in the public list of hidden achievements is off until the member switches it on. */
-async function checkName(context, origin) {
-  const page = await context.newPage();
-  try {
-    await page.goto(`${origin}/me/progress`);
-    await page.getByText("shows you as Anonymous").waitFor();
-    await page.getByRole("button", { name: "Show my name" }).click();
-    await page.getByRole("button", { name: "Hide my name" }).waitFor();
-    await page.reload();
-    await page.getByRole("button", { name: "Hide my name" }).click();
-    await page.getByRole("button", { name: "Show my name" }).waitFor();
-  } catch (error) {
-    report("name switch", error.message.split("\n")[0]);
-  }
-  await page.close();
-}
-
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -300,7 +283,6 @@ try {
     await checkApplication(context, site.origin);
     await checkHistory(context, site.origin);
     await checkStreamerCard(context, site.origin);
-    await checkName(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

@@ -21,7 +21,7 @@ export type Game = { name: string; tags: string[] };
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
 /** Short, so someone who withdraws disappears even while the bot is unreachable. */
-export const CONSENT_STALE_MS = 5 * 60_000;
+const CONSENT_STALE_MS = 5 * 60_000;
 const TIMEOUT_MS = 4_000;
 
 type Settings = { url?: string; secret?: string };
