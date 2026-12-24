@@ -33,10 +33,14 @@
 }
 html:has(.site) body { background: var(--surface); }
 
+/* A system font as wide as ours, shown until ours is loaded, so that no line breaks differently. */
+@font-face { font-family: "Figtree Fallback"; font-weight: 300 500; src: local("Arial"), local("Liberation Sans"); size-adjust: 98%; }
+@font-face { font-family: "Figtree Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 95%; }
+
 /* Shape, type and spacing */
 .site {
   --corner-s: 8px; --corner-m: 12px; --corner-l: 16px; --corner-xl: 28px; --corner-full: 999px;
-  --font: "Figtree Variable", system-ui, sans-serif;
+  --font: "Figtree Variable", "Figtree Fallback", system-ui, sans-serif;
   --gutter: max(clamp(16px, 3vw, 40px), calc((100vw - 1200px) / 2));
   --top: 64px;
   --bar: 0px; /* height of the navigation bar at the bottom of a phone */
@@ -91,6 +95,7 @@ html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padd
 .site .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 24px; min-height: var(--top); padding: 8px var(--gutter); background: var(--surface); border-bottom: 1px solid var(--outline-variant); }
 .site .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; letter-spacing: -.01em; }
 .site .logo img { flex: none; }
+.site .top a { white-space: nowrap; }
 .site .menu { margin-left: auto; }
 .site .menu button { display: none; }
 .site .top nav { display: flex; gap: 4px; }

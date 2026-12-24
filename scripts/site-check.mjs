@@ -58,8 +58,16 @@ async function checkPage(context, origin, path, name) {
   page.on("console", (message) => { if (message.type() === "error") report(where, `browser error: ${message.text()}`); });
   page.on("response", (response) => { bytes += Number(response.headers()["content-length"] ?? 0); });
   await page.addInitScript(() => {
-    window.siteCheck = { shift: 0, paint: 0 };
-    new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.siteCheck.shift += entry.value; })
+    window.siteCheck = { shift: 0, moved: [], paint: 0 };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.hadRecentInput) continue;
+        window.siteCheck.shift += entry.value;
+        for (const { node, previousRect: from, currentRect: to } of entry.sources) {
+          window.siteCheck.moved.push(`${node?.className || node?.nodeName} ${Math.round(from.x)},${Math.round(from.y)} to ${Math.round(to.x)},${Math.round(to.y)}`);
+        }
+      }
+    })
       .observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver((list) => { window.siteCheck.paint = list.getEntries().at(-1).startTime; })
       .observe({ type: "largest-contentful-paint", buffered: true });
@@ -91,7 +99,7 @@ async function checkPage(context, origin, path, name) {
   if (found.outside) report(where, "the header does not fit");
   if (found.headings !== 1) report(where, `has ${found.headings} main headings`);
   if (!found.title.includes("GamerHQ")) report(where, "has no proper title");
-  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)})`);
+  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)}): ${found.moved.slice(0, 5).join("; ")}`);
   if (found.paint > MAX_PAINT_MS) report(where, `shows its main content after ${Math.round(found.paint)} ms`);
   if (bytes > MAX_KB * 1024) report(where, `loads ${Math.round(bytes / 1024)} KB`);
   for (const barrier of found.barriers) report(where, `accessibility: ${barrier}`);
