@@ -28,7 +28,8 @@ export function parseInline(text: string): Inline[] {
 export function parseNewsText(markdown: string): Block[] {
   const blocks: Block[] = [];
   let open: "paragraph" | "list" | null = null;
-  for (const raw of markdown.split("\n")) {
+  // An old announcement still holds {channel-name}, the bot's placeholder for a channel.
+  for (const raw of markdown.replace(/\{([a-z0-9]+(?:-[a-z0-9]+)*)\}/g, "#$1").split("\n")) {
     const line = raw.replace(/^>\s?/, "").trim();
     if (!line) { open = null; continue; }
     const heading = line.match(/^#{1,3}\s+(.+)/)?.[1];
