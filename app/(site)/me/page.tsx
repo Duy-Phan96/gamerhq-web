@@ -5,7 +5,7 @@ import { EventList } from "../../../components/event-list";
 import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../components/member-area";
 import { EarnedList, Standing, XpSources } from "../../../components/progress-view";
 import { getSession } from "../../../lib/auth/session";
-import { getMemberCards, getMemberEvents } from "../../../lib/member-profile";
+import { getDailies, getMemberCards, getMemberEvents } from "../../../lib/member-profile";
 import { getProgress, type ProgressResult } from "../../../lib/member-progress";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
@@ -21,7 +21,7 @@ function Unavailable() {
 /** Events, invitations, players and progress at a glance. Each part can fail on its own. */
 async function Home({ token, progress }: { token: string; progress: ProgressResult }) {
   const now = new Date().getTime();
-  const [events, members] = await Promise.all([getMemberEvents(token), getMemberCards(token)]);
+  const [events, members, dailies] = await Promise.all([getMemberEvents(token), getMemberCards(token), getDailies(token)]);
   // The bot checks the current membership for these pages, for example a timeout.
   if (events.state === "refused" && members.state === "refused" && events.code !== "unavailable") {
     return <MemberRefusal code={events.code} />;
@@ -35,6 +35,7 @@ async function Home({ token, progress }: { token: string; progress: ProgressResu
   return (
     <>
       {progress.state === "ok" ? <Standing progress={progress.progress} /> : <p>Your progress is not available right now. Your XP is safe.</p>}
+      {dailies && <p>Today&apos;s Dailies: {dailies.tasks.filter((task) => task.done).length} of {dailies.tasks.length} done.</p>}
       <p><Link className="textlink" href="/me/progress" prefetch={false}>See your XP and achievements</Link></p>
       {invitations > 0 && (
         <p className="now"><Link href="/me/events" prefetch={false}>{invitations === 1 ? "You have an invitation to an event" : `You have ${invitations} invitations to events`}</Link></p>

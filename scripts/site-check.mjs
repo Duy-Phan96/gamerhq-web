@@ -229,6 +229,21 @@ async function checkApplication(context, origin) {
   await page.close();
 }
 
+/** The XP history has more than one page. */
+async function checkHistory(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/progress`);
+    await page.getByRole("link", { name: "Older" }).click();
+    await page.locator("#recent-xp li", { hasText: "Chat" }).waitFor();
+    await page.getByRole("link", { name: "Newer" }).click();
+    await page.locator("#recent-xp li", { hasText: "Voice" }).first().waitFor();
+  } catch (error) {
+    report("XP history", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -273,6 +288,7 @@ try {
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
     await checkVote(context, site.origin);
     await checkApplication(context, site.origin);
+    await checkHistory(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

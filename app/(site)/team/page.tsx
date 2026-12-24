@@ -23,12 +23,13 @@ export default async function TeamPage() {
       <h2 className="how">Apply</h2>
       <ApplicationSteps path="/team" button="the button of your position">
         {(requests) => {
-          const { running, positions } = teamState(requests);
+          const { running, positions, paused } = teamState(requests);
           return (
             <>
               {running.map((ticket) => <RunningApplication key={ticket.createdAt} ticket={ticket} what={`Your ${ticket.type}`} />)}
               {positions.length ? <p>The team reads your application and answers in a private chat in our Discord.</p>
                 : !running.length && <p>All positions are filled right now. Please look in again later.</p>}
+              {positions.length > 0 && paused.length > 0 && <p className="zone">Not open right now: {paused.join(", ")}.</p>}
               <TeamForm positions={positions} />
             </>
           );

@@ -35,7 +35,7 @@ export default async function PrivacyPage() {
       {memberLogin && (
         <>
           <h2>When you sign in with Discord</h2>
-          <p>Discord tells us your user ID, your names and your profile picture reference. Together with the access that Discord grants us, they are stored encrypted in a cookie in your browser, not in a database of this website. With them, our Discord bot shows you your own level, rank, XP and achievements. The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR). You can also remove our access in Discord under Settings, Authorized Apps.</p>
+          <p>Discord tells us your user ID, your names and your profile picture reference. Together with the access that Discord grants us, they are stored encrypted in a cookie in your browser, not in a database of this website. With them, our Discord bot shows you your own level, rank, XP and achievements, your Dailies and when you earned XP. The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR). You can also remove our access in Discord under Settings, Authorized Apps.</p>
         </>
       )}
 

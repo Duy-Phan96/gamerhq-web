@@ -348,6 +348,16 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .stats li span { flex: none; max-width: 55%; text-align: right; color: var(--on-surface-variant); }
 .site .stats li .now { margin: 0; color: var(--on-tertiary-container); }
 .site .facts dd { white-space: pre-line; overflow-wrap: anywhere; }
+.site .stats :is(.dailies, .history) li { align-items: center; }
+.site .stats :is(.dailies, .history) li div { flex: 1; min-width: 0; }
+.site .stats :is(.dailies, .history) h3 { font-size: 16px; }
+.site .stats :is(.dailies, .history) li p { margin: 2px 0 0; font-size: 14px; }
+.site .stats :is(.dailies, .history) li span { font-variant-numeric: tabular-nums; font-weight: 600; }
+.site .stats .dailies progress { height: 6px; margin: 8px 0 4px; }
+.site .stats .dailies .done { color: var(--primary); }
+.site .history { scroll-margin-top: 88px; }
+.site .pager { display: flex; gap: 24px; margin-top: 12px; }
+.site .pager a { padding: 8px 0; }
 .site .dates a, .site .stats li a { font-weight: 600; overflow-wrap: anywhere; }
 .site .dates a:hover, .site .stats li a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .dates p { margin: 2px 0 0; font-size: 15px; }

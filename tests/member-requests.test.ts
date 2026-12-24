@@ -65,4 +65,5 @@ test("the team page offers open positions without a running application", () => 
   });
   assert.deepEqual(state.running.map(({ type }) => type), ["Moderator Application"]);
   assert.deepEqual(state.positions.map(({ label }) => label), ["Event Manager"]);
+  assert.deepEqual(state.paused, ["Caster"]);
 });

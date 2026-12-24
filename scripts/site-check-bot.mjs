@@ -68,6 +68,17 @@ const ANSWERS = {
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
   "me/achievements": { total: 58, earned: 33, hidden: 6, achievements },
+  "me/dailies": {
+    resetAt: at(9), bonus: { xp: 10, done: false },
+    tasks: [
+      { key: "react", label: "React to a post", value: 1, goal: 1, unit: "", done: true, xp: 10 },
+      { key: "messages", label: "Write 10 messages", value: 4, goal: 10, unit: "", done: false, xp: 10 },
+      { key: "hobbies", label: "Post something in #hobbies", value: 0, goal: 1, unit: "", done: false, xp: 10 },
+      { key: "voice", label: "Spend 30 minutes in voice", value: 12, goal: 30, unit: "min", done: false, xp: 10 },
+    ],
+  },
+  "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
+  "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
   "me/vote": {
     endsAt: at(70), own: "2", games: games.slice(0, 40).map(({ id, name }, i) => ({ id, name, votes: i < 5 ? 5 - i : 0 })),
     last: { games: [games[7].name], votes: 9 },

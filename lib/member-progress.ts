@@ -16,6 +16,9 @@ export type ProgressResult =
 const count = (value: unknown) => (Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : null);
 const list = (value: unknown) => (Array.isArray(value) ? value : []);
 
+/** The bot starts its labels with an emoji. The website has its own icons. */
+export const plainLabel = (label: string) => label.replace(/^[^\p{L}\p{N}]+/u, "") || label;
+
 export function parseProgress(body: unknown): ProgressResult {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field below
   const data = body as any;
@@ -35,8 +38,7 @@ export function parseProgress(body: unknown): ProgressResult {
       rank: typeof data.rank?.name === "string" ? data.rank.name : null,
       nextRank: typeof next?.name === "string" && count(next.level) !== null ? { name: next.name, level: next.level } : null,
       sources: list(data.sources).filter((item) => typeof item?.label === "string" && count(item.xp) !== null)
-        // The bot starts its labels with an emoji. The website has its own icons.
-        .map(({ label, xp }) => ({ label: label.replace(/^[^\p{L}\p{N}]+/u, "") || label, xp })),
+        .map(({ label, xp }) => ({ label: plainLabel(label), xp })),
       achievements: list(data.achievements).filter((item) => typeof item?.name === "string" && count(item.times) !== null),
     },
   };
