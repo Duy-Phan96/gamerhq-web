@@ -13,6 +13,7 @@ test("announcement Markdown becomes headings, paragraphs and lists", () => {
     { kind: "paragraph", lines: [[text("quote")]] },
   ]);
   assert.deepEqual(parseNewsText(""), []);
+  assert.deepEqual(parseNewsText("{event-announcements}, {a b}"), [{ kind: "paragraph", lines: [[text("#event-announcements, {a b}")]] }]);
 });
 
 test("only https links become links, everything else stays text", () => {
