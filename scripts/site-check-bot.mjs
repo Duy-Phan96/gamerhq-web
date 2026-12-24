@@ -81,6 +81,10 @@ const ANSWERS = {
       { key: "voice", label: "Spend 30 minutes in voice", value: 12, goal: 30, unit: "min", done: false, xp: 10 },
     ],
   },
+  "me/streamer-card": {
+    streamer: true, visible: false, ready: true, card: null, limits: { link: 200, games: 100, when: 100, about: 300, languages: 2 },
+    languages: [{ code: "en", name: "English" }, { code: "de", name: "German" }],
+  },
   "me/legends": {
     rank: { name: "Legend", level: 100 }, level: 13, place: 2,
     entries: Array.from({ length: 100 }, (_, i) => ({ place: i + 1, name: i === 3 ? null : NAMES[i % NAMES.length], level: 200 - i, isMe: i === 1 })),
@@ -116,7 +120,20 @@ function apply({ kind, fields }) {
   ANSWERS["me/requests"].tickets.unshift({ type: `${type} Application`, subject: `${type} Application`, status: "OPEN", createdAt: at(0), url });
   return { saved: true, existing: false, url };
 }
-const CHANGES = { "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
+/** Like the bot: every field, and showing the card is a separate choice. */
+function saveCard(card) {
+  if (Object.keys(card).sort().join() !== "about,games,languages,link,when" || !card.link.startsWith("https://") || !card.languages.length) return undefined;
+  const url = "https://discord.com/channels/1/5/6";
+  ANSWERS["me/streamer-card"].card = { ...card, url };
+  return { saved: true, url };
+}
+function showCard({ visible }) {
+  ANSWERS["me/streamer-card"].visible = visible;
+  return { saved: true };
+}
+const CHANGES = {
+  "me/streamer-card": saveCard, "me/streamer-card-visible": showCard,
+  "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {

@@ -27,6 +27,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |
 | `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
 | `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
+| `/me/streamer` | A streamer's own card, and whether the website shows it. Linked from the profile for members with the Streamer role | Bot, changes too | `components/streamer-card-editor.tsx`, `lib/member-streamer.ts` |
 | `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
 | `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
@@ -49,7 +50,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | --- | --- | --- |
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
-| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/vote` |
+| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer`, `/me/vote` |
 | `GAMERHQ_APP_API_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | `/api/app/v1` for the mobile app, see [app API](app-api.md) |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both
