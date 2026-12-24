@@ -60,14 +60,14 @@ export default async function HomePage() {
         <div className="lead">
           <h2>Climb from Bronze to Legend</h2>
           <p>
-            Being active earns XP. XP raises your level from 1 to 100, and your level
-            sets your rank. Bronze to Diamond each have four steps, IV to I.
+            Being active earns XP. XP raises your level, and your level sets your
+            rank. Bronze to Diamond each have four steps, IV to I.
           </p>
         </div>
         <ol className="stairs">
           {ranks.map((rank, i) => (
             <li key={rank.name} style={{ "--c": rank.color, "--n": i + 1 } as CSSProperties}>
-              <span><strong>{rank.name}</strong> Level {rank.level}{rank.level < 100 ? "+" : ""}</span>
+              <span><strong>{rank.name}</strong> Level {rank.level}+</span>
             </li>
           ))}
         </ol>

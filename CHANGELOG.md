@@ -12,6 +12,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - New page `/streamers/apply`: streamers apply on the website after signing in with Discord. The
   sign-in leads back to the page, and the team answers in the same private chat as before.
+- The home page no longer names level 100 as the end: since the bot's RC57 there is no level cap.
 - New GamerHQ brand: the house with headphones and a lit window as logo, app icon and share picture,
   houses in the evening on the home page, one new font (Hanken Grotesk), and calmer rank and achievement colours.
 - Night mode switch in the top bar, on every page and on phones. It remembers the choice.
