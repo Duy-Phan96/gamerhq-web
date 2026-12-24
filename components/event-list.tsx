@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import type { MemberSession } from "../lib/member-events";
+import { Languages } from "./languages";
 
 const never = () => () => {};
 
@@ -17,6 +18,7 @@ export function EventList({ sessions, now }: { sessions: MemberSession[]; now: n
           <Link href="/me/events" prefetch={false}>{session.title}</Link>
           <p><time dateTime={session.startsAt}>{day.label}, {timeOf(session, zone)}</time>
             {` · ${session.players} of ${session.capacity} players`}{session.joined && " · You are in"}</p>
+          <Languages codes={session.languages} />
         </li>
       )))}
     </ol>

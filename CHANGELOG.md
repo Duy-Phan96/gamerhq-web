@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Events and streamer cards show the spoken languages with flags, once the bot returns them.
 - New page `/streamers/apply`: streamers apply on the website after signing in with Discord. The
   sign-in leads back to the page, and the team answers in the same private chat as before.
 - The home page no longer names level 100 as the end: since the bot's RC57 there is no level cap.

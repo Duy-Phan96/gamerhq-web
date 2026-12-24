@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import { choicesFor, type MemberEvents, type MemberSession } from "../lib/member-events";
+import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
@@ -135,6 +136,7 @@ function Session({ session, zone, busy, attend }: {
           {[game, streamer ? "Streamer event" : official ? "Official event" : null, recurring ? "Repeats" : null,
             session.public ? null : "Private", `${session.players} of ${session.capacity} players`].filter(Boolean).join(" · ")}
         </p>
+        <Languages codes={session.languages} />
         {session.description && <details><summary>About this event</summary><p>{session.description}</p></details>}
       </div>
       <div className="acts">
