@@ -39,8 +39,8 @@ export function memberEditEnabled(environment: Record<string, string | undefined
     && environment.GAMERHQ_MEMBER_EDIT_ENABLED?.trim().toLowerCase() === "true";
 }
 
-const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking", "vote", "streamer-card", "streamer-card-visible"].map((section) => `/api/me/${section}`));
-const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/streamer", "/me/vote"]);
+const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible"].map((section) => `/api/me/${section}`));
+const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/streamer"]);
 const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 

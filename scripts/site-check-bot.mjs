@@ -91,23 +91,12 @@ const ANSWERS = {
   },
   "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
-  "me/vote": {
-    endsAt: at(70), own: "2", games: games.slice(0, 40).map(({ id, name }, i) => ({ id, name, votes: i < 5 ? 5 - i : 0 })),
-    last: { games: [games[7].name], votes: 9 },
-  },
   "me/members": { visible: true, own: "1", games: games.slice(0, 4).map(({ id, name }) => ({ id, name })), cards },
 };
 for (const card of cards) {
   ANSWERS[`me/members/${card.id}`] = {
     ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "First steps", times: 2 }],
   };
-}
-
-/** One vote per member, like the bot: a new one replaces the old one. */
-function vote(choice) {
-  const state = ANSWERS["me/vote"];
-  for (const game of state.games) game.votes += (game.id === choice) - (game.id === state.own);
-  state.own = choice;
 }
 
 /** Takes a streamer application with exactly the fields that the bot expects. */
@@ -132,8 +121,7 @@ function showCard({ visible }) {
   return { saved: true };
 }
 const CHANGES = {
-  "me/streamer-card": saveCard, "me/streamer-card-visible": showCard,
-  "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
+  "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {

@@ -10,7 +10,7 @@ import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -178,32 +178,6 @@ async function checkMemberBar(context, origin) {
   await page.close();
 }
 
-/** Votes, changes the vote and takes it back, against the made-up bot. */
-async function checkVote(context, origin) {
-  const page = await context.newPage();
-  await page.goto(`${origin}/me/vote`);
-  const own = page.getByRole("status");
-  const count = (name) => page.locator(".votes li", { has: page.getByText(name, { exact: true }) }).locator("strong");
-  const choose = async (index) => {
-    const name = await page.locator("#vote-game option").nth(index).innerText();
-    await page.getByLabel("Your vote").selectOption({ index });
-    await page.locator("form .cta").click();
-    await own.filter({ hasText: `You voted for ${name}.` }).waitFor();
-    return name;
-  };
-  try {
-    await page.getByRole("button", { name: "Take back my vote" }).click();
-    await own.filter({ hasText: /^Others only see/ }).waitFor();
-    const first = await choose(20);
-    if (await count(first).innerText() !== "1 vote") report("game night vote", "does not count a vote");
-    const second = await choose(21);
-    if (await count(second).innerText() !== "1 vote" || await count(first).count()) report("game night vote", "does not move a changed vote");
-  } catch (error) {
-    report("game night vote", error.message.split("\n")[0]);
-  }
-  await page.close();
-}
-
 /** Applies as a streamer and for the team against the made-up bot, which then shows the open application. */
 async function checkApplication(context, origin) {
   const page = await context.newPage();
@@ -306,7 +280,6 @@ try {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
-    await checkVote(context, site.origin);
     await checkApplication(context, site.origin);
     await checkHistory(context, site.origin);
     await checkStreamerCard(context, site.origin);
