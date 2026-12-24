@@ -19,7 +19,7 @@ const cards = NAMES.map((name, i) => ({
 }));
 const choices = (...labels) => labels.map((label, i) => ({ key: label.toLowerCase(), label, selected: i === 0 }));
 const achievements = Array.from({ length: 24 }, (_, i) => ({
-  name: `Achievement with a longer name ${i + 1}`, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
+  name: `Achievement with a longer name ${i + 1}`, unlockedAt: i % 4 === 0 ? at(-i * 24) : null, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
   unlocked: i % 4 === 0, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
 // Every picture once: a few locked ones, with and without a count.

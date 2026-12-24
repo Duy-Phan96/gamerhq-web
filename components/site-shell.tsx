@@ -16,6 +16,7 @@ const links = [
   ["Games", "/games"],
   ["Leaderboard", "/leaderboard"],
   ["Streamers", "/streamers"],
+  ["Vote", "/vote"],
 ] as const;
 
 /** Only while there are news. Loads on its own, so no page waits for the bot because of a link. */

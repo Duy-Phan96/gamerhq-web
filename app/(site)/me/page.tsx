@@ -1,15 +1,25 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { AchievementShelf, DailyWindows } from "../../../components/dashboard";
 import { EventList } from "../../../components/event-list";
 import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../components/member-area";
+import { NewsList } from "../../../components/news-list";
 import { EarnedList, Standing, XpSources } from "../../../components/progress-view";
+import { VoteBand } from "../../../components/vote-band";
 import { getSession } from "../../../lib/auth/session";
-import { getDailies, getMemberCards, getMemberEvents } from "../../../lib/member-profile";
+import { getCollection, getDailies, getMemberCards, getMemberEvents } from "../../../lib/member-profile";
 import { getProgress, type ProgressResult } from "../../../lib/member-progress";
+import { getNews } from "../../../lib/public-data";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
+import { ranks } from "../../../lib/site-content";
 
 export const metadata = { title: "My GamerHQ", robots: { index: false } };
+
+/** The colour of "Gold III" is the colour of Gold. */
+const rankColor = (progress: ProgressResult) =>
+  progress.state === "ok" ? ranks.find(({ name }) => name === progress.progress.rank?.split(" ")[0])?.color : undefined;
 
 const NEXT_EVENTS = 4;
 const MATES = 6;
@@ -21,7 +31,9 @@ function Unavailable() {
 /** Events, invitations, players and progress at a glance. Each part can fail on its own. */
 async function Home({ token, progress }: { token: string; progress: ProgressResult }) {
   const now = new Date().getTime();
-  const [events, members, dailies] = await Promise.all([getMemberEvents(token), getMemberCards(token), getDailies(token)]);
+  const [events, members, dailies, collection, news] = await Promise.all([
+    getMemberEvents(token), getMemberCards(token), getDailies(token), getCollection(token), getNews(),
+  ]);
   // The bot checks the current membership for these pages, for example a timeout.
   if (events.state === "refused" && members.state === "refused" && events.code !== "unavailable") {
     return <MemberRefusal code={events.code} />;
@@ -34,12 +46,18 @@ async function Home({ token, progress }: { token: string; progress: ProgressResu
     ? members.list.cards.filter((card) => card.now && games.includes(card.now.game) && card.id !== members.list.own) : [];
   return (
     <>
-      {progress.state === "ok" ? <Standing progress={progress.progress} /> : <p>Your progress is not available right now. Your XP is safe.</p>}
-      {dailies && <p>Today&apos;s Dailies: {dailies.tasks.filter((task) => task.done).length} of {dailies.tasks.length} done.</p>}
-      <p><Link className="textlink" href="/me/progress" prefetch={false}>See your XP and achievements</Link></p>
       {invitations > 0 && (
         <p className="now"><Link href="/me/events" prefetch={false}>{invitations === 1 ? "You have an invitation to an event" : `You have ${invitations} invitations to events`}</Link></p>
       )}
+      <div className="dash">
+        <section className="tile rank-now" style={{ "--rank": rankColor(progress) } as CSSProperties}>
+          <h2>Your rank</h2>
+          {progress.state === "ok" ? <Standing progress={progress.progress} /> : <p>Your progress is not available right now. Your XP is safe.</p>}
+          <p><Link className="textlink" href="/me/progress" prefetch={false}>See where your XP comes from</Link></p>
+        </section>
+        {dailies && <DailyWindows dailies={dailies} />}
+        {collection.state === "ok" && <AchievementShelf collection={collection.collection} />}
+      </div>
       <div className="stats">
         <section>
           <h2>{own.length ? "Your next events" : "Coming up"}</h2>
@@ -60,6 +78,13 @@ async function Home({ token, progress }: { token: string; progress: ProgressResu
           <p><Link className="textlink" href="/me/members" prefetch={false}>Find players</Link></p>
         </section>
       </div>
+      {news && news.length > 0 && (
+        <section className="own-news">
+          <h2>News</h2>
+          <NewsList news={news} most={2} />
+        </section>
+      )}
+      <VoteBand title="Help more players find us" text="Vote for GamerHQ on the Discord server lists." />
     </>
   );
 }

@@ -1,29 +1,33 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { AchievementArt } from "../../components/achievement-art";
 import { Houses } from "../../components/houses";
 import { Icon } from "../../components/icon";
-import { LocalTime } from "../../components/local-time";
+import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
+import { VoteBand } from "../../components/vote-band";
+import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
-import { dailies, faq, games, ranks } from "../../lib/site-content";
+import { dailies, faq, games, ranks, showcase } from "../../lib/site-content";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   await connection();
   const now = new Date().getTime();
-  const [library, events, news] = await Promise.all([getGames(), getEvents(), getNews()]);
+  const [library, events, news, online] = await Promise.all([getGames(), getEvents(), getNews(), getOnline()]);
   return (
     <>
       <section className="hero-band">
-        <Houses />
+        <Houses online={online} />
         <div className="hero-text">
           <h1><span>Find games. </span><span>Find mates. </span><span>Play together.</span></h1>
           <p>
             GamerHQ is a gaming community on Discord. Pick what you play, meet people
             who play it too, and join them in voice or at the next event.
           </p>
+          {online && <p className="online"><i aria-hidden="true" />{online} online on our Discord right now</p>}
           <div className="buttons">
             <a className="cta" href="/join">Join us on Discord</a>
             <a className="ghost" href="#play">See how it works</a>
@@ -31,6 +35,14 @@ export default async function HomePage() {
         </div>
         <NextEvents events={(events ?? []).slice(0, 3)} now={now} />
       </section>
+
+      {news && news.length > 0 && (
+        <section className="band now-on" id="news">
+          <h2>What is going on at GamerHQ</h2>
+          <NewsList news={news} most={3} />
+          <Link className="more" href="/news">All news</Link>
+        </section>
+      )}
 
       <section className="band play" id="play">
         <div className="lead">
@@ -57,6 +69,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <VoteBand title="Vote for GamerHQ" text="Players look for new communities on Discord server lists. Every vote moves us up, so more people find us." />
+
       <section className="band ranks" id="ranks">
         <div className="lead">
           <h2>Climb from Bronze to Legend</h2>
@@ -72,6 +86,10 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
+        <div className="trophies">
+          <h3>Achievements to collect on the way</h3>
+          <ul>{showcase.map((name) => <li key={name}><AchievementArt name={name} />{name}</li>)}</ul>
+        </div>
         <div className="earn">
           <div>
             <h3>What earns XP</h3>
@@ -114,18 +132,6 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {news && news.length > 0 && (
-        <section className="band latest" id="news">
-          <h2>What is new</h2>
-          <ul>
-            {news.slice(0, 3).map(({ id, title, publishedAt }) => (
-              <li key={id}><Link href={`/news#${id}`}>{title}</Link><LocalTime at={publishedAt} format="day" /></li>
-            ))}
-          </ul>
-          <Link className="more" href="/news">All news</Link>
-        </section>
-      )}
-
       <section className="band questions" id="faq">
         <h2>Good to know</h2>
         <div className="faq">
@@ -141,7 +147,6 @@ export default async function HomePage() {
       <section className="last">
         <h2>The lights are on. Come in.</h2>
         <a className="cta" href="/join">Join us on Discord</a>
-        <p>Already a member? <Link className="textlink" href="/vote">Vote for GamerHQ</Link> so more players find us.</p>
       </section>
     </>
   );

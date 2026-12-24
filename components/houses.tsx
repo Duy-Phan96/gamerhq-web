@@ -8,15 +8,25 @@ const FRONT = [
   "M1132 440V318L1284 194 1436 318V440Z", "M1460 440V356L1630 216 1801 356V440Z", "M1824 440V298L1976 174 2128 298V440Z",
 ];
 /** x, y, size, lit */
-const BACK_WINDOWS = [[289, 177, 42, 1], [388, 177, 42, 0], [916, 160, 45, 0], [1022, 160, 45, 1], [1847, 177, 42, 1]] as const;
+const BACK_WINDOWS = [
+  [289, 177, 42, 1], [388, 177, 42, 0], [916, 160, 45, 0], [1022, 160, 45, 1], [1847, 177, 42, 1], [651, 176, 40, 0],
+  [1236, 176, 42, 0], [1330, 176, 42, 1], [1580, 196, 40, 0], [1650, 196, 40, 0], [916, 86, 45, 0], [1022, 86, 45, 0], [339, 104, 42, 0],
+] as const;
 const FRONT_WINDOWS = [
   [152, 350, 46, 1], [258, 350, 46, 1], [502, 316, 46, 0], [600, 316, 46, 1], [848, 352, 46, 1], [962, 352, 46, 0],
   [1212, 332, 46, 0], [1310, 332, 46, 1], [1554, 350, 46, 1], [1660, 350, 46, 1], [1900, 316, 46, 0],
+  [551, 238, 46, 0], [905, 280, 46, 0], [1261, 254, 46, 0], [1607, 274, 46, 0], [205, 276, 46, 0],
 ] as const;
+/** The windows in the order in which they light up. The middle comes first, a phone shows only that. */
+const ORDER = [...BACK_WINDOWS, ...FRONT_WINDOWS].map(([x, y, , lit]) => ({ key: `${x} ${y}`, rank: (lit ? 0 : 2_000) + Math.abs(x - 960) }))
+  .sort((a, b) => a.rank - b.rank).map(({ key }) => key);
 
-export function Houses() {
-  const windows = (list: readonly (readonly [number, number, number, number])[]) => list.map(([x, y, size, lit]) => (
-    <rect key={`${x} ${y}`} className={lit ? "lit" : undefined} x={x} y={y} width={size} height={size} rx={10} />
+/** The more people are online, the more windows are lit. Without a number it is the picture of the brand. */
+export function Houses({ online }: { online?: number | null }) {
+  const count = online ? Math.min(Math.max(online, 6), ORDER.length) : 9;
+  const on = new Set(ORDER.slice(0, count));
+  const windows = (list: readonly (readonly [number, number, number, number])[]) => list.map(([x, y, size]) => (
+    <rect key={`${x} ${y}`} className={on.has(`${x} ${y}`) ? "lit" : undefined} x={x} y={y} width={size} height={size} rx={10} />
   ));
   return (
     <svg className="houses" viewBox="0 0 1920 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

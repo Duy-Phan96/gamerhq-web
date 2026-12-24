@@ -22,6 +22,9 @@ export const dailies = [
   "Spend 30 minutes in voice",
 ] as const;
 
+/** Achievements that are not hidden, with a picture in components/achievement-art.tsx. */
+export const showcase = ["First Game", "First Mate", "Voice Regular", "Event Regular", "Squad Goals", "Thank You", "Community Host", "Voice Legend"] as const;
+
 export const games = [
   "Minecraft", "League of Legends", "Counter-Strike 2", "Valorant", "Fortnite",
   "Rocket League", "World of Warcraft", "Baldur's Gate 3", "Apex Legends", "Helldivers 2",

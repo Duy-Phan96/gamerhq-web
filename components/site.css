@@ -299,12 +299,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .library .mine { flex: none; padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(--on-secondary-container); background: var(--secondary-container); border-radius: var(--corner-s); }
 
 /* News */
-.site .latest ul { max-width: 900px; margin: 24px 0 16px; padding: 8px 24px; list-style: none; background: var(--surface-container-low); border-radius: var(--corner-l); }
-.site .latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 14px 0; }
-.site .latest li + li { border-top: 1px solid var(--outline-variant); }
-.site .latest li a { font-weight: 600; overflow-wrap: anywhere; }
-.site .latest li a:hover { text-decoration: underline; }
-.site .latest time, .site .news .date { color: var(--on-surface-variant); font-size: 15px; }
+.site .news .date { color: var(--on-surface-variant); font-size: 15px; }
 .site .news { display: grid; gap: 16px; max-width: 760px; margin-top: 32px; }
 .site .news article { padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; scroll-margin-top: 88px; }
 .site .news h2 { margin: 4px 0 12px; font-size: 22px; }
@@ -396,6 +391,58 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery li .state { margin: 8px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .site .gallery .unlocked .state { color: var(--primary); }
 
+/* How many are online, and the news on the home page and the start page of a member */
+.site .hero-text .online { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: #fff; font-weight: 600; }
+.site .online i { flex: none; width: 16px; height: 16px; background: #f2bc5c; border-radius: 4px; }
+.site .now-on { background: var(--surface-container-low); }
+.site .now-on .fresh { max-width: 900px; margin-top: 20px; }
+.site .fresh li { display: grid; gap: 2px; padding: 16px 0; border-bottom: 1px solid var(--outline-variant); }
+.site .fresh time { color: var(--on-surface-variant); font-size: 14px; }
+.site .fresh li a { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+.site .fresh li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site .own-news { margin-top: 48px; }
+.site .own-news h2 { font-size: 20px; }
+
+/* Vote for the server */
+.site .votes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin: 0 var(--gutter) clamp(48px, 6vw, 88px); padding: clamp(24px, 3vw, 40px); background: var(--surface-container); border-radius: var(--corner-xl); }
+.site .votes > div:first-child { flex: 1 1 360px; }
+.site .page > .votes { margin: 48px 0 0; padding: 24px; }
+.site .page > .votes h2 { font-size: 20px; }
+.site .page > .votes .ghost { min-height: 44px; padding: 8px 20px; font-size: 15px; }
+.site .vote-links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Achievements on the home page */
+.site .trophies { margin-top: 56px; }
+.site .trophies ul { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; margin-top: 20px; }
+.site .trophies li { font-size: 14px; font-weight: 600; text-align: center; }
+.site .trophies .art { display: block; width: 100%; max-width: 104px; height: auto; margin: 0 auto 10px; padding: 12%; }
+
+/* Start page of a member */
+.site .dash { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+.site .tile { padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
+.site .tile h2 { font-size: 20px; }
+.site .tile .textlink { display: inline-block; margin-top: 8px; }
+.site .rank-now .standing { display: grid; margin-top: 16px; font-size: 18px; }
+.site .rank-now .standing strong { color: var(--rank, var(--on-surface)); font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.site .rank-now progress { height: 12px; }
+.site .today ul { display: grid; gap: 4px; margin-top: 12px; }
+.site .today li { display: flex; align-items: center; gap: 14px; min-height: 40px; }
+.site .today i { flex: none; width: 24px; height: 24px; border: 2px solid var(--outline); border-radius: 6px; }
+.site .today .ready i { background: var(--light); border-color: var(--light); }
+.site .today span { flex: 1; font-weight: 500; }
+.site .today b { flex: none; color: var(--on-surface-variant); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.site .shelf { grid-column: 1 / -1; }
+.site .shelf header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.site .shelf header p { margin: 0; }
+.site .shelf > div { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; margin: 20px 0 12px; }
+.site .shelf h3 { color: var(--on-surface-variant); font-size: 15px; }
+.site .shelf ul { display: grid; gap: 16px; margin-top: 12px; }
+.site .shelf li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; }
+.site .shelf .art { width: 64px; height: 64px; padding: 7px; }
+.site .shelf h4 { font-size: 16px; overflow-wrap: anywhere; }
+.site .shelf li p { margin: 2px 0 0; font-size: 14px; }
+.site .shelf progress { height: 8px; margin: 8px 0 4px; }
+
 /* My profile and my requests */
 .site .profile .parts > section, .site .desk section { margin-top: 48px; }
 .site .profile h2, .site .desk h2 { font-size: 24px; }
@@ -447,6 +494,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .hero-band, .site .play, .site .questions, .site .earn, .site .editing, .site .path { grid-template-columns: 1fr; }
   .site .hero-band { gap: 40px; }
   .site .path { gap: 28px; }
+  .site .trophies ul { grid-template-columns: repeat(4, 1fr); gap: 16px 8px; }
+  .site .trophies li { font-size: 13px; }
   .site .path li { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; }
   .site .path li::before { grid-row: 1 / span 2; margin: 0; }
   .site .path h3 { align-self: end; }
@@ -466,6 +515,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .top nav { display: none; position: absolute; top: calc(100% + 4px); right: 8px; width: min(280px, calc(100vw - 16px)); max-height: calc(100svh - 80px); overflow-y: auto; padding: 8px; background: var(--surface-container); border-radius: var(--corner-l); box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
   .site .top nav[data-open] { display: grid; }
   .site .top nav a { padding: 14px 16px; font-size: 16px; }
+}
+@media (max-width: 700px) {
+  .site .dash, .site .shelf > div { grid-template-columns: 1fr; }
+  .site .votes .ghost { flex: 1 1 100%; }
+  .site .vote-links { width: 100%; }
 }
 @media (max-width: 600px) {
   .site .days ul > li { grid-template-columns: 56px 1fr; gap: 4px 12px; padding: 16px; }

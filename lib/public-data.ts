@@ -126,7 +126,7 @@ export function cached<T>(load: () => Promise<T | null>, now: () => number = Dat
     if (now() - checkedAt >= FRESH_MS) {
       pending ??= load()
         .then((next) => { value = next; loadedAt = now(); })
-        .catch(() => { console.warn("GamerHQ public API is unavailable."); })
+        .catch(() => { console.warn("Live data for the public pages is unavailable."); })
         .finally(() => { checkedAt = now(); pending = null; });
       await pending;
     }
