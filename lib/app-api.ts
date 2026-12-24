@@ -1,6 +1,8 @@
 /** Server-only: what the GamerHQ mobile app needs from this server. See docs/app-api.md. */
 import { safeEqual, sealJson, sha256Base64Url, unsealJson } from "./auth/crypto.ts";
 import type { DiscordUser } from "./auth/session";
+import { refusalStatus } from "./member-profile.ts";
+import type { Profile } from "./profile-changes.ts";
 
 /** Only the GamerHQ app opens this address, so a sign-in can never be sent to another place. */
 const APP_LOGIN_URL = "gamerhq://login";
@@ -49,6 +51,16 @@ export function readAppSession(authorization: string | null, secret: string, now
   return session?.kind === "app-session" && session.expiresAt > now ? session : null;
 }
 
+/** The part of the profile that the app shows. */
+export function profileSummary({ texts, games, groups }: Profile) {
+  const platforms = groups.find((group) => group.id === "platforms")?.options ?? [];
+  return {
+    about: texts.about.value,
+    games: games.filter((game) => game.selected).map((game) => game.name),
+    platforms: platforms.filter((option) => option.selected).map((option) => option.label),
+  };
+}
+
 export function publicUser(user: DiscordUser) {
   return {
     name: user.globalName || user.username,
@@ -76,6 +88,21 @@ export function appJson(body: unknown, status = 200): Response {
 
 export function appError(status: number, code: string, message: string): Response {
   return appJson({ code, message }, status);
+}
+
+/** The bot's own reason, such as `full`, so that the app can explain it. */
+export function appRefusal(code: string): Response {
+  if (code === "sign_in_required") return appSignInRequired();
+  return refusalStatus(code) === 503 ? appUnavailable() : appError(refusalStatus(code), code, "The bot refused this request.");
+}
+
+/** Answers with `respond` for a signed-in member of the app, otherwise with the matching error. */
+export async function forAppMember(
+  request: Request, sessionSecret: () => string, respond: (session: AppSession) => Promise<Response>,
+): Promise<Response> {
+  if (!appApiEnabled()) return appNotFound();
+  const session = readAppSession(request.headers.get("authorization"), sessionSecret());
+  return session ? respond(session) : appSignInRequired();
 }
 
 export const appNotFound = () => appError(404, "not_found", "Not found.");
