@@ -47,8 +47,8 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       const answer = await response.json();
-      text = !response.ok ? PROBLEMS[answer.code] ?? UNCONFIRMED
-        : answer.pending ? `${done} Discord catches up in a few minutes.` : done;
+      // `pending` only means that Discord follows within seconds. The choice itself is saved.
+      text = response.ok ? done : PROBLEMS[answer.code] ?? UNCONFIRMED;
     } catch {
       // Unknown outcome: the refresh below shows what is true.
     }

@@ -68,7 +68,7 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/achievements` | The bot's `/public/v1/me/achievements` without `kind` and `unlockedAt` |
 | `GET /api/app/v1/me/legends` | The bot's `/public/v1/me/legends`: the Top 100 Legends and the member's own `level` and `place`. `name` is `null` for a member who hid their card |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member |
-| `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": false}` |
+| `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
 
 The bot decides every change and names the reason of a refusal as `code`, for example
 `409 full`; see `docs/public-api.md` in the GamerHQ repository.
