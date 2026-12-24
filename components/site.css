@@ -1,4 +1,8 @@
 /* Public site. Everything is scoped to .site so the dashboard keeps its own look. */
+/* A system font as wide as ours, shown until ours is loaded, so that no line breaks differently. */
+@font-face { font-family: "Figtree Fallback"; font-weight: 300 500; src: local("Arial"), local("Liberation Sans"); size-adjust: 98%; }
+@font-face { font-family: "Figtree Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 95%; }
+@font-face { font-family: "Montserrat Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600 900; size-adjust: 110%; }
 .site {
   --night: #030b24;
   --deep: #07153d;
@@ -13,7 +17,7 @@
   --gutter: max(clamp(20px, 3vw, 40px), calc((100vw - 1200px) / 2));
   background: var(--night);
   color: var(--ink);
-  font: 17px/1.6 "Figtree Variable", system-ui, sans-serif;
+  font: 17px/1.6 "Figtree Variable", "Figtree Fallback", system-ui, sans-serif;
   overflow-x: clip;
   min-height: 100vh;
   display: flex;
@@ -22,7 +26,7 @@
 .site main { flex: 1; }
 html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site * { min-width: 0; }
-.site h1, .site h2, .site h3 { font-family: "Montserrat Variable", "Figtree Variable", sans-serif; margin: 0; text-wrap: balance; }
+.site h1, .site h2, .site h3 { font-family: "Montserrat Variable", "Montserrat Fallback", sans-serif; margin: 0; text-wrap: balance; }
 .site h1 { font-size: clamp(38px, 5.4vw, 68px); line-height: 1.04; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .site h2 { font-size: clamp(29px, 3.6vw, 46px); line-height: 1.1; font-weight: 800; letter-spacing: -.015em; }
 .site h3 { font-size: 21px; line-height: 1.25; font-weight: 700; }
@@ -34,11 +38,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 .site .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; padding: 10px var(--gutter); background: #030b24f2; border-bottom: 1px solid var(--line); }
 .site .logo img { flex: none; }
-.site .logo { display: flex; align-items: center; gap: 10px; font: 800 20px "Montserrat Variable", sans-serif; color: var(--ink); }
+.site .logo { display: flex; align-items: center; gap: 10px; font: 800 20px "Montserrat Variable", "Montserrat Fallback", sans-serif; color: var(--ink); }
 .site .menu { margin-left: auto; }
 .site .menu button { display: none; }
 .site .top nav { display: flex; gap: 4px; }
-.site .top nav a { padding: 12px; color: var(--soft); font-weight: 600; font-size: 16px; }
+.site .top a { white-space: nowrap; }
+.site .top nav a { padding: 12px 10px; color: var(--soft); font-weight: 600; font-size: 16px; }
 .site .top nav a:hover { color: var(--cyan); }
 
 .site .cta, .site .ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; font-weight: 700; font-size: 18px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
@@ -83,14 +88,14 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 .site .stairs { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 6px; }
 .site .stairs li { height: calc(64px + var(--n) * 34px); background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 35%, var(--night))); clip-path: polygon(0 14px, 14px 0, 100% 0, 100% 100%, 0 100%); padding: 16px 12px; color: #050b1c; font-size: 15px; line-height: 1.3; }
-.site .stairs strong { display: block; font: 800 clamp(13px, 1.25vw, 16px) "Montserrat Variable", sans-serif; }
+.site .stairs strong { display: block; font: 800 clamp(13px, 1.25vw, 16px) "Montserrat Variable", "Montserrat Fallback", sans-serif; }
 .site .earn { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; margin-top: 48px; }
 .site .earn li { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .site .earn ul { margin-top: 10px; }
 
 .site .games { background: linear-gradient(120deg, #0a43c4, #4a22b8 70%, #7a1fc2); }
 .site .games .lead p { color: #e3e9ff; }
-.site .wall { display: flex; flex-wrap: wrap; gap: 6px 26px; font: 700 clamp(19px, 2.1vw, 27px)/1.45 "Montserrat Variable", sans-serif; }
+.site .wall { display: flex; flex-wrap: wrap; gap: 6px 26px; font: 700 clamp(19px, 2.1vw, 27px)/1.45 "Montserrat Variable", "Montserrat Fallback", sans-serif; }
 .site .wall li:nth-child(5n + 2) { color: var(--window); }
 .site .wall li:nth-child(4n + 3) { color: #a6f3ff; }
 
@@ -139,7 +144,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days > li { margin-top: 36px; }
 .site .days h2 { font-size: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--blue); }
 .site .days ul li { display: grid; grid-template-columns: 92px 1fr auto; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
-.site .days time { font: 800 26px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .days time { font: 800 26px "Montserrat Variable", "Montserrat Fallback", sans-serif; color: var(--window); }
 .site .days .streamer time { color: #d79bff; }
 .site .days ul p { margin: 2px 0 0; }
 .site .days span { color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -158,7 +163,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .board thead th { color: var(--soft); font-size: 15px; font-weight: 600; border-bottom: 2px solid var(--blue); }
 .site .board tbody th { width: 45%; color: var(--ink); font-size: 18px; overflow-wrap: anywhere; }
 .site .board td:nth-child(n + 4), .site .board thead th:nth-child(n + 4) { padding-right: 0; padding-left: 16px; text-align: right; }
-.site .board tbody td:first-child { width: 48px; font: 800 22px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .board tbody td:first-child { width: 48px; font: 800 22px "Montserrat Variable", "Montserrat Fallback", sans-serif; color: var(--window); }
 .site .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; max-width: 800px; margin: 36px 0; }
 .site .lists li { padding: 28px; background: var(--deep); clip-path: var(--cut); }
 .site .lists h2 { margin: 0 0 18px; font-size: 26px; }
@@ -264,7 +269,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .membercard dt { color: var(--soft); font-size: 15px; }
 .site .membercard dd { white-space: pre-line; }
 .site .groups fieldset { margin-top: 28px; }
-.site .groups legend { padding: 0; font: 700 21px "Montserrat Variable", sans-serif; }
+.site .groups legend { padding: 0; font: 700 21px "Montserrat Variable", "Montserrat Fallback", sans-serif; }
 .site .groups legend + p { margin-top: 4px; }
 .site .savebar { position: sticky; bottom: 0; z-index: 4; display: none; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 48px; padding: 14px 20px; background: #0b1f57; border: 2px solid var(--blue); }
 .site .savebar[data-open="true"] { display: flex; }
