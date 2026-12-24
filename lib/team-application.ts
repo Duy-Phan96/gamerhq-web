@@ -7,11 +7,19 @@ export const TEAM: Record<string, { title: string; text: string }> = {
   MODERATOR_APPLICATION: { title: "Moderator", text: "Welcome new members, answer questions, keep discussions friendly and help when there is a conflict." },
 };
 export const TEAM_LIMIT = 250;
+/** The bot's name for each position's application. */
+const LABELS: Record<string, string> = {
+  COMMENTATOR_APPLICATION: "Commentator Application",
+  EVENT_MANAGER_APPLICATION: "Event Manager Application",
+  MODERATOR_APPLICATION: "Moderator Application",
+};
 
-/** What a member sees: the applications the team still works on, and the positions still open to them. */
+/** What a member sees: the applications the team still works on, the positions still open to them, and the paused ones. */
 export function teamState({ tickets, applications }: MemberRequests) {
   const known = applications.filter(({ position }) => Object.hasOwn(TEAM, position));
   const running = tickets.filter(({ type, status }) => status !== "CLOSED"
-    && ["Commentator", "Event Manager", "Moderator"].some((label) => type === `${label} Application`));
-  return { running, positions: known.filter(({ label }) => !running.some(({ type }) => type === `${label} Application`)) };
+    && Object.values(LABELS).includes(type));
+  const paused = Object.entries(TEAM).filter(([position]) => !known.some((open) => open.position === position)
+    && !running.some(({ type }) => LABELS[position] === type)).map(([, { title }]) => title);
+  return { running, paused, positions: known.filter(({ label }) => !running.some(({ type }) => type === `${label} Application`)) };
 }
