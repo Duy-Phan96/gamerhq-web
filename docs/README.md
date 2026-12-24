@@ -2,6 +2,11 @@
 
 Use this index to find the current project direction, stable technical contracts and engineering workflow.
 
+## Public website
+
+- [Website guide](WEBSITE.md) — pages, switches, member area, privacy rules and how to add a page. Start here.
+- [Website release](WEBSITE_RELEASE.md) — release to Staging and Production, rollback, one-time setup.
+
 ## Current planning
 
 - [Project Status](PROJECT_STATUS.md) — current maturity, verified implementation, risks and immediate execution focus.

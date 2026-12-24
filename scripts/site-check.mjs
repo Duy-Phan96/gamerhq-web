@@ -1,0 +1,168 @@
+// Opens the website in a real browser as phone, tablet, laptop and desktop. It only reads.
+//   npm run check:site                          this build with made-up data, member area included
+//   npm run check:site -- https://gamerhq.app   the public pages of a running website
+// Needs Chrome, or CHROME_PATH. SITE_CHECK_SHOTS=<folder> keeps a screenshot of every page.
+import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { chromium } from "playwright-core";
+import { startBot } from "./site-check-bot.mjs";
+
+const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/legal-notice", "/privacy", "/me"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress"];
+const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
+const MAX_KB = 600;
+const MAX_SHIFT = 0.1;
+const MAX_PAINT_MS = 2_500;
+
+const problems = [];
+const report = (where, text) => { problems.push(`${where}: ${text}`); };
+const shots = process.env.SITE_CHECK_SHOTS;
+if (shots) mkdirSync(shots, { recursive: true });
+
+async function startSite(botUrl) {
+  const port = process.env.SITE_CHECK_PORT ?? "3210";
+  const origin = `http://localhost:${port}`;
+  const secret = "site-check-session-secret-of-32-characters";
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", port], {
+    stdio: "ignore",
+    env: {
+      PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
+      GAMERHQ_PUBLIC_API_URL: botUrl, GAMERHQ_PUBLIC_API_SECRET: "site-check",
+      GAMERHQ_MEMBER_LOGIN_ENABLED: "true", GAMERHQ_MEMBER_EDIT_ENABLED: "true",
+      DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "site-check", SESSION_SECRET: secret,
+      DISCORD_REDIRECT_URI: `${origin}/api/auth/discord/callback`,
+      GAMERHQ_LEGAL_NAME: "Example Person", GAMERHQ_LEGAL_STREET: "Example Street 1", GAMERHQ_LEGAL_CITY: "12345 Example",
+      GAMERHQ_LEGAL_COUNTRY: "Germany", GAMERHQ_LEGAL_EMAIL: "example@example.com", GAMERHQ_LEGAL_HOSTING: "Example Hosting",
+    },
+  });
+  for (let attempt = 0; ; attempt += 1) {
+    if (server.exitCode !== null || attempt > 60) throw new Error("The website did not start. Run npm run build first.");
+    if (await fetch(`${origin}/api/health`).then((answer) => answer.ok, () => false)) break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  const { sealJson } = await import("../lib/auth/crypto.ts");
+  const session = sealJson({
+    user: { id: "1", username: "nova", globalName: "Nova", avatar: null },
+    discord: { accessToken: "site-check", refreshToken: null, tokenType: "Bearer", scope: "identify", expiresAt: Date.now() + 3_600_000 },
+  }, secret);
+  return { origin, session, stop: () => server.kill() };
+}
+
+async function checkPage(context, origin, path, name) {
+  const where = `${name} ${path}`;
+  const page = await context.newPage();
+  let bytes = 0;
+  page.on("pageerror", (error) => report(where, `script error: ${error.message}`));
+  page.on("console", (message) => { if (message.type() === "error") report(where, `browser error: ${message.text()}`); });
+  page.on("response", (response) => { bytes += Number(response.headers()["content-length"] ?? 0); });
+  await page.addInitScript(() => {
+    window.siteCheck = { shift: 0, paint: 0 };
+    new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.siteCheck.shift += entry.value; })
+      .observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver((list) => { window.siteCheck.paint = list.getEntries().at(-1).startTime; })
+      .observe({ type: "largest-contentful-paint", buffered: true });
+  });
+  const answer = await page.goto(origin + path, { waitUntil: "networkidle" });
+  if (answer.status() !== 200) report(where, `answered ${answer.status()}`);
+  await page.addScriptTag({ path: axePath });
+  const found = await page.evaluate(async () => {
+    const root = document.documentElement;
+    return {
+      wider: root.scrollWidth - root.clientWidth,
+      cut: [...document.querySelectorAll("main *, header *, footer *")].filter((element) =>
+        [...element.childNodes].some((node) => node.nodeType === 3 && node.data.trim())
+        && element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1 && element.tagName !== "SELECT")
+        .map((element) => `"${element.textContent.trim().slice(0, 40)}"`),
+      outside: [...document.querySelectorAll("header img, header a, header button")].filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && (box.right > root.clientWidth - 10 || (element.tagName === "IMG" && box.width < box.height));
+      }).length,
+      headings: document.querySelectorAll("h1").length,
+      title: document.title,
+      links: [...document.querySelectorAll("a[href^='/']")].map((link) => link.getAttribute("href").split("#")[0]),
+      barriers: (await window.axe.run()).violations.map((item) => `${item.id} (${item.nodes.length}x, first: ${item.nodes[0].target})`),
+      ...window.siteCheck,
+    };
+  });
+  if (found.wider > 0) report(where, `is ${found.wider}px wider than the screen`);
+  for (const text of found.cut) report(where, `text does not fit: ${text}`);
+  if (found.outside) report(where, "the header does not fit");
+  if (found.headings !== 1) report(where, `has ${found.headings} main headings`);
+  if (!found.title.includes("GamerHQ")) report(where, "has no proper title");
+  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)})`);
+  if (found.paint > MAX_PAINT_MS) report(where, `shows its main content after ${Math.round(found.paint)} ms`);
+  if (bytes > MAX_KB * 1024) report(where, `loads ${Math.round(bytes / 1024)} KB`);
+  for (const barrier of found.barriers) report(where, `accessibility: ${barrier}`);
+  if (shots) await page.screenshot({ path: `${shots}/${name}${path.replaceAll("/", "_")}.png`, fullPage: true });
+  await page.close();
+  return found.links;
+}
+
+async function checkMenu(context, origin) {
+  const page = await context.newPage();
+  await page.goto(origin);
+  const menu = page.locator("#site-menu");
+  if (await menu.isVisible()) report("phone menu", "is open before anyone pressed the button");
+  await page.getByRole("button", { name: "Menu" }).click();
+  for (const link of await menu.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    if (!box || box.x < 0 || box.x + box.width > SCREENS.phone.width || box.height < 44) report("phone menu", `${await link.innerText()} is not easy to tap`);
+  }
+  if (shots) await page.screenshot({ path: `${shots}/phone_menu.png` });
+  await page.keyboard.press("Escape");
+  if (await menu.isVisible()) report("phone menu", "does not close with Escape");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await menu.getByRole("link", { name: "Games" }).click();
+  await page.waitForURL("**/games");
+  if (await menu.isVisible()) report("phone menu", "stays open after choosing a page");
+  await page.close();
+}
+
+async function checkFiles(origin, links) {
+  const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
+  for (const path of new Set(links)) {
+    if (path.startsWith("/api/")) continue;
+    const { status } = await get(path);
+    if (status >= 400) report("links", `${path} answers ${status}`);
+  }
+  const sitemap = await (await get("/sitemap.xml")).text();
+  for (const path of PUBLIC.slice(0, 5)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
+  const home = await (await get("/")).text();
+  const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
+  if (!preview || !(await get(new URL(preview).pathname)).ok) report("link preview", "the picture is missing");
+  for (const path of ["/favicon.ico", "/join"]) if ((await get(path)).status >= 400) report("files", `${path} is missing`);
+}
+
+const target = process.argv[2];
+const bot = target ? null : await startBot();
+const site = target ? { origin: new URL(target).origin } : await startSite(bot.url);
+const proxy = target?.startsWith("https:") && process.env.HTTPS_PROXY;
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }),
+  ...(proxy ? { proxy: { server: proxy } } : {}),
+});
+try {
+  const links = [];
+  await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
+    const touch = name === "phone" || name === "tablet";
+    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
+    for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
+    if (name === "phone") await checkMenu(context, site.origin);
+    if (site.session) {
+      await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
+      for (const path of MEMBER) await checkPage(context, site.origin, path, `${name}-member`);
+    }
+    await context.close();
+  }));
+  await checkFiles(site.origin, links);
+} finally {
+  await browser.close();
+  site.stop?.();
+  bot?.close();
+}
+for (const problem of problems) console.error(`- ${problem}`);
+console.log(problems.length ? `Site check: ${problems.length} problem(s)` : "Site check: PASS");
+process.exitCode = problems.length ? 1 : 0;

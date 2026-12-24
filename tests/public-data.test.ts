@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { groupByDay, timeOf } from "../lib/event-days.ts";
-import { apiLoader, cached, getEvents, getGames, parseEvents, parseGames } from "../lib/public-data.ts";
+import { apiLoader, cached, getEvents, getGames, parseEvents, parseGames, parseLeaderboard, parseStreamers, streamPlatform } from "../lib/public-data.ts";
 
 const event = (startsAt: string, title = "Night") => ({
   title, game: null, startsAt, players: 2, capacity: 8, recurring: false, official: true, streamer: false,
@@ -25,6 +25,33 @@ test("only known, valid fields are used", () => {
   assert.deepEqual(parsed, [event("2027-01-08T19:00:00Z")]);
   assert.deepEqual(parseGames({ games: [{ name: "Rust", tags: ["Survival", 3] }, {}] }), [{ name: "Rust", tags: ["Survival"] }]);
   assert.equal(parseGames({ games: [] }), null);
+});
+
+test("the leaderboard keeps only valid entries and expires early", async () => {
+  const entry = { name: "Example", rank: "Gold III", level: 13, totalXp: 9200 };
+  assert.deepEqual(parseLeaderboard({ entries: [{ ...entry, id: "1" }, { name: "x" }, null] }), [entry]);
+  assert.deepEqual(parseLeaderboard({ entries: [] }), []);
+  assert.equal(parseLeaderboard({}), null);
+  let now = 0;
+  let down = false;
+  const read = cached(async () => { if (down) throw new Error("down"); return "good"; }, () => now, 300_000);
+  assert.equal(await read(), "good");
+  down = true;
+  now = 299_000;
+  assert.equal(await read(), "good");
+  now = 300_000;
+  assert.equal(await read(), null);
+});
+
+test("streamer cards link only to known stream platforms", () => {
+  const card = { name: "Example", link: "https://www.twitch.tv/example", games: "Rust", when: "Wed", about: "Hi" };
+  assert.deepEqual(parseStreamers({ streamers: [{ ...card, id: "1" }, { ...card, about: 1 }, null] }), [{ ...card, platform: "Twitch" }]);
+  assert.deepEqual(parseStreamers({ streamers: [{ ...card, link: "https://twitch.tv.example.com/x" }] }), []);
+  assert.equal(parseStreamers({}), null);
+  assert.equal(streamPlatform("https://youtu.be/x"), "YouTube");
+  for (const link of ["javascript:alert(1)", "http://twitch.tv/x", "https://a@twitch.tv/x", "https://twitch.tv:8443/x", "https://nottwitch.tv", 7]) {
+    assert.equal(streamPlatform(link), null);
+  }
 });
 
 test("a failed refresh keeps the last good answer for an hour", async () => {

@@ -25,6 +25,15 @@ const APP_PATHS = new Map([
   ["/api/auth/discord/callback", "GET"],
 ]);
 
+/** Signed-in members can change their own profile, join events and send requests. Needs the sign-in; off unless exactly "true". */
+export function memberEditEnabled(environment: Record<string, string | undefined>): boolean {
+  return memberLoginEnabled(environment.GAMERHQ_MEMBER_LOGIN_ENABLED)
+    && environment.GAMERHQ_MEMBER_EDIT_ENABLED?.trim().toLowerCase() === "true";
+}
+
+const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking", "vote"].map((section) => `/api/me/${section}`));
+const EDIT_PAGES = new Set(["/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/vote"]);
+const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
@@ -42,6 +51,7 @@ export function publicSiteDecision(
   method: string,
   pathname: string,
   memberLogin = false,
+  memberEdit = false,
   appApi = false,
 ): "allow" | "not-found" | "method-not-allowed" {
   const appMethod = appApi ? APP_PATHS.get(pathname) : undefined;
@@ -49,7 +59,9 @@ export function publicSiteDecision(
   if (pathname.toLowerCase().startsWith("/api/app/")) return "not-found";
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
-  if (pathname.toLowerCase() === "/me") return "not-found";
+  if (memberEdit && (EDIT_PAGES.has(pathname) || DETAIL_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";
+  if (/^\/(api\/)?me(\/|$)/i.test(pathname)) return "not-found";
   if (isDashboardPath(pathname)) return "not-found";
   if (method !== "GET" && method !== "HEAD") return "method-not-allowed";
   return "allow";

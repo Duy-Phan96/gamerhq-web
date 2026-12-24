@@ -1,0 +1,177 @@
+/** Server-only: read and change a signed-in member's own profile, events and requests, and member cards, through the bot. */
+import { parseVote, type GameVote } from "./game-vote.ts";
+import { parseCollection, type Collection } from "./member-achievements.ts";
+import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
+import { parseEvents, type MemberEvents } from "./member-events.ts";
+import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
+import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
+
+export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "vote";
+const MAX_BODY = 16_000;
+const CODES = new Set([
+  "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
+  "full", "paused", "application", "host", "events_off",
+  "game_exists", "closed", "not_ready", "wait", "gone",
+]);
+
+const settingsOf = (environment = process.env) => ({
+  url: environment.GAMERHQ_PUBLIC_API_URL?.trim(),
+  secret: environment.GAMERHQ_PUBLIC_API_SECRET?.trim(),
+});
+
+async function ask(
+  path: string, accessToken: string, init: RequestInit, timeout: number,
+  settings: { url?: string; secret?: string }, fetchImpl: typeof fetch,
+): Promise<{ ok: true; body: unknown } | { ok: false; code: string }> {
+  if (!settings.url || !settings.secret) return { ok: false, code: "unavailable" };
+  try {
+    const response = await fetchImpl(new URL(`/public/v1/me/${path}`, settings.url), {
+      ...init,
+      headers: { ...init.headers, Authorization: `Bearer ${settings.secret}`, "X-Discord-Access-Token": accessToken },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(timeout),
+    });
+    const body = await response.json();
+    if (response.ok) return { ok: true, body };
+    return { ok: false, code: CODES.has(body?.code) ? body.code : "unavailable" };
+  } catch {
+    return { ok: false, code: "unavailable" };
+  }
+}
+
+const list = (value: unknown) => (Array.isArray(value) ? value : []);
+const text = (value: unknown): value is string => typeof value === "string";
+
+export function parseProfile(body: unknown): Profile | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field below
+  const data = body as any;
+  if (!text(data?.name) || typeof data.leaderboard !== "boolean") return null;
+  const texts = {} as Record<TextName, { value: string; limit: number }>;
+  for (const name of TEXT_NAMES) {
+    const item = data.texts?.[name];
+    if (!text(item?.value) || !Number.isSafeInteger(item.limit)) return null;
+    texts[name] = { value: item.value, limit: item.limit };
+  }
+  return {
+    name: data.name,
+    leaderboard: data.leaderboard,
+    texts,
+    games: list(data.games).filter((game) => text(game?.id) && text(game.name)).map((game) => ({
+      id: game.id, name: game.name, tags: list(game.tags).filter(text), selected: game.selected === true, url: chatLink(game.url),
+    })),
+    groups: list(data.groups).filter((group) => text(group?.id)).map((group) => ({
+      id: group.id,
+      single: group.single === true,
+      options: list(group.options).filter((option) => text(option?.key) && text(option.label)).map((option) => ({
+        key: option.key, label: option.label, selected: option.selected === true,
+      })),
+    })),
+  };
+}
+
+export async function getProfile(accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<ProfileResult> {
+  const answer = await ask("profile", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const profile = parseProfile(answer.body);
+  return profile ? { state: "ok", profile } : { state: "refused", code: "unavailable" };
+}
+
+export async function getMemberEvents(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; events: MemberEvents } | { state: "refused"; code: string }> {
+  const answer = await ask("events", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const events = parseEvents(answer.body);
+  return events ? { state: "ok", events } : { state: "refused", code: "unavailable" };
+}
+
+export async function getMemberRequests(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; requests: MemberRequests } | { state: "refused"; code: string }> {
+  const answer = await ask("requests", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const requests = parseRequests(answer.body);
+  return requests ? { state: "ok", requests } : { state: "refused", code: "unavailable" };
+}
+
+export async function getCollection(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; collection: Collection } | { state: "refused"; code: string }> {
+  const answer = await ask("achievements", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const collection = parseCollection(answer.body);
+  return collection ? { state: "ok", collection } : { state: "refused", code: "unavailable" };
+}
+
+export async function getVote(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; vote: GameVote } | { state: "refused"; code: string }> {
+  const answer = await ask("vote", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const vote = parseVote(answer.body);
+  return vote ? { state: "ok", vote } : { state: "refused", code: "unavailable" };
+}
+
+export async function getMemberCards(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; list: CardList } | { state: "refused"; code: string }> {
+  const answer = await ask("members", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const list = parseCards(answer.body);
+  return list ? { state: "ok", list } : { state: "refused", code: "unavailable" };
+}
+
+export async function getMemberCard(
+  id: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; card: Card } | { state: "refused"; code: string }> {
+  if (!isCardId(id)) return { state: "refused", code: "gone" };
+  const answer = await ask(`members/${id}`, accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const card = parseCard(answer.body);
+  return card ? { state: "ok", card } : { state: "refused", code: "unavailable" };
+}
+
+/** What the browser may know about a saved change. */
+export type Saved = { pending: boolean; existing: boolean; url: string | null };
+
+/** Discord takes one step per role, so a large change can need a while. */
+export async function saveSection(
+  section: ChangeName, body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<({ ok: true } & Saved) | { ok: false; code: string }> {
+  const answer = await ask(section, accessToken, {
+    method: "PUT", body, headers: { "Content-Type": "application/json" },
+  }, 90_000, settings, fetchImpl);
+  if (!answer.ok) return answer;
+  const { pending, existing, url } = answer.body as Record<string, unknown>;
+  return { ok: true, pending: pending === true, existing: existing === true, url: chatLink(url) };
+}
+
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "vote"];
+export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
+
+/** Only our own pages may send changes. The public address is the one Discord sends members back to. */
+export function fromOurSite(headers: Headers, redirectUri = process.env.DISCORD_REDIRECT_URI): boolean {
+  const site = headers.get("sec-fetch-site");
+  if (site !== null && site !== "same-origin") return false;
+  try {
+    return headers.get("origin") === new URL(redirectUri?.trim() ?? "").origin;
+  } catch {
+    return false;
+  }
+}
+
+/** The request body as text, or null when it is not a small JSON body. */
+export async function readBody(request: Request): Promise<string | null> {
+  if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json" || !request.body) return null;
+  const decoder = new TextDecoder();
+  let body = "";
+  let size = 0;
+  for await (const chunk of request.body as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY) return null;
+    body += decoder.decode(chunk, { stream: true });
+  }
+  return body + decoder.decode();
+}

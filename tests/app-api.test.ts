@@ -67,14 +67,14 @@ test("the app routes exist only while they are switched on", () => {
   assert.equal(appApiEnabled("true"), true);
   for (const path of ["/api/app/v1/me", "/api/app/v1/events", "/api/app/v1/login"]) {
     assert.equal(publicSiteDecision("GET", path), "not-found");
-    assert.equal(publicSiteDecision("GET", path, true), "not-found");
-    assert.equal(publicSiteDecision("GET", path, false, true), "allow");
-    assert.equal(publicSiteDecision("POST", path, false, true), "method-not-allowed");
+    assert.equal(publicSiteDecision("GET", path, true, true), "not-found");
+    assert.equal(publicSiteDecision("GET", path, false, false, true), "allow");
+    assert.equal(publicSiteDecision("POST", path, false, false, true), "method-not-allowed");
   }
-  assert.equal(publicSiteDecision("POST", "/api/app/v1/token", false, true), "allow");
-  assert.equal(publicSiteDecision("GET", "/api/app/v1/token", false, true), "method-not-allowed");
-  assert.equal(publicSiteDecision("GET", "/api/app/v1/other", false, true), "not-found");
-  assert.equal(publicSiteDecision("GET", "/api/auth/discord/callback", false, true), "allow");
-  assert.equal(publicSiteDecision("GET", "/api/auth/discord/start", false, true), "not-found");
-  assert.equal(publicSiteDecision("GET", "/me", false, true), "not-found");
+  assert.equal(publicSiteDecision("POST", "/api/app/v1/token", false, false, true), "allow");
+  assert.equal(publicSiteDecision("GET", "/api/app/v1/token", false, false, true), "method-not-allowed");
+  assert.equal(publicSiteDecision("GET", "/api/app/v1/other", false, false, true), "not-found");
+  assert.equal(publicSiteDecision("GET", "/api/auth/discord/callback", false, false, true), "allow");
+  assert.equal(publicSiteDecision("GET", "/api/auth/discord/start", false, false, true), "not-found");
+  assert.equal(publicSiteDecision("GET", "/me", false, false, true), "not-found");
 });

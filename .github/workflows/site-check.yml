@@ -1,0 +1,22 @@
+name: Site check
+# Opens the public pages of gamerhq.app in a browser. It only reads (docs/WEBSITE.md, "the cycle").
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 8 * * 1"
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:site -- https://gamerhq.app

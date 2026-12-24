@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../../components/member-area";
+import { getSession } from "../../../../../lib/auth/session";
+import type { Card } from "../../../../../lib/member-cards";
+import { getMemberCard } from "../../../../../lib/member-profile";
+import { memberEditEnabled } from "../../../../../lib/public-site";
+
+export const metadata = { title: "Member card", robots: { index: false } };
+
+const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+function Details({ card }: { card: Card }) {
+  const rows = [
+    ["About me", card.about], ["Looking for", card.lookingFor], ["Games", card.games.join(", ")],
+    ["Platforms", card.platforms.join(", ")], ["Interests", card.interests], ["Member since", month.format(new Date(card.since))],
+  ].filter(([, value]) => value.trim());
+  return (
+    <>
+      <h1>{card.name}</h1>
+      <p className="standing"><strong>{card.rank ?? "No rank yet"}</strong>{card.level !== null && ` Level ${card.level}`}</p>
+      {card.now && <p className="now">Looking for players in {card.now.game} right now</p>}
+      <div className="stats">
+        <section className="facts">
+          <h2>Member card</h2>
+          <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        </section>
+        <section>
+          <h2>Achievements</h2>
+          {card.achievements.length ? (
+            <ul>{card.achievements.map(({ name, times }, index) => <li key={index}>{name}{times > 1 && ` ×${times}`}</li>)}</ul>
+          ) : <p>{card.level === null ? "Not available right now." : "None yet."}</p>}
+        </section>
+      </div>
+      <a className="cta after" href={card.url} target="_blank" rel="noopener">Open in Discord</a>
+    </>
+  );
+}
+
+export default async function MemberCardPage({ params }: { params: Promise<{ card: string }> }) {
+  await connection();
+  if (!memberEditEnabled(process.env)) notFound();
+  const session = await getSession();
+  if (!session) return <SignIn />;
+  const result = await getMemberCard((await params).card, session.discord.accessToken);
+  if (result.state === "refused" && result.code === "sign_in_required") {
+    return <SignIn message="Your sign-in has ended. Please sign in again." />;
+  }
+  return (
+    <section className="page">
+      <MemberTabs current="members" />
+      <p className="back"><Link className="textlink" href="/me/members" prefetch={false}>All members</Link></p>
+      {result.state === "ok" ? <Details card={result.card} /> : <MemberRefusal code={result.code} />}
+      <SignOut />
+    </section>
+  );
+}

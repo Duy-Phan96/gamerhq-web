@@ -1,51 +1,62 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { EventList } from "../../../components/event-list";
+import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../components/member-area";
+import { EarnedList, Standing, XpSources } from "../../../components/progress-view";
 import { getSession } from "../../../lib/auth/session";
-import { getProgress, type Progress } from "../../../lib/member-progress";
-import { memberLoginEnabled } from "../../../lib/public-site";
+import { getMemberCards, getMemberEvents } from "../../../lib/member-profile";
+import { getProgress, type ProgressResult } from "../../../lib/member-progress";
+import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
-export const metadata = { title: "My progress", robots: { index: false } };
+export const metadata = { title: "My GamerHQ", robots: { index: false } };
 
-const number = new Intl.NumberFormat("en-GB");
+const NEXT_EVENTS = 4;
+const MATES = 6;
 
-function SignIn({ message }: { message?: string }) {
-  return (
-    <section className="page">
-      <h1>My progress</h1>
-      {message && <p className="notice" role="status">{message}</p>}
-      <p>Sign in with Discord to see your level, rank, XP and achievements. Only you can see this page.</p>
-      {/* A plain link: this leaves the site for Discord. */}
-      <a className="cta after" href="/api/auth/discord/start">Sign in with Discord</a>
-      <p className="zone">We ask Discord only who you are. Your sign-in stays in an encrypted cookie in your browser.</p>
-    </section>
-  );
+function Unavailable() {
+  return <p>This part is not available right now. Try again in a few minutes.</p>;
 }
 
-function Stats({ name, progress }: { name: string; progress: Progress }) {
-  const { level, levelXp, levelXpNeeded, nextRank, sources, achievements } = progress;
+/** Events, invitations, players and progress at a glance. Each part can fail on its own. */
+async function Home({ token, progress }: { token: string; progress: ProgressResult }) {
+  const now = new Date().getTime();
+  const [events, members] = await Promise.all([getMemberEvents(token), getMemberCards(token)]);
+  // The bot checks the current membership for these pages, for example a timeout.
+  if (events.state === "refused" && members.state === "refused" && events.code !== "unavailable") {
+    return <MemberRefusal code={events.code} />;
+  }
+  const own = events.state === "ok" ? events.events.sessions.filter((session) => session.joined).slice(0, NEXT_EVENTS) : [];
+  const open = events.state === "ok" ? events.events.sessions.filter((session) => !session.joined).slice(0, NEXT_EVENTS) : [];
+  const invitations = events.state === "ok" ? events.events.invitations.length : 0;
+  const games = members.state === "ok" ? members.list.games.map((game) => game.name) : [];
+  const looking = members.state === "ok"
+    ? members.list.cards.filter((card) => card.now && games.includes(card.now.game) && card.id !== members.list.own) : [];
   return (
     <>
-      <h1>{name}</h1>
-      <p className="standing"><strong>{progress.rank ?? "No rank yet"}</strong> Level {level}</p>
-      {levelXpNeeded ? (
-        <>
-          <progress value={Math.min(levelXp, levelXpNeeded)} max={levelXpNeeded} aria-label={`Progress to level ${level + 1}`} />
-          <p>{number.format(levelXp)} of {number.format(levelXpNeeded)} XP to level {level + 1}.
-            {nextRank && ` Next rank: ${nextRank.name} at level ${nextRank.level}.`}</p>
-        </>
-      ) : <p>You reached the maximum level.</p>}
+      {progress.state === "ok" ? <Standing progress={progress.progress} /> : <p>Your progress is not available right now. Your XP is safe.</p>}
+      <p><Link className="textlink" href="/me/progress" prefetch={false}>See your XP and achievements</Link></p>
+      {invitations > 0 && (
+        <p className="now"><Link href="/me/events" prefetch={false}>{invitations === 1 ? "You have an invitation to an event" : `You have ${invitations} invitations to events`}</Link></p>
+      )}
       <div className="stats">
         <section>
-          <h2>Your XP</h2>
-          <dl>
-            <div><dt>Total</dt><dd>{number.format(progress.totalXp)}</dd></div>
-            {sources.map(({ label, xp }) => <div key={label}><dt>{label}</dt><dd>{number.format(xp)}</dd></div>)}
-          </dl>
+          <h2>{own.length ? "Your next events" : "Coming up"}</h2>
+          {events.state === "refused" ? <Unavailable />
+            : own.length || open.length ? <EventList sessions={own.length ? own : open} now={now} />
+              : <p>No events planned right now. Have an idea? <Link className="textlink" href="/me/requests" prefetch={false}>Suggest one</Link></p>}
+          <p><Link className="textlink" href="/me/events" prefetch={false}>All events</Link></p>
         </section>
         <section>
-          <h2>Your achievements</h2>
-          {achievements.length ? (
-            <ul>{achievements.map(({ name: title, times }, index) => <li key={index}>{title}{times > 1 && ` ×${times}`}</li>)}</ul>
-          ) : <p>None yet. Join an event or a voice channel to get started.</p>}
+          <h2>Looking for players now</h2>
+          {members.state === "refused" ? <Unavailable />
+            : !games.length ? <p>Pick your games in <Link className="textlink" href="/me/profile" prefetch={false}>your profile</Link> to see who wants to play them.</p>
+              : looking.length ? (
+                <ul>{looking.slice(0, MATES).map((card) => (
+                  <li key={card.id}><Link href={`/me/members/${card.id}`} prefetch={false}>{card.name}</Link><span>{card.now?.game}</span></li>
+                ))}</ul>
+              ) : <p>Nobody is looking in your games right now. Be the first.</p>}
+          <p><Link className="textlink" href="/me/members" prefetch={false}>Find players</Link></p>
         </section>
       </div>
     </>
@@ -53,30 +64,44 @@ function Stats({ name, progress }: { name: string; progress: Progress }) {
 }
 
 export default async function MePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await connection();
   if (!memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED)) notFound();
   const session = await getSession();
   if (!session) {
     return <SignIn message={(await searchParams).error ? "The sign-in did not work. Please try again." : undefined} />;
   }
-  const result = await getProgress(session.discord.accessToken);
+  const token = session.discord.accessToken;
+  const result = await getProgress(token);
   if (result.state === "signed-out") return <SignIn message="Your sign-in has ended. Please sign in again." />;
+  const name = session.user.globalName ?? session.user.username;
+  if (result.state === "not-a-member") {
+    return <section className="page"><MemberRefusal code="not_a_member" /><SignOut /></section>;
+  }
+  if (memberEditEnabled(process.env)) {
+    return (
+      <section className="page">
+        <MemberTabs current="home" />
+        <h1>Hi {name}</h1>
+        <Home token={token} progress={result} />
+        <SignOut />
+      </section>
+    );
+  }
   return (
     <section className="page">
-      {result.state === "ok" && <Stats name={session.user.globalName ?? session.user.username} progress={result.progress} />}
-      {result.state === "not-a-member" && (
+      {result.state === "ok" ? (
         <>
-          <h1>You are not in GamerHQ yet</h1>
-          <p>Join our Discord with this account. Your progress starts there.</p>
-          <a className="cta after" href="/join">Join us on Discord</a>
+          <h1>{name}</h1>
+          <Standing progress={result.progress} />
+          <div className="stats"><XpSources progress={result.progress} /><EarnedList progress={result.progress} /></div>
         </>
-      )}
-      {result.state === "unavailable" && (
+      ) : (
         <>
           <h1>Your progress is not available right now</h1>
           <p>Your XP is safe. Try again in a few minutes, or open My Progression in our Discord.</p>
         </>
       )}
-      <form action="/api/auth/logout" method="post"><button className="signout">Sign out</button></form>
+      <SignOut />
     </section>
   );
 }

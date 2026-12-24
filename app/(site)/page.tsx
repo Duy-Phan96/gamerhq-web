@@ -1,9 +1,13 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getGames } from "../../lib/public-data";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
-export default function HomePage() {
+export const metadata = { alternates: { canonical: "/" } };
+
+export default async function HomePage() {
+  const library = await getGames();
   return (
     <>
       <section className="hero-band">
@@ -98,7 +102,7 @@ export default function HomePage() {
 
       <section className="band games" id="games">
         <div className="lead">
-          <h2>More than 200 games in the library</h2>
+          <h2>{library.length} games in the library</h2>
           <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
         </div>
         <ul className="wall">{games.map((game) => <li key={game}>{game}</li>)}</ul>
@@ -110,8 +114,9 @@ export default function HomePage() {
           <h2>Streamers play with the community</h2>
           <p>
             Partner streamers get a recurring slot to play and talk with everyone here.
-            Every slot is in the streamer calendar, and anyone can join in.
+            Every slot is in the streamer schedule, and anyone can join in.
           </p>
+          <Link className="more" href="/streamers">Meet our streamers</Link>
         </div>
         <ol className="path">
           <li><h3>Apply</h3><p>Press Apply as Streamer in the server. Small channels are welcome.</p></li>

@@ -3,14 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { readOperator } from "../lib/legal";
 import { memberLoginEnabled } from "../lib/public-site";
+import { SiteMenu } from "./site-menu";
 
 const links = [
   ["Play", "/#play"],
   ["Ranks", "/#ranks"],
   ["Events", "/calendar"],
   ["Games", "/games"],
-  ["Streamers", "/#streamers"],
+  ["Leaderboard", "/leaderboard"],
+  ["Streamers", "/streamers"],
   ["FAQ", "/#faq"],
 ] as const;
 
@@ -25,16 +28,19 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           <Image src="/gamerhq-emblem.webp" alt="" width={44} height={44} unoptimized />
           GamerHQ
         </Link>
-        <nav aria-label="Main">
-          {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
-          {memberLogin && <Link href="/me" prefetch={false}>My progress</Link>}
-        </nav>
-        <a className="cta small" href="/join">Join Discord</a>
+        <SiteMenu links={memberLogin ? [...links, ["My GamerHQ", "/me"]] : links} />
+        <a className="cta small" href="/join">Join<span> Discord</span></a>
       </header>
       <main id="content">{children}</main>
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names belong to their owners.</p>
+        {readOperator(process.env) && (
+          <p className="legal-links">
+            <Link href="/legal-notice" prefetch={false}>Legal notice (Impressum)</Link>
+            <Link href="/privacy" prefetch={false}>Privacy</Link>
+          </p>
+        )}
       </footer>
     </div>
   );

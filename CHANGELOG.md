@@ -10,15 +10,51 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Phones and tablets get a menu button; before, half of the navigation and the sign-in were
+  off-screen. Long names and labels no longer get cut off or overlap on member cards.
+- The member menu takes two rows on a phone instead of three.
+- Laptop-sized windows keep more space at the left and right edge.
+- Shared links show a large preview picture. Search engines get `robots.txt`, a sitemap and
+  canonical addresses; browsers get a `favicon.ico` and a home screen icon.
+- The home page names the real number of games. The sign-in, leaderboard and FAQ texts
+  mention what now works on the website.
+- `npm run check:site` opens every page in a browser as phone, tablet and desktop. It runs in
+  *Web checks*, and *Site check* runs it against gamerhq.app.
 - New public landing page: how to play together, ranks, Dailies, games, streamers and FAQ.
+- Sharp GamerHQ emblem and tab icon, redrawn from the approved branding.
 - `/join` redirects to the public Discord invite and never to another host.
 - `/calendar` lists the public events of the next two weeks in the visitor's time zone,
   `/games` is the searchable game library. Both read the bot's read-only public API
   and stay usable while it is off or unreachable.
+- `/streamers` shows the cards of streamers who chose to appear on the website.
+- `/leaderboard` lists the members with the most XP who chose to appear on the website.
 - `/me` shows signed-in members their own level, rank, XP and achievements. The
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
 - `/api/app/v1` lets the GamerHQ mobile app sign in with Discord and read the member's
   progress and the public events. Off unless `GAMERHQ_APP_API_ENABLED=true`.
+- `/me/profile` lets signed-in members choose games, platforms, hobbies and notifications,
+  edit their member card with a live preview and decide about the public leaderboard. The
+  bot applies every change. Off unless `GAMERHQ_MEMBER_EDIT_ENABLED=true`.
+- `/me/events` lets signed-in members join, skip or leave events, answer invitations and
+  switch reminder messages. Same switch as the profile.
+- `/me/requests` lets signed-in members open a support ticket, suggest events, games and
+  improvements, and apply for open team positions. Same switch as the profile.
+- `/me` is a personal home: next events, invitations, who is looking for players in the own
+  games, and the level. `/me/progress` adds an achievement gallery that shows what is closest
+  to done. `/me/games` has a page per game with its events, players and Discord channel.
+- `/me/vote` lets members vote once a week for the next game night. Only counts are shown.
+- `/me/members` lets signed-in members browse member cards, filter them by game and platform,
+  and hide their own card. Same switch as the profile.
+- Members can show for a few hours that they look for players in one of their games; the
+  member list puts them first.
+- Saving the profile shows what is being saved and how far it is.
+- The signed-in area has a link that opens Discord in a new tab.
+- The privacy policy covers the member area, member cards and our own YouTube uploads. The
+  legal notice can also show a phone number and a tax number.
+- `/legal-notice` and `/privacy` show the operator's details from the server settings.
+  They stay hidden until every detail is set.
+- **Website release** workflow: the owner starts `status`, `deploy` or `rollback` for
+  Staging or Production. Production accepts only the version that runs on Staging. See `docs/WEBSITE_RELEASE.md`.
 - The Skill dashboard and its Discord login are off by default. Set
   `GAMERHQ_DASHBOARD_ENABLED=true` to keep using them, for example on staging.
 - Next.js 16.5.3, which includes the December 2026 security release.
