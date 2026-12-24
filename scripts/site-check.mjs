@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/vote", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
@@ -58,8 +58,16 @@ async function checkPage(context, origin, path, name) {
   page.on("console", (message) => { if (message.type() === "error") report(where, `browser error: ${message.text()}`); });
   page.on("response", (response) => { bytes += Number(response.headers()["content-length"] ?? 0); });
   await page.addInitScript(() => {
-    window.siteCheck = { shift: 0, paint: 0 };
-    new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.siteCheck.shift += entry.value; })
+    window.siteCheck = { shift: 0, moved: [], paint: 0 };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.hadRecentInput) continue;
+        window.siteCheck.shift += entry.value;
+        for (const { node, previousRect: from, currentRect: to } of entry.sources) {
+          window.siteCheck.moved.push(`${node?.className || node?.nodeName} ${Math.round(from.x)},${Math.round(from.y)} to ${Math.round(to.x)},${Math.round(to.y)}`);
+        }
+      }
+    })
       .observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver((list) => { window.siteCheck.paint = list.getEntries().at(-1).startTime; })
       .observe({ type: "largest-contentful-paint", buffered: true });
@@ -91,7 +99,7 @@ async function checkPage(context, origin, path, name) {
   if (found.outside) report(where, "the header does not fit");
   if (found.headings !== 1) report(where, `has ${found.headings} main headings`);
   if (!found.title.includes("GamerHQ")) report(where, "has no proper title");
-  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)})`);
+  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)}): ${found.moved.slice(0, 5).join("; ")}`);
   if (found.paint > MAX_PAINT_MS) report(where, `shows its main content after ${Math.round(found.paint)} ms`);
   if (bytes > MAX_KB * 1024) report(where, `loads ${Math.round(bytes / 1024)} KB`);
   for (const barrier of found.barriers) report(where, `accessibility: ${barrier}`);
@@ -120,6 +128,32 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
+/** Votes, changes the vote and takes it back, against the made-up bot. */
+async function checkVote(context, origin) {
+  const page = await context.newPage();
+  await page.goto(`${origin}/me/vote`);
+  const own = page.getByRole("status");
+  const count = (name) => page.locator(".votes li", { has: page.getByText(name, { exact: true }) }).locator("strong");
+  const choose = async (index) => {
+    const name = await page.locator("#vote-game option").nth(index).innerText();
+    await page.getByLabel("Your vote").selectOption({ index });
+    await page.locator("form .cta").click();
+    await own.filter({ hasText: `You voted for ${name}.` }).waitFor();
+    return name;
+  };
+  try {
+    await page.getByRole("button", { name: "Take back my vote" }).click();
+    await own.filter({ hasText: /^Others only see/ }).waitFor();
+    const first = await choose(20);
+    if (await count(first).innerText() !== "1 vote") report("game night vote", "does not count a vote");
+    const second = await choose(21);
+    if (await count(second).innerText() !== "1 vote" || await count(first).count()) report("game night vote", "does not move a changed vote");
+  } catch (error) {
+    report("game night vote", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -128,7 +162,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 5)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 6)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -157,6 +191,13 @@ try {
     }
     await context.close();
   }));
+  if (site.session) {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(10_000);
+    await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
+    await checkVote(context, site.origin);
+    await context.close();
+  }
   await checkFiles(site.origin, links);
 } finally {
   await browser.close();

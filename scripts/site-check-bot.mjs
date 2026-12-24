@@ -22,6 +22,13 @@ const achievements = Array.from({ length: 24 }, (_, i) => ({
   name: `Achievement with a longer name ${i + 1}`, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
   unlocked: i % 4 === 0, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
+// Every picture once: a few locked ones, with and without a count.
+const pictures = readFileSync(new URL("../lib/achievement-pictures.ts", import.meta.url), "utf8").split("] as const")[0].match(/"[a-z-]+"/g)
+  .map((key) => key.slice(1, -1).split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" "));
+achievements.push(...pictures.map((name, i) => ({
+  name, description: name === "Voice Regular" ? "Spend 25 active hours in voice with other members." : "What it takes to get it.", category: "General",
+  unlocked: i % 5 !== 1 && name !== "Voice Regular", times: 1, progress: name === "Voice Regular" ? { current: 400, target: 1500 } : null,
+})));
 
 const ANSWERS = {
   games: { games: library },
@@ -56,7 +63,7 @@ const ANSWERS = {
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
-  "me/achievements": { total: 30, earned: 6, hidden: 6, achievements },
+  "me/achievements": { total: 58, earned: 33, hidden: 6, achievements },
   "me/vote": {
     endsAt: at(70), own: "2", games: games.slice(0, 40).map(({ id, name }, i) => ({ id, name, votes: i < 5 ? 5 - i : 0 })),
     last: { games: [games[7].name], votes: 9 },
@@ -69,10 +76,23 @@ for (const card of cards) {
   };
 }
 
+/** One vote per member, like the bot: a new one replaces the old one. */
+function vote(choice) {
+  const state = ANSWERS["me/vote"];
+  for (const game of state.games) game.votes += (game.id === choice) - (game.id === state.own);
+  state.own = choice;
+}
+
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
-  const server = createServer((request, response) => {
-    const answer = request.method === "GET" ? ANSWERS[request.url.replace("/public/v1/", "")] : undefined;
+  const server = createServer(async (request, response) => {
+    const section = request.url.replace("/public/v1/", "");
+    if (request.method === "PUT" && section === "me/vote") {
+      let body = "";
+      for await (const part of request) body += part;
+      vote(JSON.parse(body).game);
+    }
+    const answer = request.method === "GET" || section === "me/vote" ? ANSWERS[section] : undefined;
     response.writeHead(answer ? 200 : 404, { "Content-Type": "application/json" });
     response.end(JSON.stringify(answer ?? { code: "gone" }));
   });

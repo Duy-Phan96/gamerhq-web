@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../../components/member-area";
+import { AchievementNames } from "../../../../../components/progress-view";
 import { getSession } from "../../../../../lib/auth/session";
 import type { Card } from "../../../../../lib/member-cards";
 import { getMemberCard } from "../../../../../lib/member-profile";
@@ -29,7 +30,7 @@ function Details({ card }: { card: Card }) {
         <section>
           <h2>Achievements</h2>
           {card.achievements.length ? (
-            <ul>{card.achievements.map(({ name, times }, index) => <li key={index}>{name}{times > 1 && ` ×${times}`}</li>)}</ul>
+            <AchievementNames achievements={card.achievements} />
           ) : <p>{card.level === null ? "Not available right now." : "None yet."}</p>}
         </section>
       </div>

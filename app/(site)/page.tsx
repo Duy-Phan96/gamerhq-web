@@ -140,6 +140,7 @@ export default async function HomePage() {
       <section className="last">
         <h2>The lights are on. Come in.</h2>
         <a className="cta" href="/join">Join us on Discord</a>
+        <p>Already a member? <Link className="textlink" href="/vote">Vote for GamerHQ</Link> so more players find us.</p>
       </section>
     </>
   );
