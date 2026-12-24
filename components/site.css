@@ -353,7 +353,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery .unlocked { background: var(--surface-container-high); }
 .site .art { background: var(--night); border-radius: var(--corner-l); }
 .site .gallery .art { width: 72px; height: 72px; margin-bottom: 14px; padding: 8px; }
-.site .gallery li:not(.unlocked) .art { filter: grayscale(1); opacity: .5; }
+/* Not unlocked yet: a pale tile with a grey drawing, by day the picture is turned to light */
+.site .gallery li:not(.unlocked) .art { filter: grayscale(1) invert(1); opacity: .45; }
+.site[data-theme="dark"] .gallery li:not(.unlocked) .art { filter: grayscale(1); opacity: .5; }
+@media (prefers-color-scheme: dark) { .site:not([data-theme="light"]) .gallery li:not(.unlocked) .art { filter: grayscale(1); opacity: .5; } }
 .site .stats .earned > li { justify-content: flex-start; align-items: center; }
 .site .earned .art { flex: none; width: 40px; height: 40px; padding: 4px; border-radius: var(--corner-s); }
 .site .gallery h4 { font-size: 17px; }
