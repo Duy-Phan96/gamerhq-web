@@ -6,6 +6,7 @@ export type Achievement = {
   unlocked: boolean;
   times: number;
   progress: { current: number; target: number } | null;
+  unlockedAt?: string;
 };
 export type Collection = { total: number; earned: number; hidden: number; achievements: Achievement[] };
 
@@ -25,6 +26,7 @@ export function parseCollection(body: unknown): Collection | null {
         description: typeof item.description === "string" ? item.description : "",
         category: typeof item.category === "string" ? item.category : "General",
         times: count(item.times) ? item.times : 0,
+        unlockedAt: typeof item.unlockedAt === "string" && !Number.isNaN(Date.parse(item.unlockedAt)) ? item.unlockedAt : undefined,
         progress: count(item.progress?.current) && count(item.progress?.target) && item.progress.target > 0
           ? { current: item.progress.current, target: item.progress.target } : null,
       })),
