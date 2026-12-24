@@ -1,5 +1,6 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
+import { plainLabel } from "./member-progress.ts";
 
 export type PublicEvent = {
   title: string;
@@ -14,6 +15,7 @@ export type PublicEvent = {
 };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
 export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[] };
+export type News = { id: string; title: string; text: string; publishedAt: string };
 export type Game = { name: string; tags: string[] };
 
 const FRESH_MS = 60_000;
@@ -87,6 +89,15 @@ export function parseStreamers(body: unknown): Streamer[] | null {
   });
 }
 
+export function parseNews(body: unknown): News[] | null {
+  const data = body as { news?: unknown } | null;
+  if (!Array.isArray(data?.news)) return null;
+  return data.news.flatMap((item) =>
+    [item?.id, item?.title, item?.text].every((value) => typeof value === "string") && !Number.isNaN(Date.parse(item.publishedAt))
+      ? [{ id: item.id, title: plainLabel(item.title), text: item.text, publishedAt: item.publishedAt }]
+      : []);
+}
+
 export function apiLoader({ url, secret }: Settings): Loader | null {
   if (!url?.trim() || !secret?.trim()) return null;
   const base = url.trim();
@@ -141,4 +152,6 @@ export const getEvents = source("/public/v1/events", parseEvents);
 export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, CONSENT_STALE_MS);
 /** null means the list is unavailable, which is different from no cards yet. */
 export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSENT_STALE_MS);
+/** Announcements of the owner. null means they are unavailable, or the bot is older. Expires early, because a deletion counts. */
+export const getNews = source("/public/v1/news", parseNews, CONSENT_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

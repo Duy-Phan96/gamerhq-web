@@ -52,7 +52,7 @@ export default async function PrivacyPage() {
           </ul>
 
           <h2>Member cards</h2>
-          <p>Signed-in members of our Discord can see member cards here: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page.</p>
+          <p>Signed-in members of our Discord can see member cards here: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members the server name, place and level of members with the highest rank. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. That also removes your name from the Top 100 Legends.</p>
         </>
       )}
 
