@@ -7,7 +7,7 @@ const settings = { url: "http://bot:8081", secret: "s".repeat(32) };
 const body = {
   member: true, level: 3, totalXp: 700, levelXp: 50, levelXpNeeded: 300,
   rank: { name: "Bronze II", level: 3 }, nextRank: { name: "Bronze I", level: 4 },
-  sources: [{ label: "Voice", xp: 700 }, { label: 1 }], achievements: [{ name: "First Steps", times: 2 }, null],
+  sources: [{ label: "🎙️ Voice", xp: 700 }, { label: 1 }], achievements: [{ name: "First Steps", times: 2 }, null],
 };
 const answer = (status: number, json: unknown = {}) =>
   (async () => new Response(JSON.stringify(json), { status })) as typeof fetch;
