@@ -16,6 +16,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - My GamerHQ opens with the rank, the Dailies, the last unlocked and the nearly finished achievements, then events,
   players, news and the links to vote.
 - The game night vote (`/me/vote`) is gone. The page `/vote` for server lists stays.
+- Joining or leaving an event is shown as done as soon as it is saved, without a note that Discord follows.
 - The app API returns the Top 100 Legends to signed-in members, and the privacy page says so.
 - The app API returns the owner's announcements for the News tab of the app.
 - The app API lets members change their own texts, games and platforms.
