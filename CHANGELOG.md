@@ -47,6 +47,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
 - `/api/app/v1` lets the GamerHQ mobile app sign in with Discord and read the member's
   progress and the public events. Off unless `GAMERHQ_APP_API_ENABLED=true`.
+- The app API also serves streamer cards and the member's own profile choices, achievements
+  and events, and lets the app join and leave events.
 - `/me/profile` lets signed-in members choose games, platforms, hobbies and notifications,
   edit their member card with a live preview and decide about the public leaderboard. The
   bot applies every change. Off unless `GAMERHQ_MEMBER_EDIT_ENABLED=true`.

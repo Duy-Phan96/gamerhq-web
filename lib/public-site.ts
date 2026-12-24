@@ -15,15 +15,22 @@ export function memberLoginEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
 }
 
-/** The mobile app's routes and the method each one accepts. */
+/** The mobile app's routes and the methods each one accepts. */
 const APP_PATHS = new Map([
-  ["/api/app/v1/login", "GET"],
-  ["/api/app/v1/token", "POST"],
-  ["/api/app/v1/me", "GET"],
-  ["/api/app/v1/events", "GET"],
+  ["/api/app/v1/login", ["GET", "HEAD"]],
+  ["/api/app/v1/token", ["POST"]],
+  ["/api/app/v1/me", ["GET", "HEAD"]],
+  ["/api/app/v1/me/profile", ["GET", "HEAD"]],
+  ["/api/app/v1/me/achievements", ["GET", "HEAD"]],
+  ["/api/app/v1/me/events", ["GET", "HEAD", "PUT"]],
+  ["/api/app/v1/events", ["GET", "HEAD"]],
+  ["/api/app/v1/streamers", ["GET", "HEAD"]],
   // Discord returns every sign-in to this one registered address.
-  ["/api/auth/discord/callback", "GET"],
+  ["/api/auth/discord/callback", ["GET", "HEAD"]],
 ]);
+
+/** The methods an app route accepts, or undefined for any other path. */
+export const appMethods = (pathname: string) => APP_PATHS.get(pathname);
 
 /** Signed-in members can change their own profile, join events and send requests. Needs the sign-in; off unless exactly "true". */
 export function memberEditEnabled(environment: Record<string, string | undefined>): boolean {
@@ -54,8 +61,8 @@ export function publicSiteDecision(
   memberEdit = false,
   appApi = false,
 ): "allow" | "not-found" | "method-not-allowed" {
-  const appMethod = appApi ? APP_PATHS.get(pathname) : undefined;
-  if (appMethod) return method === appMethod || (appMethod === "GET" && method === "HEAD") ? "allow" : "method-not-allowed";
+  const allowed = appApi ? appMethods(pathname) : undefined;
+  if (allowed) return allowed.includes(method) ? "allow" : "method-not-allowed";
   if (pathname.toLowerCase().startsWith("/api/app/")) return "not-found";
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";

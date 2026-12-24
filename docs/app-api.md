@@ -48,5 +48,24 @@ bot's `/public/v1/events`.
 
 `member` is `false` and `progress` is `null` for people who are not in the server.
 
+`GET /api/app/v1/streamers` needs no sign-in: `{"streamers": [{"name", "link", "platform",
+"games", "when", "about", "languages"}]}`, the same cards as `/streamers` on the website.
+
+Events and streamer cards carry `languages`, at most two codes such as `"en"` with the main one
+first. The list is empty while none is set, or while the bot is too old to send it.
+
+These routes also need the token, and the bot's `GAMERHQ_PUBLIC_API_MEMBER_WRITES`. Without
+that switch they answer `503`:
+
+| Route | Answer or body |
+| --- | --- |
+| `GET /api/app/v1/me/profile` | `{"about", "games", "platforms"}`: the member's own choices as names |
+| `GET /api/app/v1/me/achievements` | The bot's `/public/v1/me/achievements` without `kind` and `unlockedAt` |
+| `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member |
+| `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": false}` |
+
+The bot decides every change and names the reason of a refusal as `code`, for example
+`409 full`; see `docs/public-api.md` in the GamerHQ repository.
+
 Errors use `{"code", "message"}`: `400 invalid_challenge`, `400 invalid_code`,
 `401 sign_in_required`, `404 not_found`, `503 unavailable`.

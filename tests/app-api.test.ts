@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { appApiEnabled, appLoginUrl, createAppCode, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
+import { appApiEnabled, appLoginUrl, appRefusal, createAppCode, profileSummary, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
 import { randomBase64Url, sealJson, sha256Base64Url } from "../lib/auth/crypto.ts";
-import { publicSiteDecision } from "../lib/public-site.ts";
+import { appMethods, publicSiteDecision } from "../lib/public-site.ts";
 
 const secret = "s".repeat(32);
 const now = Date.UTC(2027, 0, 5);
@@ -77,4 +77,43 @@ test("the app routes exist only while they are switched on", () => {
   assert.equal(publicSiteDecision("GET", "/api/auth/discord/callback", false, false, true), "allow");
   assert.equal(publicSiteDecision("GET", "/api/auth/discord/start", false, false, true), "not-found");
   assert.equal(publicSiteDecision("GET", "/me", false, false, true), "not-found");
+});
+
+test("only the member's events accept a change", () => {
+  const allows = (method: string, path: string) => publicSiteDecision(method, path, false, false, true) === "allow";
+  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/events", "/api/app/v1/streamers"]) {
+    assert.ok(allows("GET", path));
+    assert.equal(allows("PUT", path), path.endsWith("/me/events"));
+    assert.equal(allows("POST", path), false);
+    assert.equal(publicSiteDecision("GET", path, true, true), "not-found");
+  }
+  assert.deepEqual(appMethods("/api/app/v1/token"), ["POST"]);
+});
+
+test("a refusal keeps the bot's reason and hides everything else", async () => {
+  const answer = async (code: string) => {
+    const response = appRefusal(code);
+    return [response.status, (await response.json()).code];
+  };
+  assert.deepEqual(await answer("full"), [409, "full"]);
+  assert.deepEqual(await answer("sign_in_required"), [401, "sign_in_required"]);
+  assert.deepEqual(await answer("gone"), [503, "unavailable"]);
+});
+
+test("the profile summary contains only what the member chose", () => {
+  const text = (value: string) => ({ value, limit: 100 });
+  const option = (label: string, selected: boolean) => ({ key: label, label, selected });
+  assert.deepEqual(profileSummary({
+    name: "Example",
+    leaderboard: false,
+    texts: { about: text("Hi"), interests: text("private"), lookingFor: text("") },
+    games: [
+      { id: "1", name: "Minecraft", tags: [], selected: true, url: null },
+      { id: "2", name: "Valorant", tags: [], selected: false, url: null },
+    ],
+    groups: [
+      { id: "platforms", single: false, options: [option("PC", true), option("Xbox", false)] },
+      { id: "age", single: true, options: [option("18+", true)] },
+    ],
+  }), { about: "Hi", games: ["Minecraft"], platforms: ["PC"] });
 });

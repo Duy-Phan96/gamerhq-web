@@ -5,6 +5,7 @@ export type MemberSession = {
   startsAt: string;
   title: string;
   game: string | null;
+  languages: string[];
   description: string;
   players: number;
   capacity: number;
@@ -32,6 +33,7 @@ function parseSession(item: any): MemberSession | null {
   return {
     event, start, startsAt, title, players, capacity,
     game: typeof item.game === "string" ? item.game : null,
+    languages: Array.isArray(item.languages) ? item.languages.filter((code: unknown) => typeof code === "string") : [],
     description: typeof item.description === "string" ? item.description : "",
     ...(Object.fromEntries(FLAGS.map((flag) => [flag, item[flag]])) as Record<(typeof FLAGS)[number], boolean>),
   };

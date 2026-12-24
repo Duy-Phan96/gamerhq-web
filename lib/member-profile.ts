@@ -15,6 +15,14 @@ const CODES = new Set([
   "game_exists", "closed", "not_ready", "wait", "gone",
 ]);
 
+const STATUS: Record<string, number> = {
+  sign_in_required: 401, not_a_member: 403, rules_first: 403, timed_out: 403,
+  changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
+  game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
+};
+/** The HTTP status for a refusal of the bot. */
+export const refusalStatus = (code: string) => STATUS[code] ?? 503;
+
 const settingsOf = (environment = process.env) => ({
   url: environment.GAMERHQ_PUBLIC_API_URL?.trim(),
   secret: environment.GAMERHQ_PUBLIC_API_SECRET?.trim(),
