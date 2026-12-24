@@ -12,6 +12,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - The app API lets members change their own texts, games and platforms.
 - My progress shows today's Dailies and the XP history, My GamerHQ how many Dailies are done, once the bot returns them.
+- New page `/me/streamer`: streamers edit their card and choose whether the website shows it, once the bot returns it.
+- New page `/news` with the owner's announcements, the latest three on the home page and a link in the footer, once the bot returns them.
+- The streamer pages say "Join or organize events with us".
+- New page `/me/legends`: signed-in members see the Top 100 Legends, once the bot returns them.
 - `/team` names the positions whose applications are paused.
 - The streamer pages invite every streamer and no longer mention the size of a channel.
 - New page `/team`: casters, event managers and moderators apply on the website, like streamers.

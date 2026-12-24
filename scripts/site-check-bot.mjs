@@ -34,6 +34,10 @@ const ANSWERS = {
   games: { games: library },
   events: { available: true, events },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
+  news: { news: Array.from({ length: 4 }, (_, i) => ({
+    id: `release-1.0.0-rc${60 - i}`, title: i % 2 ? "🎉 Friday Night Rocket League Championship Qualifier: sign up now" : "🎮 GamerHQ update", publishedAt: at(-30 - i * 100), editedAt: null,
+    text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
+  })) },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
@@ -77,6 +81,14 @@ const ANSWERS = {
       { key: "voice", label: "Spend 30 minutes in voice", value: 12, goal: 30, unit: "min", done: false, xp: 10 },
     ],
   },
+  "me/streamer-card": {
+    streamer: true, visible: false, ready: true, card: null, limits: { link: 200, games: 100, when: 100, about: 300, languages: 2 },
+    languages: [{ code: "en", name: "English" }, { code: "de", name: "German" }],
+  },
+  "me/legends": {
+    rank: { name: "Legend", level: 100 }, level: 13, place: 2,
+    entries: Array.from({ length: 100 }, (_, i) => ({ place: i + 1, name: i === 3 ? null : NAMES[i % NAMES.length], level: 200 - i, isMe: i === 1 })),
+  },
   "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
   "me/vote": {
@@ -108,7 +120,20 @@ function apply({ kind, fields }) {
   ANSWERS["me/requests"].tickets.unshift({ type: `${type} Application`, subject: `${type} Application`, status: "OPEN", createdAt: at(0), url });
   return { saved: true, existing: false, url };
 }
-const CHANGES = { "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
+/** Like the bot: every field, and showing the card is a separate choice. */
+function saveCard(card) {
+  if (Object.keys(card).sort().join() !== "about,games,languages,link,when" || !card.link.startsWith("https://") || !card.languages.length) return undefined;
+  const url = "https://discord.com/channels/1/5/6";
+  ANSWERS["me/streamer-card"].card = { ...card, url };
+  return { saved: true, url };
+}
+function showCard({ visible }) {
+  ANSWERS["me/streamer-card"].visible = visible;
+  return { saved: true };
+}
+const CHANGES = {
+  "me/streamer-card": saveCard, "me/streamer-card-visible": showCard,
+  "me/vote": ({ game }) => (vote(game), ANSWERS["me/vote"]), "me/requests": apply };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {

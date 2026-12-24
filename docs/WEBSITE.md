@@ -21,11 +21,14 @@ has no database: the bot stays the only place that stores or changes community d
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
+| `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |
 | `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
 | `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
+| `/me/streamer` | A streamer's own card, and whether the website shows it. Linked from the profile for members with the Streamer role | Bot, changes too | `components/streamer-card-editor.tsx`, `lib/member-streamer.ts` |
+| `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
 | `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/vote` | Weekly vote for the next game night, counts only | Bot, changes too | `components/vote-box.tsx`, `lib/game-vote.ts` |
@@ -47,7 +50,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | --- | --- | --- |
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
-| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/vote` |
+| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer`, `/me/vote` |
 | `GAMERHQ_APP_API_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | `/api/app/v1` for the mobile app, see [app API](app-api.md) |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both
@@ -77,7 +80,8 @@ arrived, so it asks the member to reload.
   own (owner 2026-12-23).
 - Public events show a number of players, never names.
 - No tokens, `.env` values or live member data in this repository, an issue or a chat.
-- Discord messages are not shown on the website. A link opens Discord in a new tab
+- Discord messages are not shown on the website, except the owner's announcements on `/news`
+  (owner 2026-12-24). A link opens Discord in a new tab
   (owner 2026-12-23).
 
 ## Add a page or a member feature
@@ -140,15 +144,16 @@ Every round, for an improvement as well as a new feature:
 2. **Build**: one pull request per topic. *Web checks* open every page and fail on text that
    does not fit, script errors, accessibility barriers, dead links, slow or heavy pages. A new page
    is added to `scripts/site-check.mjs`, with its made-up data.
-3. **Test on Staging**: the owner releases `main` to Staging and gets at most five things to
-   click. Staging opens only on the owner's PC, so a phone is a narrow browser window.
-4. **Release**: accepted? The owner releases the same version to Production.
+3. **Test on Staging**: the session releases `main` to Staging and tests it in the browser on
+   the owner's PC, the only place where Staging opens: phone and desktop size, light and dark.
+4. **Release**: passed? The session releases the same version to Production and sends the owner
+   a report: what was tested and what is new.
 5. **Check live**: Actions → *Site check* → **Run workflow** opens the public pages of
    gamerhq.app. It also runs every Monday and only reads. A red run is the start of the
    next round; GitHub sends the owner an e-mail.
 
 ## Operate
 
-- Release, status and rollback: [WEBSITE_RELEASE.md](WEBSITE_RELEASE.md). Only the owner starts a run.
+- Release, status and rollback: [WEBSITE_RELEASE.md](WEBSITE_RELEASE.md). Who may start a run is written there.
 - Server, sign-in switches, HTTPS: `docs/WEBSITE_SERVER.md` in the GamerHQ repository.
 - Plans: [website roadmap](https://github.com/Duy-Phan96/GamerHQ/blob/develop/docs/ROADMAP.md#website).
