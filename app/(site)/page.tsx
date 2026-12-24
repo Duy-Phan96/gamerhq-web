@@ -2,11 +2,13 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AchievementArt } from "../../components/achievement-art";
+import { ChosenGames, Totals } from "../../components/community-numbers";
 import { Houses } from "../../components/houses";
 import { Icon } from "../../components/icon";
 import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
 import { VoteBand } from "../../components/vote-band";
+import { getPulse } from "../../lib/community-pulse";
 import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
 import { dailies, faq, games, ranks, showcase } from "../../lib/site-content";
@@ -16,7 +18,8 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function HomePage() {
   await connection();
   const now = new Date().getTime();
-  const [library, events, news, online] = await Promise.all([getGames(), getEvents(), getNews(), getOnline()]);
+  const [library, events, news, online, pulse] = await Promise.all([getGames(), getEvents(), getNews(), getOnline(), getPulse()]);
+  const hasNews = news !== null && news.length > 0;
   return (
     <>
       <section className="hero-band">
@@ -36,11 +39,20 @@ export default async function HomePage() {
         <NextEvents events={(events ?? []).slice(0, 3)} now={now} />
       </section>
 
-      {news && news.length > 0 && (
+      {(hasNews || Boolean(pulse?.games.length)) && (
         <section className="band now-on" id="news">
           <h2>What is going on at GamerHQ</h2>
-          <NewsList news={news} most={3} />
-          <Link className="more" href="/news">All news</Link>
+          <div className="now-grid">
+            {hasNews && (
+              <section>
+                <h3>News</h3>
+                <NewsList news={news} most={3} />
+                <Link className="more" href="/news">All news</Link>
+              </section>
+            )}
+            {pulse && pulse.games.length > 0 && <ChosenGames games={pulse.games} />}
+            {pulse && <Totals pulse={pulse} />}
+          </div>
         </section>
       )}
 
