@@ -1,5 +1,4 @@
 import "@fontsource-variable/figtree";
-import "@fontsource-variable/montserrat";
 import "./globals.css";
 import type { ReactNode } from "react";
 
@@ -12,7 +11,12 @@ export const metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport = { themeColor: "#030b24", colorScheme: "dark" };
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9fe" },
+    { media: "(prefers-color-scheme: dark)", color: "#121317" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

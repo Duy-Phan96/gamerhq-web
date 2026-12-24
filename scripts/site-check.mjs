@@ -128,6 +128,28 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
+/** The bottom bar of the member area: "More" opens the other pages. */
+async function checkMemberBar(context, origin) {
+  const page = await context.newPage();
+  await page.goto(`${origin}/me`);
+  const sheet = page.locator("#member-more");
+  const more = page.getByRole("button", { name: "More" });
+  if (await sheet.isVisible()) report("member bar", "shows more pages before anyone pressed the button");
+  await more.click();
+  if (shots) await page.screenshot({ path: `${shots}/phone-member_more.png` });
+  for (const link of await sheet.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    if (!box || box.x < 0 || box.x + box.width > SCREENS.phone.width || box.height < 44) report("member bar", `${await link.innerText()} is not easy to tap`);
+  }
+  await page.keyboard.press("Escape");
+  if (await sheet.isVisible()) report("member bar", "does not close with Escape");
+  await more.click();
+  await sheet.getByRole("link", { name: "Profile" }).click();
+  await page.waitForURL("**/me/profile");
+  if (await sheet.isVisible()) report("member bar", "stays open after choosing a page");
+  await page.close();
+}
+
 /** Votes, changes the vote and takes it back, against the made-up bot. */
 async function checkVote(context, origin) {
   const page = await context.newPage();
@@ -182,12 +204,13 @@ try {
   const links = [];
   await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
     const touch = name === "phone" || name === "tablet";
-    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
+    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, colorScheme: process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light") });
     for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
     if (name === "phone") await checkMenu(context, site.origin);
     if (site.session) {
       await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
       for (const path of MEMBER) await checkPage(context, site.origin, path, `${name}-member`);
+      if (name === "phone") await checkMemberBar(context, site.origin);
     }
     await context.close();
   }));
