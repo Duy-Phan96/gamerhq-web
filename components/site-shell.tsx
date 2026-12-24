@@ -2,8 +2,9 @@ import "./site.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { readOperator } from "../lib/legal";
+import { getNews } from "../lib/public-data";
 import { memberLoginEnabled } from "../lib/public-site";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import { Logo } from "./logo";
@@ -16,6 +17,11 @@ const links = [
   ["Leaderboard", "/leaderboard"],
   ["Streamers", "/streamers"],
 ] as const;
+
+/** Only while there are news. Loads on its own, so no page waits for the bot because of a link. */
+async function NewsLink() {
+  return (await getNews())?.length ? <Link href="/news" prefetch={false}>News</Link> : null;
+}
 
 export async function SiteShell({ children }: { children: ReactNode }) {
   await connection(); // the switch is read at runtime, not at build time
@@ -40,6 +46,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/#play">How it works</Link>
           <Link href="/#ranks">Ranks</Link>
           <Link href="/#faq">FAQ</Link>
+          <Suspense fallback={null}><NewsLink /></Suspense>
           <Link href="/team" prefetch={false}>Join the team</Link>
           <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
           {readOperator(process.env) && (

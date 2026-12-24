@@ -9,8 +9,8 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/streamers/apply", "/team"];
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -252,7 +252,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 8)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 9)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];

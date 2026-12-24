@@ -3,6 +3,7 @@ import { parseVote, type GameVote } from "./game-vote.ts";
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
+import { parseLegends, type Legends } from "./member-legends.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
@@ -123,6 +124,15 @@ export async function getDailies(accessToken: string, settings = settingsOf(), f
 export async function getXpHistory(page: number, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<XpHistory | null> {
   const answer = await ask(`xp-history?page=${page}`, accessToken, {}, 8_000, settings, fetchImpl);
   return answer.ok ? parseHistory(answer.body) : null;
+}
+
+export async function getLegends(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; legends: Legends } | { state: "refused"; code: string }> {
+  const answer = await ask("legends", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const legends = parseLegends(answer.body);
+  return legends ? { state: "ok", legends } : { state: "refused", code: "unavailable" };
 }
 
 export async function getVote(

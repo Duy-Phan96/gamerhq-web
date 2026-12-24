@@ -298,6 +298,20 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .library > li:has(a):hover { background: var(--surface-container-high); }
 .site .library .mine { flex: none; padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(--on-secondary-container); background: var(--secondary-container); border-radius: var(--corner-s); }
 
+/* News */
+.site .latest ul { max-width: 900px; margin: 24px 0 16px; padding: 8px 24px; list-style: none; background: var(--surface-container-low); border-radius: var(--corner-l); }
+.site .latest li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 14px 0; }
+.site .latest li + li { border-top: 1px solid var(--outline-variant); }
+.site .latest li a { font-weight: 600; overflow-wrap: anywhere; }
+.site .latest li a:hover { text-decoration: underline; }
+.site .latest time, .site .news .date { color: var(--on-surface-variant); font-size: 15px; }
+.site .news { display: grid; gap: 16px; max-width: 760px; margin-top: 32px; }
+.site .news article { padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; scroll-margin-top: 88px; }
+.site .news h2 { margin: 4px 0 12px; font-size: 22px; }
+.site .news h3 { margin: 20px 0 4px; font-size: 18px; }
+.site .news p { margin: 0 0 12px; }
+.site .news ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; }
+
 /* Leaderboard */
 .site .board { max-width: 900px; margin-top: 32px; padding: 8px 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-x: auto; }
 .site .board table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -307,6 +321,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .board thead th { color: var(--on-surface-variant); font-size: 14px; font-weight: 600; }
 .site .board tbody th { width: 45%; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .site .board td:nth-child(n + 4), .site .board thead th:nth-child(n + 4) { padding-right: 0; padding-left: 16px; text-align: right; }
+.site .board :is(td, thead th):nth-child(3):last-child { width: 72px; padding-right: 0; text-align: right; }
+.site .board tbody th:nth-last-child(2) { width: auto; }
 .site .board tbody td:first-child { width: 48px; font-size: 18px; font-weight: 600; color: var(--primary); }
 
 /* Cards */

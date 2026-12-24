@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 const never = () => () => {};
 const FORMATS = {
   moment: { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" },
+  day: { day: "numeric", month: "long", year: "numeric" },
   clock: { hour: "2-digit", minute: "2-digit" },
 } as const;
 

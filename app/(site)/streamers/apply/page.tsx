@@ -6,7 +6,7 @@ import { openApplication, STREAMER } from "../../../../lib/streamer-application"
 
 export const metadata = {
   title: "Apply as a streamer",
-  description: "Do you stream? Come play with us: your own recurring slot, a streamer card and people who play along. Every streamer is welcome.",
+  description: "Do you stream? Join or organize events with us: your own recurring slot, a streamer card and people who play along. Every streamer is welcome.",
   alternates: { canonical: "/streamers/apply" },
 };
 
@@ -15,7 +15,7 @@ export default async function StreamerApplicationPage() {
   return (
     <section className="page">
       <h1>Stream with GamerHQ</h1>
-      <p>Do you stream? Come play with us. Every streamer is welcome. Our community language is English.</p>
+      <p>Do you stream? Join or organize events with us. Every streamer is welcome. Our community language is English.</p>
       <h2 className="how">What you get</h2>
       <ul className="cards">
         <li><h3>Your own slot</h3><p>A recurring time to play with the community. It is in our streamer schedule, and members can join in.</p></li>

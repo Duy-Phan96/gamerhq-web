@@ -34,6 +34,10 @@ const ANSWERS = {
   games: { games: library },
   events: { available: true, events },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
+  news: { news: Array.from({ length: 4 }, (_, i) => ({
+    id: `release-1.0.0-rc${60 - i}`, title: i % 2 ? "🎉 Friday Night Rocket League Championship Qualifier: sign up now" : "🎮 GamerHQ update", publishedAt: at(-30 - i * 100), editedAt: null,
+    text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
+  })) },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
@@ -76,6 +80,10 @@ const ANSWERS = {
       { key: "hobbies", label: "Post something in #hobbies", value: 0, goal: 1, unit: "", done: false, xp: 10 },
       { key: "voice", label: "Spend 30 minutes in voice", value: 12, goal: 30, unit: "min", done: false, xp: 10 },
     ],
+  },
+  "me/legends": {
+    rank: { name: "Legend", level: 100 }, level: 13, place: 2,
+    entries: Array.from({ length: 100 }, (_, i) => ({ place: i + 1, name: i === 3 ? null : NAMES[i % NAMES.length], level: 200 - i, isMe: i === 1 })),
   },
   "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },

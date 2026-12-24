@@ -3,8 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Houses } from "../../components/houses";
 import { Icon } from "../../components/icon";
+import { LocalTime } from "../../components/local-time";
 import { NextEvents } from "../../components/next-events";
-import { getEvents, getGames } from "../../lib/public-data";
+import { getEvents, getGames, getNews } from "../../lib/public-data";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -12,7 +13,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function HomePage() {
   await connection();
   const now = new Date().getTime();
-  const [library, events] = await Promise.all([getGames(), getEvents()]);
+  const [library, events, news] = await Promise.all([getGames(), getEvents(), getNews()]);
   return (
     <>
       <section className="hero-band">
@@ -112,6 +113,18 @@ export default async function HomePage() {
           <li><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></li>
         </ol>
       </section>
+
+      {news && news.length > 0 && (
+        <section className="band latest" id="news">
+          <h2>What is new</h2>
+          <ul>
+            {news.slice(0, 3).map(({ id, title, publishedAt }) => (
+              <li key={id}><Link href={`/news#${id}`}>{title}</Link><LocalTime at={publishedAt} format="day" /></li>
+            ))}
+          </ul>
+          <Link className="more" href="/news">All news</Link>
+        </section>
+      )}
 
       <section className="band questions" id="faq">
         <h2>Good to know</h2>
