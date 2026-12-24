@@ -171,6 +171,10 @@ async function checkMemberBar(context, origin) {
   await sheet.getByRole("link", { name: "Profile" }).click();
   await page.waitForURL("**/me/profile");
   if (await sheet.isVisible()) report("member bar", "stays open after choosing a page");
+  await page.getByText("Show me on the public leaderboard").click();
+  const bar = await page.locator(".savebar").boundingBox();
+  if (shots) await page.screenshot({ path: `${shots}/phone-member_unsaved.png` });
+  if (!bar || bar.height > 72) report("profile", `the bar with unsaved changes takes ${Math.round(bar?.height ?? 0)}px of a phone`);
   await page.close();
 }
 
