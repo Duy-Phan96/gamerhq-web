@@ -107,6 +107,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 .site .last { text-align: center; padding: clamp(72px, 9vw, 120px) 20px; background: radial-gradient(ellipse at 50% 100%, #2f55d8 0, transparent 62%), var(--night); }
 .site .last .cta { margin-top: 28px; }
+.site .last p { margin: 20px auto 0; }
 .site .notice { min-height: 62vh; display: grid; align-content: center; justify-items: start; padding: 60px var(--gutter); }
 .site .notice h1 { font-size: clamp(34px, 4.6vw, 54px); }
 .site .notice .cta { margin-top: 28px; }
@@ -158,6 +159,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .board tbody th { width: 45%; color: var(--ink); font-size: 18px; overflow-wrap: anywhere; }
 .site .board td:nth-child(n + 4), .site .board thead th:nth-child(n + 4) { padding-right: 0; padding-left: 16px; text-align: right; }
 .site .board tbody td:first-child { width: 48px; font: 800 22px "Montserrat Variable", sans-serif; color: var(--window); }
+.site .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; max-width: 800px; margin: 36px 0; }
+.site .lists li { padding: 28px; background: var(--deep); clip-path: var(--cut); }
+.site .lists h2 { margin: 0 0 18px; font-size: 26px; }
 .site .page .how { margin-top: 56px; font-size: 26px; }
 
 /* Streamers */
@@ -229,7 +233,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   /* Two rows instead of three, so the page itself starts higher. */
   .site .page:has(> .tabs) { padding-top: 16px; }
   .site .tabs { gap: 0; margin-bottom: 24px; }
-  .site .tabs a { padding: 10px 7px; font-size: 15px; }
+  .site .tabs a { padding: 10px 6px; font-size: 15px; }
   .site .tabs a span { display: none; }
 }
 .site .profile fieldset { margin: 0; padding: 0; border: 0; }
@@ -370,4 +374,5 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery .unlocked .state { color: var(--window); }
 .site .votes { max-width: 640px; margin-top: 16px; }
 .site .votes li { display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.site .filters .cta:disabled { opacity: .6; cursor: default; }
 .site .votes progress { grid-column: 1 / -1; width: 100%; height: 10px; margin: 0; }

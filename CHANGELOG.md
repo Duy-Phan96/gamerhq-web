@@ -14,6 +14,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   the gallery has a progress bar. Voice achievements count in hours, like their description.
 - Phones and tablets get a menu button; before, half of the navigation and the sign-in were
   off-screen. Long names and labels no longer get cut off or overlap on member cards.
+- New page `/vote` with links to vote for the GamerHQ server on Top.gg and Discords.com.
 - "Vote" in the member menu is now "Game night vote", and the page says what the vote decides.
   `npm run check:site` also votes, changes the vote and takes it back.
 - The member menu takes two rows on a phone instead of three.

@@ -7,6 +7,7 @@ const PICTURES = [
   "server-booster", "first-game", "first-mate", "event-regular", "community-host",
   "voice-rookie", "voice-regular", "voice-veteran", "voice-legend",
   "thank-you", "much-appreciated", "community-favorite", "unsung-hero",
+  "helping-hand", "community-hero", "grateful-gamer", "social-butterfly",
   "party-starter", "squad-goals", "event-legend", "host-legend", "chatterbox", "collector",
   "night-owl", "early-bird", "leet-timing", "blaze-it", "marathon", "hello-anyone",
   "happy-new-year", "merry-christmas", "spooky-season", "easter-egg", "gamerhq-legend",

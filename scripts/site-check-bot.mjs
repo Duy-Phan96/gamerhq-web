@@ -63,7 +63,7 @@ const ANSWERS = {
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
-  "me/achievements": { total: 60, earned: 29, hidden: 6, achievements },
+  "me/achievements": { total: 58, earned: 33, hidden: 6, achievements },
   "me/vote": {
     endsAt: at(70), own: "2", games: games.slice(0, 40).map(({ id, name }, i) => ({ id, name, votes: i < 5 ? 5 - i : 0 })),
     last: { games: [games[7].name], votes: 9 },

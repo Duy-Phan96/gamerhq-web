@@ -170,6 +170,36 @@ const ART: Record<Picture, ReactNode> = {
       <path d="M26 74h44l-5 8H31Z" fill={V} />
     </>
   ),
+  "helping-hand": (
+    <>
+      <circle cx={48} cy={48} r={24} fill="none" stroke={W} strokeWidth={16} />
+      <circle cx={48} cy={48} r={24} fill="none" stroke={PINK} strokeWidth={16} strokeDasharray="18.85 18.85" strokeDashoffset={9.4} />
+      <circle cx={48} cy={48} r={32} {...line(C, 3)} />
+    </>
+  ),
+  "community-hero": (
+    <>
+      <path d="M48 12l30 10v22c0 20-13 32-30 40-17-8-30-20-30-40V22Z" fill={B} />
+      <path d="M48 12v72c-17-8-30-20-30-40V22Z" fill={C} />
+      <path d={STAR} transform={at(48, 46, 0.72)} fill={Y} />
+    </>
+  ),
+  "grateful-gamer": (
+    <>
+      <path d="M29 42h38a17 17 0 0 1 16 22l-3 11a8 8 0 0 1-15 2l-5-7H36l-5 7a8 8 0 0 1-15-2l-3-11a17 17 0 0 1 16-22Z" fill={B} />
+      <path d="M31 49v12M25 55h12" {...line(W, 5)} />
+      <circle cx={63} cy={59} r={4} fill={Y} /><circle cx={71} cy={52} r={4} fill={C} />
+      <path d={HEART} transform={at(48, 24, 0.5)} fill={PINK} />
+    </>
+  ),
+  "social-butterfly": (
+    <>
+      <path d="M46 44C38 20 16 16 14 28c-2 14 14 24 32 22ZM50 44c8-24 30-28 32-16 2 14-14 24-32 22Z" fill={V} />
+      <path d="M46 50C30 50 20 60 24 70c5 10 19 2 22-16ZM50 50c16 0 26 10 22 20-5 10-19 2-22-16Z" fill={C} />
+      <circle cx={27} cy={32} r={4} fill={Y} /><circle cx={69} cy={32} r={4} fill={Y} />
+      <path d="M48 38v34M48 38l-7-12M48 38l7-12" {...line(W, 4)} />
+    </>
+  ),
   "night-owl": (
     <>
       <path d="M76 14a13 13 0 1 0 8 20 11 11 0 0 1-8-20Z" fill={Y} />

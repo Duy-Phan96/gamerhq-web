@@ -19,6 +19,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
+| `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |
 | `/me/progress` | Level, rank, XP sources, achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |

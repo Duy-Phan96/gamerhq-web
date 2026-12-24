@@ -41,3 +41,9 @@ export const faq = [
   ["Do you have a YouTube channel?", "Yes. We publish our own GamerHQ clips there. Our internal app GamerHQ YouTube uploads them with the YouTube API, only to our own channel. You never have to connect a Google account."],
   ["Which language do you speak?", "English is our community language, so everyone can join in."],
 ] as const;
+
+/** Server lists where GamerHQ is entered. The same links as in the bot's data/support/links.json. */
+export const voteLinks = [
+  { site: "Top.gg", label: "Vote on Top.gg", url: "https://top.gg/discord/servers/918784610471698432/vote" },
+  { site: "Discords.com", label: "Upvote on Discords.com", url: "https://discords.com/servers/1350808662276444291/upvote" },
+];

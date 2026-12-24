@@ -35,12 +35,15 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names belong to their owners.</p>
-        {readOperator(process.env) && (
-          <p className="legal-links">
-            <Link href="/legal-notice" prefetch={false}>Legal notice (Impressum)</Link>
-            <Link href="/privacy" prefetch={false}>Privacy</Link>
-          </p>
-        )}
+        <p className="legal-links">
+          <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
+          {readOperator(process.env) && (
+            <>
+              <Link href="/legal-notice" prefetch={false}>Legal notice (Impressum)</Link>
+              <Link href="/privacy" prefetch={false}>Privacy</Link>
+            </>
+          )}
+        </p>
       </footer>
     </div>
   );

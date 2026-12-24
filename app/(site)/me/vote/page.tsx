@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../components/member-area";
@@ -25,6 +26,7 @@ export default async function VotePage() {
           <h1>Game night vote</h1>
           <p>Which game should we play at the next GamerHQ game night? The vote decides what our event team plans. You have one vote per week and can change it.</p>
           <VoteBox vote={result.vote} />
+          <p>Want to vote for our server on server lists instead? <Link className="textlink" href="/vote">Vote for GamerHQ</Link></p>
         </>
       ) : <MemberRefusal code={result.code} />}
       <SignOut />
