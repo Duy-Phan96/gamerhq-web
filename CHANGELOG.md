@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The app API lets members change their own texts, games and platforms.
 - My progress shows today's Dailies and the XP history, My GamerHQ how many Dailies are done, once the bot returns them.
 - `/team` names the positions whose applications are paused.
 - The streamer pages invite every streamer and no longer mention the size of a channel.
