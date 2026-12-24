@@ -41,6 +41,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
 | `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/vote` |
+| `GAMERHQ_APP_API_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | `/api/app/v1` for the mobile app, see [app API](app-api.md) |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both
 sides together and undo a failed step:

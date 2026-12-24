@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appApiEnabled } from "./lib/app-api";
 import { dashboardEnabled, memberEditEnabled, memberLoginEnabled, publicSiteDecision } from "./lib/public-site";
 
 export function proxy(request: NextRequest) {
@@ -8,13 +9,14 @@ export function proxy(request: NextRequest) {
     request.nextUrl.pathname,
     memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED),
     memberEditEnabled(process.env),
+    appApiEnabled(),
   );
   if (decision === "not-found") {
     return NextResponse.rewrite(new URL("/page-not-available", request.url));
   }
   if (decision === "method-not-allowed") {
     const path = request.nextUrl.pathname;
-    const allow = path === "/api/auth/logout" ? "POST" : path.startsWith("/api/me/") ? "PUT" : "GET, HEAD";
+    const allow = path === "/api/auth/logout" || path === "/api/app/v1/token" ? "POST" : path.startsWith("/api/me/") ? "PUT" : "GET, HEAD";
     return new NextResponse(null, { status: 405, headers: { Allow: allow } });
   }
   return NextResponse.next();
