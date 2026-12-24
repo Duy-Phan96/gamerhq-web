@@ -1,0 +1,15 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+const never = () => () => {};
+const FORMATS = {
+  moment: { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" },
+  clock: { hour: "2-digit", minute: "2-digit" },
+} as const;
+
+/** A time in the visitor's zone. The server renders Berlin time. */
+export function LocalTime({ at, format }: { at: string; format: keyof typeof FORMATS }) {
+  const timeZone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "Europe/Berlin");
+  return <time dateTime={at}>{new Intl.DateTimeFormat("en-GB", { timeZone, ...FORMATS[format] }).format(Date.parse(at))}</time>;
+}

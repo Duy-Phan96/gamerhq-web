@@ -2,6 +2,7 @@
 import { parseVote, type GameVote } from "./game-vote.ts";
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
+import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
@@ -111,6 +112,17 @@ export async function getCollection(
   if (!answer.ok) return { state: "refused", code: answer.code };
   const collection = parseCollection(answer.body);
   return collection ? { state: "ok", collection } : { state: "refused", code: "unavailable" };
+}
+
+/** Null while the Dailies are off, or the bot is older or does not answer. */
+export async function getDailies(accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<Dailies | null> {
+  const answer = await ask("dailies", accessToken, {}, 8_000, settings, fetchImpl);
+  return answer.ok ? parseDailies(answer.body) : null;
+}
+
+export async function getXpHistory(page: number, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<XpHistory | null> {
+  const answer = await ask(`xp-history?page=${page}`, accessToken, {}, 8_000, settings, fetchImpl);
+  return answer.ok ? parseHistory(answer.body) : null;
 }
 
 export async function getVote(
