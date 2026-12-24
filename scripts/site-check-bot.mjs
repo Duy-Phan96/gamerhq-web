@@ -39,6 +39,14 @@ const ANSWERS = {
     text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
   })) },
   pulse: { days: 7, voiceHours: 1236, achievements: 1, events: null, games: games.slice(0, 5).map(({ name }, i) => ({ name, players: 17 - i * 4 })) },
+  achievements: {
+    total: 60, hidden: 24, discovered: 3,
+    discoveries: [
+      { name: "A hidden achievement with a longer name", emoji: "🌙", xp: 100, members: 14, finders: Array.from({ length: 10 }, (_, i) => ({ name: i % 2 ? NAMES[i % NAMES.length] : null, date: "2026-12-26" })) },
+      { name: "Paper Crown", emoji: "👑", xp: 25, members: 2, finders: [{ name: NAMES[4], date: "2026-12-25" }, { name: null, date: "2026-12-26" }] },
+      { name: "Second Moon", emoji: "🌙", xp: 25, members: 1, finders: [{ name: null, date: "2026-12-24" }] },
+    ],
+  },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
@@ -72,7 +80,7 @@ const ANSWERS = {
     tickets: [{ type: "SUPPORT", subject: "A longer subject for a private support ticket", status: "OPEN", createdAt: at(-30), url: "https://discord.com/channels/1/3" }],
     suggestions: [{ title: "More co-op evenings", status: "REVIEWING", createdAt: at(-90) }],
   },
-  "me/achievements": { total: 58, earned: 33, hidden: 6, achievements },
+  "me/achievements": { total: 58, earned: 33, hidden: 6, nameVisible: false, achievements },
   "me/dailies": {
     resetAt: at(9), bonus: { xp: 10, done: false },
     tasks: [
@@ -121,7 +129,13 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
+function showName({ visible }) {
+  if (typeof visible !== "boolean") return undefined;
+  ANSWERS["me/achievements"].nameVisible = visible;
+  return { saved: true };
+}
 const CHANGES = {
+  "me/achievement-name": showName,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 /** Starts on a free local port and returns its address. */

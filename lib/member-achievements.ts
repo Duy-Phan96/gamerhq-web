@@ -8,7 +8,8 @@ export type Achievement = {
   progress: { current: number; target: number } | null;
   unlockedAt?: string;
 };
-export type Collection = { total: number; earned: number; hidden: number; achievements: Achievement[] };
+/** `nameVisible`: whether the public list of hidden achievements shows the member's name. Missing while the bot is older. */
+export type Collection = { total: number; earned: number; hidden: number; nameVisible?: boolean; achievements: Achievement[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
@@ -18,6 +19,7 @@ export function parseCollection(body: unknown): Collection | null {
   if (![data?.total, data?.earned, data?.hidden].every(count) || !Array.isArray(data.achievements)) return null;
   return {
     total: data.total, earned: data.earned, hidden: data.hidden,
+    ...(typeof data.nameVisible === "boolean" && { nameVisible: data.nameVisible }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
     achievements: data.achievements.filter((item: any) => typeof item?.name === "string" && typeof item.unlocked === "boolean")
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field

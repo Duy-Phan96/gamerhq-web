@@ -55,9 +55,9 @@ export default async function PrivacyPage() {
         </>
       )}
 
-      <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
-      <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
+      <h2>Leaderboard, streamer cards and hidden achievements</h2>
+      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. The list of hidden achievements shows their server name next to the ones they found, with the date. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
+      <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server. In the list of hidden achievements your name is then replaced by “Anonymous”. That is also how members appear there who did not switch their name on.</p>
 
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>

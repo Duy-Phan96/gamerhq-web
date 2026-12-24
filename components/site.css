@@ -560,3 +560,38 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site * { transition: none !important; }
   .site .savebar[data-saving="true"]::before { width: 100%; animation: none; }
 }
+
+/* Hidden achievements: a wall of windows and the list of finds */
+.site .hunt { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px 72px; }
+@media (max-width: 760px) { .site .hunt { grid-template-columns: 1fr; } }
+.site .lights { padding: 28px; color: #fff; background: var(--dusk); border-radius: var(--corner-xl); }
+.site .lights h2 { font-size: 22px; }
+.site .lights p { color: #d6e3ff; font-size: 15px; }
+.site .lights > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 12px; margin: 22px 0 18px; }
+.site .lights i { aspect-ratio: 1; background: #2a4c83; border-radius: 10px; }
+.site .lights .lit { background: #f2bc5c; }
+.site .finds { display: grid; gap: 2px; max-width: 900px; margin-top: 20px; }
+.site .finds > li { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px 18px; padding: 18px 20px; background: var(--surface-container-low); border-radius: 4px; }
+.site .finds > li:first-child { border-top-left-radius: var(--corner-l); border-top-right-radius: var(--corner-l); }
+.site .finds > li:last-child { border-bottom-left-radius: var(--corner-l); border-bottom-right-radius: var(--corner-l); }
+.site .finds > li > i { width: 44px; height: 44px; background: var(--light); border-radius: 10px; }
+.site .finds .secret > i { background: var(--surface-container-high); }
+.site .finds h3 { font-size: 18px; overflow-wrap: anywhere; }
+.site .finds p { margin: 2px 0 0; font-size: 15px; }
+.site .finds strong { color: var(--on-surface); font-weight: 600; overflow-wrap: anywhere; }
+.site .finds .worth { color: var(--on-surface); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.site .finds .worth span { display: block; color: var(--on-surface-variant); font-weight: 400; }
+.site .finds summary { width: fit-content; min-height: 44px; color: var(--primary); font-size: 15px; font-weight: 600; }
+.site .finds ol { display: grid; gap: 6px; max-width: 420px; padding-bottom: 6px; font-size: 15px; }
+.site .finds ol li { display: flex; justify-content: space-between; gap: 16px; }
+.site .finds ol span { min-width: 0; overflow-wrap: anywhere; }
+.site .finds ol span + span { flex: none; color: var(--on-surface-variant); }
+@media (max-width: 600px) {
+  .site .finds > li { grid-template-columns: 36px 1fr; column-gap: 14px; padding: 16px; }
+  .site .finds > li > i { width: 36px; height: 36px; }
+  .site .finds .worth { grid-column: 2; margin-top: 4px; text-align: left; }
+  .site .finds .worth span { display: inline; margin-left: 12px; }
+}
+.site .name-card > div { flex: 1 1 420px; }
+.site .name-card h3 { font-size: 17px; }
+.site .name-card p { margin-top: 6px; }

@@ -2,6 +2,7 @@ import type { Achievement, Collection } from "../lib/member-achievements";
 import { closestFirst, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
+import { NameVisibility } from "./name-visibility";
 
 const number = new Intl.NumberFormat("en-GB");
 
@@ -70,13 +71,14 @@ function State({ item }: { item: Achievement }) {
 }
 
 export function Gallery({ collection }: { collection: Collection }) {
-  const { total, earned, hidden, achievements } = collection;
+  const { total, earned, hidden, nameVisible, achievements } = collection;
   const categories = [...new Set(achievements.map((item) => item.category))].sort();
   return (
     <div className="gallery">
       <h2>Achievements</h2>
       <p>You have {number.format(earned)} of {number.format(total)}.
-        {hidden > 0 && ` ${number.format(hidden)} hidden ${hidden === 1 ? "one is" : "ones are"} still undiscovered.`}</p>
+        {hidden > 0 && ` ${number.format(hidden)} hidden ${hidden === 1 ? "one is" : "ones are"} still waiting for you.`}</p>
+      {nameVisible !== undefined && <NameVisibility visible={nameVisible} />}
       {categories.map((category) => (
         <section key={category}>
           <h3>{category}</h3>
