@@ -158,10 +158,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 }
 
 /* Lists: one group, a small gap between the items, round outside corners */
-.site :is(.days ul, .ways, .own, .votes, .dates, .invitations ul, .faq, .daily, .stats ul, .stats dl) { display: grid; gap: 2px; }
-.site :is(.days ul, .own, .votes, .dates, .invitations ul, .daily, .stats ul) > li, .site .ways > article, .site .faq > details, .site .stats dl > div { padding: 16px 20px; background: var(--surface-container-low); border-radius: 4px; }
-.site :is(.days ul, .own, .votes, .dates, .invitations ul, .daily, .stats ul) > li:first-child, .site .ways > article:first-child, .site .faq > details:first-child, .site .stats dl > div:first-child { border-top-left-radius: var(--corner-l); border-top-right-radius: var(--corner-l); }
-.site :is(.days ul, .own, .votes, .dates, .invitations ul, .daily, .stats ul) > li:last-child, .site .ways > article:last-child, .site .faq > details:last-child, .site .stats dl > div:last-child { border-bottom-left-radius: var(--corner-l); border-bottom-right-radius: var(--corner-l); }
+.site :is(.days ul, .ways, .own, .dates, .invitations ul, .faq, .daily, .stats ul, .stats dl) { display: grid; gap: 2px; }
+.site :is(.days ul, .own, .dates, .invitations ul, .daily, .stats ul) > li, .site .ways > article, .site .faq > details, .site .stats dl > div { padding: 16px 20px; background: var(--surface-container-low); border-radius: 4px; }
+.site :is(.days ul, .own, .dates, .invitations ul, .daily, .stats ul) > li:first-child, .site .ways > article:first-child, .site .faq > details:first-child, .site .stats dl > div:first-child { border-top-left-radius: var(--corner-l); border-top-right-radius: var(--corner-l); }
+.site :is(.days ul, .own, .dates, .invitations ul, .daily, .stats ul) > li:last-child, .site .ways > article:last-child, .site .faq > details:last-child, .site .stats dl > div:last-child { border-bottom-left-radius: var(--corner-l); border-bottom-right-radius: var(--corner-l); }
 
 /* Landing page */
 /* It is always evening here, so the buttons keep their dark values by day too. */
@@ -395,10 +395,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery progress { flex: none; width: 100%; height: 6px; margin: auto 0 0; }
 .site .gallery li .state { margin: 8px 0 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .site .gallery .unlocked .state { color: var(--primary); }
-.site .votes { max-width: 720px; margin-top: 16px; }
-.site .votes > li { display: grid; grid-template-columns: 1fr auto; gap: 10px 20px; overflow-wrap: anywhere; }
-.site .votes strong { font-weight: 600; }
-.site .votes progress { grid-column: 1 / -1; width: 100%; margin: 0; }
 
 /* My profile and my requests */
 .site .profile .parts > section, .site .desk section { margin-top: 48px; }

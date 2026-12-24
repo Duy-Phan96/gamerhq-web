@@ -19,13 +19,12 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-type Tab = "home" | "profile" | "games" | "events" | "vote" | "requests" | "members" | "progress";
+type Tab = "home" | "profile" | "games" | "events" | "requests" | "members" | "progress";
 const TABS: readonly (readonly [tab: Tab, label: string, href: string])[] = [
   ["home", "Home", "/me"],
   ["events", "Events", "/me/events"],
   ["games", "Games", "/me/games"],
   ["members", "Members", "/me/members"],
-  ["vote", "Game night vote", "/me/vote"],
   ["progress", "Progress", "/me/progress"],
   ["profile", "Profile", "/me/profile"],
   ["requests", "Requests", "/me/requests"],

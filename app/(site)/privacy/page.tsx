@@ -47,7 +47,6 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
-            <li>Game night vote: our bot stores your vote for the current week. Others only see the number of votes.</li>
             <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
           </ul>
 
