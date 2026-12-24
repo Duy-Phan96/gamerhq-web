@@ -59,7 +59,8 @@ that switch they answer `503`:
 
 | Route | Answer or body |
 | --- | --- |
-| `GET /api/app/v1/me/profile` | `{"about", "games", "platforms"}`: the member's own choices as names |
+| `GET /api/app/v1/me/profile` | `{"about", "games", "platforms"}`: the member's own choices as names, and `choices`: the three texts with their limits, all games and all platforms with `selected` |
+| `PUT /api/app/v1/me/profile` | `{"section", "change"}` with `games` or `options` and `{"add", "remove"}`, or `texts` and all three texts; answers `{"saved": true}` |
 | `GET /api/app/v1/me/achievements` | The bot's `/public/v1/me/achievements` without `kind` and `unlockedAt` |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": false}` |

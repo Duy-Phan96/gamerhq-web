@@ -61,6 +61,28 @@ export function profileSummary({ texts, games, groups }: Profile) {
   };
 }
 
+/** What a member can change in the app, with everything they can pick from. */
+export function profileChoices({ texts, games, groups }: Profile) {
+  return {
+    texts,
+    games: games.map(({ id, name, selected }) => ({ id, name, selected })),
+    platforms: groups.find((group) => group.id === "platforms")?.options ?? [],
+  };
+}
+
+const APP_SECTIONS = ["games", "options", "texts"] as const;
+
+/** One change from the app as the bot expects it, or null. The bot checks the content itself. */
+export function profileChange(body: string | null): { section: (typeof APP_SECTIONS)[number]; body: string } | null {
+  try {
+    const { section, change } = JSON.parse(body ?? "null") as Record<string, unknown>;
+    const known = APP_SECTIONS.find((name) => name === section);
+    return known && change && typeof change === "object" ? { section: known, body: JSON.stringify(change) } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function publicUser(user: DiscordUser) {
   return {
     name: user.globalName || user.username,
