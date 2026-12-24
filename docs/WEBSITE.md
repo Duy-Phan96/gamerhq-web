@@ -82,7 +82,25 @@ arrived, so it asks the member to reload.
 4. Cover it in `tests/`, extend `scripts/public-http-smoke.mjs` and `scripts/site-check.mjs`, update this page and the
    changelog.
 
-Look: colours and sizes are the variables at the top of `components/site.css`. Site text is English.
+Site text is English.
+
+## Look
+
+The website follows [Material Design 3](https://m3.material.io): calm surfaces, one blue for what
+can be pressed, amber only for what needs attention. It is light or dark like the visitor's device.
+
+- **Colours, corners and font** are variables at the top of `components/site.css`, named after the
+  Material roles (`--primary`, `--surface-container` …). A new brand replaces the two colour blocks
+  there, `themeColor` in `app/layout.tsx`, the emblem in `public/` and the link preview.
+  Use the roles, never a fixed colour. Text on `--x` is always `--on-x`.
+- **Buttons**: `cta` for the one main action, `ghost` for the second, `plain` for the rest.
+- **Lists** (`days`, `own`, `votes`, `stats` …) are one group with round outside corners. Choices are chips (`picks`).
+- **Navigation**: the bar on top has the public pages. The member area has a rail on the left, and on
+  a phone a bar at the bottom with four pages and "More" (`MemberTabs` in `components/member-area.tsx`).
+- **Icons** come from `components/icon.tsx` (Material Symbols, Apache 2.0) and always have text next to them.
+
+*Web checks* open phone and laptop in dark, tablet and desktop in light;
+`SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
 
 ## Check locally
 

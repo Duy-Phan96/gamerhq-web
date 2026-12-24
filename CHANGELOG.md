@@ -10,6 +10,11 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Calmer look after Material Design 3, light or dark like the visitor's device: one blue instead of
+  neon gradients, one font, rounded lists and buttons. Colours are roles in one place, ready for a new brand.
+- Simpler navigation: four public pages and My GamerHQ on top, ranks and FAQ in the footer. The member area has a
+  rail on the left, on a phone a bar at the bottom with "More".
+- The home page shows the next public events right at the top.
 - Every achievement has its own picture, in the gallery and on member cards, and every one in
   the gallery has a progress bar. Voice achievements count in hours, like their description.
 - Phones and tablets get a menu button; before, half of the navigation and the sign-in were

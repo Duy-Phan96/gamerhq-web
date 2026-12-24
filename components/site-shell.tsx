@@ -8,13 +8,10 @@ import { memberLoginEnabled } from "../lib/public-site";
 import { SiteMenu } from "./site-menu";
 
 const links = [
-  ["Play", "/#play"],
-  ["Ranks", "/#ranks"],
   ["Events", "/calendar"],
   ["Games", "/games"],
   ["Leaderboard", "/leaderboard"],
   ["Streamers", "/streamers"],
-  ["FAQ", "/#faq"],
 ] as const;
 
 export async function SiteShell({ children }: { children: ReactNode }) {
@@ -25,7 +22,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <a className="skip" href="#content">Skip to content</a>
       <header className="top">
         <Link className="logo" href="/">
-          <Image src="/gamerhq-emblem.webp" alt="" width={44} height={44} unoptimized />
+          <Image src="/gamerhq-emblem.webp" alt="" width={40} height={40} unoptimized />
           GamerHQ
         </Link>
         <SiteMenu links={memberLogin ? [...links, ["My GamerHQ", "/me"]] : links} />
@@ -36,6 +33,9 @@ export async function SiteShell({ children }: { children: ReactNode }) {
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names belong to their owners.</p>
         <p className="legal-links">
+          <Link href="/#play">How it works</Link>
+          <Link href="/#ranks">Ranks</Link>
+          <Link href="/#faq">FAQ</Link>
           <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
           {readOperator(process.env) && (
             <>
