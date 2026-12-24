@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Night mode switch in the top bar, on every page and on phones. It remembers the choice.
 - Calmer look after Material Design 3, light or dark like the visitor's device: one blue instead of
   neon gradients, one font, rounded lists and buttons. Colours are roles in one place, ready for a new brand.
 - Simpler navigation: four public pages and My GamerHQ on top, ranks and FAQ in the footer. The member area has a

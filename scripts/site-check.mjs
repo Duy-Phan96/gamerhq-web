@@ -128,6 +128,30 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
+/** The night mode switch wins over the device, on every page and after a reload. */
+async function checkNightMode(browser, origin) {
+  for (const device of ["light", "dark"]) {
+    const other = device === "light" ? "dark" : "light";
+    const context = await browser.newContext({ viewport: SCREENS.phone, colorScheme: device });
+    const page = await context.newPage();
+    const shown = () => page.evaluate(() => {
+      const [red] = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+      return Number(red) < 128 ? "dark" : "light";
+    });
+    await page.goto(origin);
+    if (await shown() !== device) report("night mode", `does not follow a ${device} device`);
+    const button = page.getByRole("button", { name: "Night mode" });
+    await button.click();
+    if (await shown() !== other) report("night mode", `does not change to ${other}`);
+    if (await button.getAttribute("aria-pressed") !== String(other === "dark")) report("night mode", "does not tell screen readers its state");
+    await page.goto(`${origin}/games`);
+    if (await shown() !== other) report("night mode", "forgets the choice on the next page");
+    await button.click();
+    if (await shown() !== device) report("night mode", `does not change back to ${device}`);
+    await context.close();
+  }
+}
+
 /** The bottom bar of the member area: "More" opens the other pages. */
 async function checkMemberBar(context, origin) {
   const page = await context.newPage();
@@ -221,6 +245,7 @@ try {
     await checkVote(context, site.origin);
     await context.close();
   }
+  if (!target) await checkNightMode(browser, site.origin);
   await checkFiles(site.origin, links);
 } finally {
   await browser.close();

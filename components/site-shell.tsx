@@ -1,10 +1,13 @@
 import "./site.css";
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { readOperator } from "../lib/legal";
 import { memberLoginEnabled } from "../lib/public-site";
+import { parseTheme, THEME_COOKIE } from "../lib/theme";
+import { NightMode } from "./night-mode";
 import { SiteMenu } from "./site-menu";
 
 const links = [
@@ -17,8 +20,9 @@ const links = [
 export async function SiteShell({ children }: { children: ReactNode }) {
   await connection(); // the switch is read at runtime, not at build time
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <div className="site">
+    <div className="site" data-theme={theme}>
       <a className="skip" href="#content">Skip to content</a>
       <header className="top">
         <Link className="logo" href="/">
@@ -26,6 +30,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           GamerHQ
         </Link>
         <SiteMenu links={memberLogin ? [...links, ["My GamerHQ", "/me"]] : links} />
+        <NightMode initial={theme} />
         <a className="cta small" href="/join">Join<span> Discord</span></a>
       </header>
       <main id="content">{children}</main>

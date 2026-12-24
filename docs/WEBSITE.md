@@ -87,10 +87,12 @@ Site text is English.
 ## Look
 
 The website follows [Material Design 3](https://m3.material.io): calm surfaces, one blue for what
-can be pressed, amber only for what needs attention. It is light or dark like the visitor's device.
+can be pressed, amber only for what needs attention. It is light or dark like the visitor's device,
+until the visitor uses the night mode switch in the top bar. The choice is kept in the cookie
+`gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
 
 - **Colours, corners and font** are variables at the top of `components/site.css`, named after the
-  Material roles (`--primary`, `--surface-container` …). A new brand replaces the two colour blocks
+  Material roles (`--primary`, `--surface-container` …). A new brand replaces the colour block
   there, `themeColor` in `app/layout.tsx`, the emblem in `public/` and the link preview.
   Use the roles, never a fixed colour. Text on `--x` is always `--on-x`.
 - **Buttons**: `cta` for the one main action, `ghost` for the second, `plain` for the rest.
