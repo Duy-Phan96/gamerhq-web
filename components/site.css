@@ -112,6 +112,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .top nav a:hover { color: var(--on-surface); background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
 .site .top nav [aria-current] { color: var(--on-secondary-container); background: var(--secondary-container); }
 .site:has(.rail) .top > .cta { display: none; }
+/* The first screen of the home page has its own join button, one filled button is enough */
+.site:has(.hero-band) .top > .cta { --face: var(--secondary-container); --text: var(--on-secondary-container); }
 
 /* Night mode switch: shows the moon by day and the sun by night */
 .site .night { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; color: var(--on-surface-variant); background: none; border: 0; border-radius: 50%; cursor: pointer; }
@@ -455,7 +457,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .tonight li { grid-template-columns: 1fr; }
   .site .tonight li span { grid-area: auto; text-align: left; }
 }
-@media (max-width: 460px) { .site .top > .cta span { display: none; } }
+@media (max-width: 460px) {
+  .site .top > .cta span, .site .savebar .cta span { display: none; }
+  .site .savebar { gap: 8px; padding: 8px 8px 8px 16px; }
+  .site .savebar p { flex: 1 1 0; }
+  .site .savebar:has(.undo) :is(.undo, .cta) { padding: 8px 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   html:has(.site) { scroll-behavior: auto; }
   .site * { transition: none !important; }

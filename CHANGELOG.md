@@ -15,6 +15,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The home page no longer names level 100 as the end: since the bot's RC57 there is no level cap.
 - New GamerHQ brand: the house with headphones and a lit window as logo, app icon and share picture,
   houses in the evening on the home page, one new font (Hanken Grotesk), and calmer rank and achievement colours.
+- On phones the bar with unsaved profile changes fits in one row. The home page has one filled join button.
 - Night mode switch in the top bar, on every page and on phones. It remembers the choice.
 - Calmer look after Material Design 3, light or dark like the visitor's device: one blue instead of
   neon gradients, one font, rounded lists and buttons. Colours are roles in one place, ready for a new brand.
@@ -50,6 +51,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   Discord sign-in asks only for the identity. Off unless `GAMERHQ_MEMBER_LOGIN_ENABLED=true`.
 - `/api/app/v1` lets the GamerHQ mobile app sign in with Discord and read the member's
   progress and the public events. Off unless `GAMERHQ_APP_API_ENABLED=true`.
+- The app API also serves streamer cards and the member's own profile choices, achievements
+  and events, and lets the app join and leave events.
 - `/me/profile` lets signed-in members choose games, platforms, hobbies and notifications,
   edit their member card with a live preview and decide about the public leaderboard. The
   bot applies every change. Off unless `GAMERHQ_MEMBER_EDIT_ENABLED=true`.

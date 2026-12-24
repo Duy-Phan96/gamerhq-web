@@ -160,7 +160,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         {count > 0 && (
           <>
             <button type="button" className="undo" disabled={saving} onClick={() => { setDraft(saved); setStatus({ kind: "idle" }); }}>Undo</button>
-            <button className="cta small" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
+            <button className="cta small" disabled={saving}>{saving ? "Saving…" : <>Save<span> changes</span></>}</button>
           </>
         )}
       </div>

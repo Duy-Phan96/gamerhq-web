@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { appApiEnabled } from "./lib/app-api";
-import { dashboardEnabled, memberEditEnabled, memberLoginEnabled, publicSiteDecision } from "./lib/public-site";
+import { appMethods, dashboardEnabled, memberEditEnabled, memberLoginEnabled, publicSiteDecision } from "./lib/public-site";
 
 export function proxy(request: NextRequest) {
   if (dashboardEnabled(process.env.GAMERHQ_DASHBOARD_ENABLED)) return NextResponse.next();
@@ -16,7 +16,7 @@ export function proxy(request: NextRequest) {
   }
   if (decision === "method-not-allowed") {
     const path = request.nextUrl.pathname;
-    const allow = path === "/api/auth/logout" || path === "/api/app/v1/token" ? "POST" : path.startsWith("/api/me/") ? "PUT" : "GET, HEAD";
+    const allow = path === "/api/auth/logout" ? "POST" : path.startsWith("/api/me/") ? "PUT" : appMethods(path)?.join(", ") ?? "GET, HEAD";
     return new NextResponse(null, { status: 405, headers: { Allow: allow } });
   }
   return NextResponse.next();
