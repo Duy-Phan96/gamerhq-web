@@ -1,36 +1,33 @@
 /* Public site and member area. Everything is scoped to .site so the dashboard keeps its own look.
    Colours are Material Design 3 roles (m3.material.io), made from three brand colours: blue, grey blue
-   and the amber of the lit windows. A new brand only replaces the two blocks below. */
+   and the amber of the lit windows. Each has a light and a dark value.
+   A new brand only replaces the block below. */
 :root:has(.site) {
-  --primary: #315f9f; --on-primary: #ffffff;
-  --primary-container: #d6e3ff; --on-primary-container: #104685;
-  --secondary-container: #dbe2f5; --on-secondary-container: #3f4756;
-  --tertiary: #825500; --tertiary-container: #ffddb2; --on-tertiary-container: #624000;
-  --surface: #faf9fe;
-  --surface-container-low: #f4f3f8;
-  --surface-container: #eeedf3;
-  --surface-container-high: #e8e7ed;
-  --surface-container-highest: #e2e2e7;
-  --on-surface: #1a1b1f; --on-surface-variant: #434750;
-  --outline: #747781; --outline-variant: #c3c6d1;
-  --inverse-surface: #2f3034; --inverse-on-surface: #f1f0f6;
+  color-scheme: light dark;
+  --primary: light-dark(#315f9f, #a9c7ff);
+  --on-primary: light-dark(#ffffff, #003062);
+  --primary-container: light-dark(#d6e3ff, #104685);
+  --on-primary-container: light-dark(#104685, #d6e3ff);
+  --secondary-container: light-dark(#dbe2f5, #3f4756);
+  --on-secondary-container: light-dark(#3f4756, #dbe2f5);
+  --tertiary: light-dark(#825500, #fabb5e);
+  --tertiary-container: light-dark(#ffddb2, #624000);
+  --on-tertiary-container: light-dark(#624000, #ffddb2);
+  --surface: light-dark(#faf9fe, #121317);
+  --surface-container-low: light-dark(#f4f3f8, #1a1b1f);
+  --surface-container: light-dark(#eeedf3, #1e2024);
+  --surface-container-high: light-dark(#e8e7ed, #282a2e);
+  --surface-container-highest: light-dark(#e2e2e7, #333539);
+  --on-surface: light-dark(#1a1b1f, #e2e2e7);
+  --on-surface-variant: light-dark(#434750, #c3c6d1);
+  --outline: light-dark(#747781, #8d909b);
+  --outline-variant: light-dark(#c3c6d1, #434750);
+  --inverse-surface: light-dark(#2f3034, #e2e2e7);
+  --inverse-on-surface: light-dark(#f1f0f6, #2f3034);
 }
-@media (prefers-color-scheme: dark) {
-  :root:has(.site) {
-    --primary: #a9c7ff; --on-primary: #003062;
-    --primary-container: #104685; --on-primary-container: #d6e3ff;
-    --secondary-container: #3f4756; --on-secondary-container: #dbe2f5;
-    --tertiary: #fabb5e; --tertiary-container: #624000; --on-tertiary-container: #ffddb2;
-    --surface: #121317;
-    --surface-container-low: #1a1b1f;
-    --surface-container: #1e2024;
-    --surface-container-high: #282a2e;
-    --surface-container-highest: #333539;
-    --on-surface: #e2e2e7; --on-surface-variant: #c3c6d1;
-    --outline: #8d909b; --outline-variant: #434750;
-    --inverse-surface: #e2e2e7; --inverse-on-surface: #2f3034;
-  }
-}
+/* The visitor chose with the night mode switch. */
+:root:has(.site[data-theme="light"]) { color-scheme: light; }
+:root:has(.site[data-theme="dark"]) { color-scheme: dark; }
 html:has(.site) body { background: var(--surface); }
 
 /* A system font as wide as ours, shown until ours is loaded, so that no line breaks differently. */
@@ -52,7 +49,7 @@ html:has(.site) body { background: var(--surface); }
   display: flex;
   flex-direction: column;
 }
-html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padding-top: 84px; }
+html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site main { flex: 1; }
 .site * { min-width: 0; }
 .site h1, .site h2, .site h3, .site h4 { margin: 0; text-wrap: balance; font-weight: 600; }
@@ -103,6 +100,16 @@ html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padd
 .site .top nav a:hover { color: var(--on-surface); background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
 .site .top nav [aria-current] { color: var(--on-secondary-container); background: var(--secondary-container); }
 .site:has(.rail) .top > .cta { display: none; }
+
+/* Night mode switch: shows the moon by day and the sun by night */
+.site .night { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; color: var(--on-surface-variant); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.site .night:hover { color: var(--on-surface); background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.site .night .icon:last-child, .site[data-theme="dark"] .night .icon:first-child { display: none; }
+.site[data-theme="dark"] .night .icon:last-child { display: block; }
+@media (prefers-color-scheme: dark) {
+  .site:not([data-theme]) .night .icon:first-child { display: none; }
+  .site:not([data-theme]) .night .icon:last-child { display: block; }
+}
 
 /* Member navigation: rail on the left, bar at the bottom of a phone */
 .site .rail { position: absolute; top: 24px; bottom: 24px; left: var(--gutter); width: 208px; }
@@ -397,9 +404,11 @@ html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padd
   .site .stairs strong { font-size: 15px; }
   .site .membercard { position: static; }
   .site .menu { order: 3; margin: 0; }
-  .site .top { gap: 8px; }
+  .site .night { order: 2; }
+  .site .top > .cta { order: 1; }
+  .site .top { gap: 4px; }
   .site .top > .cta { margin-left: auto; }
-  .site:has(.rail) .menu { margin-left: auto; }
+  .site:has(.rail) .night { margin-left: auto; }
   .site .menu button { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -4px; padding: 0; color: var(--on-surface); background: none; border: 0; border-radius: 50%; cursor: pointer; }
   .site .menu button:hover, .site .menu button[aria-expanded="true"] { background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
   .site .top nav { display: none; position: absolute; top: calc(100% + 4px); right: 8px; width: min(280px, calc(100vw - 16px)); max-height: calc(100svh - 80px); overflow-y: auto; padding: 8px; background: var(--surface-container); border-radius: var(--corner-l); box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
@@ -423,7 +432,7 @@ html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padd
   .site .tonight li { grid-template-columns: 1fr; }
   .site .tonight li span { grid-area: auto; text-align: left; }
 }
-@media (max-width: 380px) { .site .top > .cta span { display: none; } }
+@media (max-width: 460px) { .site .top > .cta span { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   html:has(.site) { scroll-behavior: auto; }
   .site * { transition: none !important; }

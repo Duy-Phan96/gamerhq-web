@@ -29,8 +29,8 @@ export default async function PrivacyPage() {
 
       <h2>Cookies</h2>
       {memberLogin
-        ? <p>Browsing sets no cookies. Only when you sign in, we set two cookies that the sign-in needs: one for the way to Discord and back, for ten minutes, and one that keeps you signed in until the access from Discord expires, usually after seven days, or until you sign out. They need no separate consent (§ 25(2) TDDDG).</p>
-        : <p>This website sets no cookies.</p>}
+        ? <p>Browsing sets no cookies. If you use the night mode switch, one cookie remembers light or dark for a year. When you sign in, we set two more cookies that the sign-in needs: one for the way to Discord and back, for ten minutes, and one that keeps you signed in until the access from Discord expires, usually after seven days, or until you sign out. They need no separate consent (§ 25(2) TDDDG).</p>
+        : <p>Browsing sets no cookies. If you use the night mode switch, one cookie remembers light or dark for a year. It needs no separate consent (§ 25(2) TDDDG).</p>}
 
       {memberLogin && (
         <>
@@ -74,7 +74,7 @@ export default async function PrivacyPage() {
       <p>The access can be withdrawn at any time in the <a href="https://myaccount.google.com/permissions" rel="noreferrer">Google security settings</a>. For YouTube, the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a> and the <a href="https://www.youtube.com/t/terms" rel="noreferrer">YouTube Terms of Service</a> apply. Write to the email address above with questions, complaints or a request for deletion.</p>
 
       <h2>How long we keep data</h2>
-      <p>{memberLogin ? "This website itself stores nothing about you besides the cookies in your browser. What our Discord bot stores" : "This website itself stores nothing about you. What our Discord bot stores about members"} is kept while you are a member. When you leave the server, your card texts and your choices for this website are deleted. Requests stay as long as we need them to handle them. You can ask us to delete the rest at any time.</p>
+      <p>{memberLogin ? "This website itself stores nothing about you besides the cookies in your browser. What our Discord bot stores" : "This website itself stores nothing about you besides that cookie in your browser. What our Discord bot stores about members"} is kept while you are a member. When you leave the server, your card texts and your choices for this website are deleted. Requests stay as long as we need them to handle them. You can ask us to delete the rest at any time.</p>
 
       <h2>Your rights</h2>
       <p>You can ask us for access to your data, for correction, deletion, restriction or a copy of it, and you can withdraw a consent at any time for the future. <strong>You can object to any use that is based on our legitimate interest (Art. 21 GDPR).</strong> Write to the email address above. You can also complain to a data protection authority, for example the one where you live. You do not have to give us any data, but without the sign-in the member area does not work. We make no automated decisions about you.</p>
