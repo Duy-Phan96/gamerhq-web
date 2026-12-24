@@ -54,6 +54,10 @@ bot's `/public/v1/events`.
 Events and streamer cards carry `languages`, at most two codes such as `"en"` with the main one
 first. The list is empty while none is set, or while the bot is too old to send it.
 
+`GET /api/app/v1/news` needs no sign-in: `{"news": [{"id", "title", "text", "publishedAt"}]}`, newest
+first, the same announcements as `/news` on the website. `text` is Markdown. It answers `503` while
+the bot is too old to send news.
+
 These routes also need the token, and the bot's `GAMERHQ_PUBLIC_API_MEMBER_WRITES`. Without
 that switch they answer `503`:
 
