@@ -4,6 +4,7 @@ import library from "./game-library.json" with { type: "json" };
 export type PublicEvent = {
   title: string;
   game: string | null;
+  languages: string[];
   startsAt: string;
   players: number;
   capacity: number | null;
@@ -12,7 +13,7 @@ export type PublicEvent = {
   streamer: boolean;
 };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
-export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[] };
 export type Game = { name: string; tags: string[] };
 
 const FRESH_MS = 60_000;
@@ -24,6 +25,11 @@ const TIMEOUT_MS = 4_000;
 type Settings = { url?: string; secret?: string };
 type Loader = (path: string) => Promise<unknown>;
 
+/** Language codes such as "en", the main one first. Empty while none is set or the bot is older. */
+export function parseLanguages(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((code) => typeof code === "string") : [];
+}
+
 export function parseEvents(body: unknown): PublicEvent[] | null {
   const data = body as { available?: unknown; events?: unknown } | null;
   if (data?.available !== true || !Array.isArray(data.events)) return null;
@@ -32,6 +38,7 @@ export function parseEvents(body: unknown): PublicEvent[] | null {
     return [{
       title: item.title,
       game: typeof item.game === "string" ? item.game : null,
+      languages: parseLanguages(item.languages),
       startsAt: item.startsAt,
       players: Number.isInteger(item.players) ? item.players : 0,
       capacity: Number.isInteger(item.capacity) ? item.capacity : null,
@@ -76,7 +83,7 @@ export function parseStreamers(body: unknown): Streamer[] | null {
   return data.streamers.flatMap((item) => {
     const platform = streamPlatform(item?.link);
     if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
-    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about }];
+    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about, languages: parseLanguages(item.languages) }];
   });
 }
 

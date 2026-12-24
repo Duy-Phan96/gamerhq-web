@@ -4,7 +4,7 @@ import { groupByDay, timeOf } from "../lib/event-days.ts";
 import { apiLoader, cached, getEvents, getGames, parseEvents, parseGames, parseLeaderboard, parseStreamers, streamPlatform } from "../lib/public-data.ts";
 
 const event = (startsAt: string, title = "Night") => ({
-  title, game: null, startsAt, players: 2, capacity: 8, recurring: false, official: true, streamer: false,
+  title, game: null, languages: ["en"], startsAt, players: 2, capacity: 8, recurring: false, official: true, streamer: false,
 });
 
 test("without a configured API the calendar is unavailable and the library is built in", async () => {
@@ -45,7 +45,8 @@ test("the leaderboard keeps only valid entries and expires early", async () => {
 
 test("streamer cards link only to known stream platforms", () => {
   const card = { name: "Example", link: "https://www.twitch.tv/example", games: "Rust", when: "Wed", about: "Hi" };
-  assert.deepEqual(parseStreamers({ streamers: [{ ...card, id: "1" }, { ...card, about: 1 }, null] }), [{ ...card, platform: "Twitch" }]);
+  assert.deepEqual(parseStreamers({ streamers: [{ ...card, id: "1" }, { ...card, about: 1 }, null] }), [{ ...card, platform: "Twitch", languages: [] }]);
+  assert.deepEqual(parseStreamers({ streamers: [{ ...card, languages: ["de", 1] }] })?.[0].languages, ["de"]);
   assert.deepEqual(parseStreamers({ streamers: [{ ...card, link: "https://twitch.tv.example.com/x" }] }), []);
   assert.equal(parseStreamers({}), null);
   assert.equal(streamPlatform("https://youtu.be/x"), "YouTube");

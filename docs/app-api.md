@@ -49,7 +49,10 @@ bot's `/public/v1/events`.
 `member` is `false` and `progress` is `null` for people who are not in the server.
 
 `GET /api/app/v1/streamers` needs no sign-in: `{"streamers": [{"name", "link", "platform",
-"games", "when", "about"}]}`, the same cards as `/streamers` on the website.
+"games", "when", "about", "languages"}]}`, the same cards as `/streamers` on the website.
+
+Events and streamer cards carry `languages`, at most two codes such as `"en"` with the main one
+first. The list is empty while none is set, or while the bot is too old to send it.
 
 These routes also need the token, and the bot's `GAMERHQ_PUBLIC_API_MEMBER_WRITES`. Without
 that switch they answer `503`:
