@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { Languages } from "../../../components/languages";
 import { getStreamers } from "../../../lib/public-data";
 
 export const metadata = {
@@ -17,9 +18,10 @@ export default async function StreamersPage() {
       <p>They play with the community. Watch their streams, or join their slots in the event calendar.</p>
       {streamers?.length ? (
         <ul className="cards">
-          {streamers.map(({ name, link, platform, games, when, about }, index) => (
+          {streamers.map(({ name, link, platform, games, when, about, languages }, index) => (
             <li key={index}>
               <h2>{name}</h2>
+              <Languages codes={languages} />
               <p>{about}</p>
               <dl>
                 <div><dt>Games</dt><dd>{games}</dd></div>

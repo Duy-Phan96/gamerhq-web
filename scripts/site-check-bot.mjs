@@ -11,7 +11,7 @@ const LONG = "Looking for relaxed people who like co-op games in the evening and
 
 const events = Array.from({ length: 6 }, (_, i) => ({
   title: i % 2 ? "Friday Night Rocket League Championship Qualifier" : "Monday Chill Lounge",
-  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3,
+  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
 }));
 const cards = NAMES.map((name, i) => ({
   id: String(i + 1), name, rank: "Gold III", games: games.slice(i, i + 6).map((game) => game.name), platforms: ["PC", "PlayStation 5"],
@@ -34,7 +34,7 @@ const ANSWERS = {
   games: { games: library },
   events: { available: true, events },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
-  streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG })) },
+  streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
     sources: [{ label: "🎙️ Voice", xp: 5000 }, { label: "💬 Messages", xp: 4200 }], achievements: [{ name: "First steps", times: 1 }],

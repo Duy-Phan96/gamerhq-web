@@ -254,6 +254,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days .streamer time { color: var(--tertiary); }
 .site .days ul p { margin: 2px 0 0; font-size: 15px; }
 .site .days span { color: var(--on-surface-variant); font-size: 15px; font-variant-numeric: tabular-nums; }
+.site .langs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.site .langs b { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
+.site .langs img { border-radius: 2px; box-shadow: 0 0 0 1px var(--outline-variant); }
 .site .days details { margin-top: 4px; }
 .site .days summary { width: fit-content; padding: 4px 0; color: var(--on-surface-variant); font-size: 15px; font-weight: 500; }
 .site .days details p { max-width: 68ch; white-space: pre-line; overflow-wrap: anywhere; }

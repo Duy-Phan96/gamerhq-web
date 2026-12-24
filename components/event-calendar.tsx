@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import type { PublicEvent } from "../lib/public-data";
+import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
@@ -27,6 +28,7 @@ export function EventCalendar({ events, now }: { events: PublicEvent[]; now: num
                       {[event.game, event.streamer ? "Streamer event" : event.official ? "Official event" : null,
                         event.recurring ? "Repeats" : null].filter(Boolean).join(" · ")}
                     </p>
+                    <Languages codes={event.languages} />
                   </div>
                   <span>{event.capacity ? `${event.players} of ${event.capacity} players` : `${event.players} joined`}</span>
                 </li>

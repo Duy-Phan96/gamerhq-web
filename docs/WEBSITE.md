@@ -31,6 +31,11 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
 | `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
 
+Events and streamer cards show their spoken languages (`components/languages.tsx`, names in
+`lib/languages.ts`, flag pictures in `public/flags`, MIT). The list follows `services/event_languages.py`
+in the bot repository; a language the website does not know is left out. Until the bot returns
+`languages`, nothing is shown.
+
 If the bot is off or does not answer, the public pages stay usable and say so.
 
 ## Switches
