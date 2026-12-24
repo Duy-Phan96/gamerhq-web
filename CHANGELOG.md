@@ -12,6 +12,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - New GamerHQ brand: the house with headphones and a lit window as logo, app icon and share picture,
   houses in the evening on the home page, one new font (Hanken Grotesk), and calmer rank and achievement colours.
+- On phones the bar with unsaved profile changes fits in one row. The home page has one filled join button.
 - Night mode switch in the top bar, on every page and on phones. It remembers the choice.
 - Calmer look after Material Design 3, light or dark like the visitor's device: one blue instead of
   neon gradients, one font, rounded lists and buttons. Colours are roles in one place, ready for a new brand.
