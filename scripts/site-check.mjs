@@ -9,8 +9,8 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/vote", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress"];
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/streamers/apply", "/vote", "/legal-notice", "/privacy", "/me"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/streamers/apply"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -200,6 +200,23 @@ async function checkVote(context, origin) {
   await page.close();
 }
 
+/** Applies as a streamer against the made-up bot, which then shows the open application. */
+async function checkApplication(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/streamers/apply`);
+    await page.getByLabel("Link to your channel").fill("twitch.tv/example");
+    await page.getByLabel("What do you play").fill("Rust, Fridays");
+    await page.getByLabel("Why would you like").fill("To play with others");
+    await page.getByRole("button", { name: "Send application" }).click();
+    await page.getByText("Your application is with the team.").waitFor();
+    if (await page.getByRole("button", { name: "Send application" }).count()) report("streamer application", "can be sent twice");
+  } catch (error) {
+    report("streamer application", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -208,7 +225,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 6)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 7)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -243,6 +260,7 @@ try {
     context.setDefaultTimeout(10_000);
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
     await checkVote(context, site.origin);
+    await checkApplication(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

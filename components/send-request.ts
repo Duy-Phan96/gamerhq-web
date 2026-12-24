@@ -1,0 +1,32 @@
+const PROBLEMS: Record<string, string> = {
+  sign_in_required: "Your sign-in has ended. Copy your text, reload the page and sign in again.",
+  not_a_member: "You are no longer in our Discord. Join again first.",
+  rules_first: "Accept the server rules in Discord first, then send again.",
+  timed_out: "You are timed out on the server. Try again when the timeout ends.",
+  too_many: "That was quick. Wait a minute, then send again.",
+  wait: "You can send one event idea per day and three per week. Try again later.",
+  too_long: "One of your texts is too long.",
+  invalid: "Please fill in every field.",
+  game_exists: "Good news: we already have this game. Pick it in your profile.",
+  closed: "This position is not open anymore. Reload the page to see the current ones.",
+  not_ready: "The team has to finish the setup first. Please tell us in Discord.",
+};
+export type SendResult = { sent: boolean; text: string; url?: string | null };
+
+/** Sends one request to the team. `unconfirmed` is shown while nobody knows whether it arrived. */
+export async function sendRequest(kind: string, fields: Record<string, string>, unconfirmed: string): Promise<SendResult> {
+  try {
+    const response = await fetch("/api/me/requests", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, fields }),
+    });
+    const answer = await response.json();
+    if (!response.ok) return { sent: false, text: PROBLEMS[answer.code] ?? unconfirmed };
+    if (answer.existing) return { sent: false, text: "You already have an open chat for this, so your text was not sent. Continue there.", url: answer.url };
+    if (answer.pending) return { sent: false, text: unconfirmed };
+    return kind === "suggestion" || kind === "game"
+      ? { sent: true, text: "Thanks! Your suggestion is with the team." }
+      : { sent: true, text: "Sent. The team answers in your private chat in Discord.", url: answer.url };
+  } catch {
+    return { sent: false, text: unconfirmed };
+  }
+}

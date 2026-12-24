@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- New page `/streamers/apply`: streamers apply on the website after signing in with Discord. The
+  sign-in leads back to the page, and the team answers in the same private chat as before.
 - New GamerHQ brand: the house with headphones and a lit window as logo, app icon and share picture,
   houses in the evening on the home page, one new font (Hanken Grotesk), and calmer rank and achievement colours.
 - Night mode switch in the top bar, on every page and on phones. It remembers the choice.
