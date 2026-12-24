@@ -140,15 +140,16 @@ Every round, for an improvement as well as a new feature:
 2. **Build**: one pull request per topic. *Web checks* open every page and fail on text that
    does not fit, script errors, accessibility barriers, dead links, slow or heavy pages. A new page
    is added to `scripts/site-check.mjs`, with its made-up data.
-3. **Test on Staging**: the owner releases `main` to Staging and gets at most five things to
-   click. Staging opens only on the owner's PC, so a phone is a narrow browser window.
-4. **Release**: accepted? The owner releases the same version to Production.
+3. **Test on Staging**: the session releases `main` to Staging and tests it in the browser on
+   the owner's PC, the only place where Staging opens: phone and desktop size, light and dark.
+4. **Release**: passed? The session releases the same version to Production and sends the owner
+   a report: what was tested and what is new.
 5. **Check live**: Actions → *Site check* → **Run workflow** opens the public pages of
    gamerhq.app. It also runs every Monday and only reads. A red run is the start of the
    next round; GitHub sends the owner an e-mail.
 
 ## Operate
 
-- Release, status and rollback: [WEBSITE_RELEASE.md](WEBSITE_RELEASE.md). Only the owner starts a run.
+- Release, status and rollback: [WEBSITE_RELEASE.md](WEBSITE_RELEASE.md). Who may start a run is written there.
 - Server, sign-in switches, HTTPS: `docs/WEBSITE_SERVER.md` in the GamerHQ repository.
 - Plans: [website roadmap](https://github.com/Duy-Phan96/GamerHQ/blob/develop/docs/ROADMAP.md#website).

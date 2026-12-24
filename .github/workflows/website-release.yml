@@ -1,5 +1,5 @@
 name: Website release
-# Started by the owner: Actions → Website release → Run workflow (docs/WEBSITE_RELEASE.md).
+# Started by hand: Actions → Website release → Run workflow. Who may do it: docs/WEBSITE_RELEASE.md.
 # Starting the run is the approval; nothing starts it automatically.
 run-name: Website - ${{ inputs.target }} ${{ inputs.operation }}
 on:
