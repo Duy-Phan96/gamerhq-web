@@ -446,6 +446,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* Smaller screens */
 @media (max-width: 900px) {
+  .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
+  .site .days .acts:empty { display: none; }
   .site .hero-band, .site .play, .site .questions, .site .earn, .site .editing, .site .path { grid-template-columns: 1fr; }
   .site .hero-band { gap: 40px; }
   .site .path { gap: 28px; }
@@ -473,8 +475,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .days ul > li { grid-template-columns: 56px 1fr; gap: 4px 12px; padding: 16px; }
   .site .days time { align-self: start; font-size: 18px; }
   .site .days ul > li > span { grid-column: 2; }
-  .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
-  .site .days .acts:empty { display: none; }
   .site .board { padding: 8px 16px; }
   .site .board th, .site .board td { padding-right: 10px; }
   .site .board td:nth-child(4), .site .board thead th:nth-child(4) { display: none; }
