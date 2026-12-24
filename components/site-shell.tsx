@@ -1,5 +1,4 @@
 import "./site.css";
-import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -7,6 +6,7 @@ import type { ReactNode } from "react";
 import { readOperator } from "../lib/legal";
 import { memberLoginEnabled } from "../lib/public-site";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
+import { Logo } from "./logo";
 import { NightMode } from "./night-mode";
 import { SiteMenu } from "./site-menu";
 
@@ -26,8 +26,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <a className="skip" href="#content">Skip to content</a>
       <header className="top">
         <Link className="logo" href="/">
-          <Image src="/gamerhq-emblem.webp" alt="" width={40} height={40} unoptimized />
-          GamerHQ
+          <Logo />
         </Link>
         <SiteMenu links={memberLogin ? [...links, ["My GamerHQ", "/me"]] : links} />
         <NightMode initial={theme} />

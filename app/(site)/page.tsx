@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Houses } from "../../components/houses";
 import { Icon } from "../../components/icon";
 import { NextEvents } from "../../components/next-events";
 import { getEvents, getGames } from "../../lib/public-data";
@@ -15,6 +16,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero-band">
+        <Houses />
         <div className="hero-text">
           <h1><span>Find games. </span><span>Find mates. </span><span>Play together.</span></h1>
           <p>

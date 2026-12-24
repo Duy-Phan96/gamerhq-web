@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { pictureOf } from "../lib/achievement-pictures";
 import type { Picture } from "../lib/achievement-pictures";
 
-const C = "#18dcf5", B = "#2f7bff", V = "#b13bff", Y = "#ffd21f", W = "#f4f8ff", N = "#07153d";
-const PINK = "#ff5c9a", GREEN = "#3ddc84", LEAF = "#1fa866", ORANGE = "#ff8a2b";
+// Brand colours: light blues, rank colours, and amber for light. N is the night behind the picture.
+const C = "#95cdf7", B = "#6f9fe0", V = "#e1aef7", Y = "#f2bc5c", W = "#ffffff", N = "#13294d";
+const PINK = "#ffa496", GREEN = "#99d2c3", LEAF = "#5fae9c", ORANGE = "#ffa765";
 
 const STAR = "M48 20l8.6 17.4 19.2 2.8-13.9 13.6 3.3 19.1L48 63.9 30.8 72.9l3.3-19.1-13.9-13.6 19.2-2.8Z";
 const HEART = "M48 76 22 50a16 16 0 0 1 0-22 16 16 0 0 1 22 0l4 4 4-4a16 16 0 0 1 22 0 16 16 0 0 1 0 22Z";
@@ -268,7 +269,7 @@ const ART: Record<Picture, ReactNode> = {
     <>
       <path d="M48 30c0-8 3-12 9-14" {...line(GREEN, 6)} />
       <ellipse cx={30} cy={54} rx={18} ry={23} fill={ORANGE} /><ellipse cx={66} cy={54} rx={18} ry={23} fill={ORANGE} />
-      <ellipse cx={48} cy={54} rx={18} ry={25} fill="#ffa04d" />
+      <ellipse cx={48} cy={54} rx={18} ry={25} fill="#f0ad73" />
       <path d="M28 50l8-12 7 12ZM53 50l7-12 8 12ZM26 60l8 4 5-3 5 5 4-5 4 5 5-5 5 3 8-4c-4 12-12 16-22 16s-18-4-22-16Z" fill={N} />
     </>
   ),

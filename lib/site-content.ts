@@ -5,14 +5,14 @@
  * games: data/games_seed.json (a selection; the live library follows with the API)
  */
 export const ranks = [
-  { name: "Bronze", level: 1, color: "#cd7f32" },
-  { name: "Silver", level: 5, color: "#b0b7c0" },
-  { name: "Gold", level: 10, color: "#f1c40f" },
-  { name: "Platinum", level: 20, color: "#48c9b0" },
-  { name: "Diamond", level: 35, color: "#5dade2" },
-  { name: "Master", level: 50, color: "#e67e22" },
-  { name: "Grandmaster", level: 75, color: "#e0503f" },
-  { name: "Legend", level: 100, color: "#b06fd0" },
+  { name: "Bronze", level: 1, color: "var(--rank-bronze)" },
+  { name: "Silver", level: 5, color: "var(--rank-silver)" },
+  { name: "Gold", level: 10, color: "var(--rank-gold)" },
+  { name: "Platinum", level: 20, color: "var(--rank-platinum)" },
+  { name: "Diamond", level: 35, color: "var(--rank-diamond)" },
+  { name: "Master", level: 50, color: "var(--rank-master)" },
+  { name: "Grandmaster", level: 75, color: "var(--rank-grandmaster)" },
+  { name: "Legend", level: 100, color: "var(--rank-legend)" },
 ] as const;
 
 export const dailies = [
