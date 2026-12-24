@@ -419,6 +419,7 @@ html:has(.site) { color-scheme: light dark; scroll-behavior: smooth; scroll-padd
   .site .buttons > a { flex: 1 1 100%; }
   .site .filters .finder { flex: 1 1 100%; }
   .site .tonight { padding: 20px 16px; }
+  .site .zone time::before { content: "\A"; white-space: pre; } /* always on its own line, so it cannot jump there while loading */
   .site .tonight li { grid-template-columns: 1fr; }
   .site .tonight li span { grid-area: auto; text-align: left; }
 }
