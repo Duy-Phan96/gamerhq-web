@@ -38,6 +38,7 @@ const ANSWERS = {
     id: `release-1.0.0-rc${60 - i}`, title: i % 2 ? "🎉 Friday Night Rocket League Championship Qualifier: sign up now" : "🎮 GamerHQ update", publishedAt: at(-30 - i * 100), editedAt: null,
     text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
   })) },
+  pulse: { days: 7, voiceHours: 1236, achievements: 1, events: null, games: games.slice(0, 5).map(({ name }, i) => ({ name, players: 17 - i * 4 })) },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
