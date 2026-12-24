@@ -9,8 +9,8 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/streamers/apply", "/vote", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/streamers/apply"];
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -204,7 +204,7 @@ async function checkVote(context, origin) {
   await page.close();
 }
 
-/** Applies as a streamer against the made-up bot, which then shows the open application. */
+/** Applies as a streamer and for the team against the made-up bot, which then shows the open application. */
 async function checkApplication(context, origin) {
   const page = await context.newPage();
   try {
@@ -215,6 +215,14 @@ async function checkApplication(context, origin) {
     await page.getByRole("button", { name: "Send application" }).click();
     await page.getByText("Your application is with the team.").waitFor();
     if (await page.getByRole("button", { name: "Send application" }).count()) report("streamer application", "can be sent twice");
+    await page.goto(`${origin}/team`);
+    await page.locator(".picks label", { hasText: "Event manager" }).click();
+    await page.getByLabel("Why would you like").fill("To bring players together");
+    await page.getByLabel("What kind of events").fill("Co-op evenings");
+    await page.getByRole("button", { name: "Send application" }).click();
+    await page.getByText("Your Event Manager Application is with the team.").waitFor();
+    if (await page.getByLabel("Event manager").count()) report("team application", "can be sent twice");
+    if (!await page.getByLabel("Moderator").count()) report("team application", "other positions are gone");
   } catch (error) {
     report("streamer application", error.message.split("\n")[0]);
   }
@@ -229,7 +237,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 7)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 8)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];

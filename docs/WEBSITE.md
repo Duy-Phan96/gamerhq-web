@@ -20,6 +20,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
+| `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |

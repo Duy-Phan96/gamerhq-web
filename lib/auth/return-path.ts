@@ -1,5 +1,5 @@
-/** Members come back to their own area, or to the one public page that needs the sign-in. */
-export const memberReturnPath = (candidate: string | null) => (candidate === "/streamers/apply" ? candidate : "/me");
+/** Members come back to their own area, or to a public page with an application form. */
+export const memberReturnPath = (candidate: string | null) => (candidate === "/streamers/apply" || candidate === "/team" ? candidate : "/me");
 
 const FALLBACK_RETURN_PATH = "/dashboard";
 const RETURN_PATH_BASE = new URL("https://gamerhq.invalid");
