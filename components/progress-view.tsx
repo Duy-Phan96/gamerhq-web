@@ -1,6 +1,7 @@
-import type { Collection } from "../lib/member-achievements";
-import { closestFirst } from "../lib/member-achievements";
+import type { Achievement, Collection } from "../lib/member-achievements";
+import { closestFirst, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
+import { AchievementArt } from "./achievement-art";
 
 const number = new Intl.NumberFormat("en-GB");
 
@@ -33,15 +34,38 @@ export function XpSources({ progress }: { progress: Progress }) {
   );
 }
 
+export function AchievementNames({ achievements }: { achievements: { name: string; times: number }[] }) {
+  return (
+    <ul className="earned">
+      {achievements.map(({ name, times }, index) => (
+        <li key={index}><AchievementArt name={name} />{name}{times > 1 && ` ×${number.format(times)}`}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** Names only: for a bot version without the collection. */
 export function EarnedList({ progress }: { progress: Progress }) {
   return (
     <section>
       <h2>Your achievements</h2>
       {progress.achievements.length ? (
-        <ul>{progress.achievements.map(({ name, times }, index) => <li key={index}>{name}{times > 1 && ` ×${times}`}</li>)}</ul>
+        <AchievementNames achievements={progress.achievements} />
       ) : <p>None yet. Join an event or a voice channel to get started.</p>}
     </section>
+  );
+}
+
+function State({ item }: { item: Achievement }) {
+  const { current, target, unit } = stepsOf(item);
+  const raw = item.progress ?? { current: 0, target: 1 };
+  return (
+    <>
+      <progress value={item.unlocked ? raw.target : Math.min(raw.current, raw.target)} max={raw.target} aria-label={`Progress for ${item.name}`} />
+      <p className="state">
+        {item.unlocked ? `Unlocked${item.times > 1 ? ` ×${number.format(item.times)}` : ""}` : `${number.format(current)} of ${number.format(target)}${unit}`}
+      </p>
+    </>
   );
 }
 
@@ -59,15 +83,10 @@ export function Gallery({ collection }: { collection: Collection }) {
           <ul>
             {closestFirst(achievements.filter((item) => item.category === category)).map((item, index) => (
               <li key={index} className={item.unlocked ? "unlocked" : undefined}>
+                <AchievementArt name={item.name} category={item.category} />
                 <h4>{item.name}</h4>
                 {item.description && <p>{item.description}</p>}
-                {item.unlocked ? <p className="state">Unlocked{item.times > 1 && ` ×${number.format(item.times)}`}</p>
-                  : item.progress ? (
-                    <>
-                      <progress value={Math.min(item.progress.current, item.progress.target)} max={item.progress.target} aria-label={`Progress for ${item.name}`} />
-                      <p className="state">{number.format(item.progress.current)} of {number.format(item.progress.target)}</p>
-                    </>
-                  ) : <p className="state">Not unlocked yet</p>}
+                <State item={item} />
               </li>
             ))}
           </ul>

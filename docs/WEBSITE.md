@@ -19,9 +19,10 @@ has no database: the bot stays the only place that stores or changes community d
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
+| `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: next events, invitations, players looking for a game, level. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx` |
-| `/me/progress` | Level, rank, XP sources, achievement gallery with progress | Bot | `components/progress-view.tsx`, `lib/member-achievements.ts` |
+| `/me/progress` | Level, rank, XP sources, achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
 | `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
 | `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
@@ -82,7 +83,32 @@ arrived, so it asks the member to reload.
 4. Cover it in `tests/`, extend `scripts/public-http-smoke.mjs` and `scripts/site-check.mjs`, update this page and the
    changelog.
 
-Look: colours and sizes are the variables at the top of `components/site.css`. Site text is English.
+Site text is English.
+
+## Look
+
+The website uses the GamerHQ brand "Zuhause" (home) on [Material Design 3](https://m3.material.io):
+calm surfaces, blue for what can be pressed, amber only as light. It is light or dark like the visitor's
+device, until the visitor uses the night mode switch in the top bar. The choice is kept in the cookie
+`gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
+The brand guide with logos and colours is the owner's design system
+[GamerHQ](https://claude.ai/artifact/9MHZoL3cUUsPQXFJovfhDC) (private).
+
+- **Colours** are the block at the top of `components/site.css`, named after the Material roles (`--primary`,
+  `--surface-container` …), plus the brand and rank colours. Use the roles, never a fixed colour. Text on
+  `--x` is always `--on-x`. Only the evening picture on the home page and the achievement pictures have fixed colours.
+- **Amber** (`--light`) is a lit window or a taken place: never a button, a large area or text.
+- **Logo**: `components/logo.tsx`, the original drawing with colours for day and night. No glow, no frame, no gradient.
+- **Font**: Hanken Grotesk for everything (`app/fonts`, SIL Open Font License). Headings 700, titles and buttons 600.
+- **Icons and share picture**: `app/favicon.ico`, `icon.png`, `apple-icon.png`, `opengraph-image.png`.
+- **Buttons**: `cta` for the one main action, `ghost` for the second, `plain` for the rest.
+- **Lists** (`days`, `own`, `votes`, `stats` …) are one group with round outside corners. Choices are chips (`picks`).
+- **Navigation**: the bar on top has the public pages. The member area has a rail on the left, and on
+  a phone a bar at the bottom with four pages and "More" (`MemberTabs` in `components/member-area.tsx`).
+- **Icons** come from `components/icon.tsx` (Material Symbols, Apache 2.0) and always have text next to them.
+
+*Web checks* open phone and laptop in dark, tablet and desktop in light;
+`SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
 
 ## Check locally
 

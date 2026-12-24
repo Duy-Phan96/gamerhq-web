@@ -34,7 +34,9 @@ export function parseProgress(body: unknown): ProgressResult {
       levelXpNeeded: count(data.levelXpNeeded) || null,
       rank: typeof data.rank?.name === "string" ? data.rank.name : null,
       nextRank: typeof next?.name === "string" && count(next.level) !== null ? { name: next.name, level: next.level } : null,
-      sources: list(data.sources).filter((item) => typeof item?.label === "string" && count(item.xp) !== null),
+      sources: list(data.sources).filter((item) => typeof item?.label === "string" && count(item.xp) !== null)
+        // The bot starts its labels with an emoji. The website has its own icons.
+        .map(({ label, xp }) => ({ label: label.replace(/^[^\p{L}\p{N}]+/u, "") || label, xp })),
       achievements: list(data.achievements).filter((item) => typeof item?.name === "string" && count(item.times) !== null),
     },
   };

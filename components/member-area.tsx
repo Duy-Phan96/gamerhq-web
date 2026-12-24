@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { memberEditEnabled } from "../lib/public-site";
+import { Icon } from "./icon";
 
 export function SignIn({ message }: { message?: string }) {
   return (
@@ -18,20 +19,44 @@ export function SignIn({ message }: { message?: string }) {
   );
 }
 
-export function MemberTabs({ current }: { current: "home" | "profile" | "games" | "events" | "vote" | "requests" | "members" | "progress" }) {
+type Tab = "home" | "profile" | "games" | "events" | "vote" | "requests" | "members" | "progress";
+const TABS: readonly (readonly [tab: Tab, label: string, href: string])[] = [
+  ["home", "Home", "/me"],
+  ["events", "Events", "/me/events"],
+  ["games", "Games", "/me/games"],
+  ["members", "Members", "/me/members"],
+  ["vote", "Game night vote", "/me/vote"],
+  ["progress", "Progress", "/me/progress"],
+  ["profile", "Profile", "/me/profile"],
+  ["requests", "Requests", "/me/requests"],
+];
+/** A phone shows this many pages in its bottom bar, the others behind "More". */
+const IN_BAR = 4;
+
+export function MemberTabs({ current }: { current: Tab }) {
+  const link = ([tab, label, href]: (typeof TABS)[number], extra = false) => (
+    <Link key={tab} href={href} prefetch={false} className={extra ? "extra" : undefined} aria-current={current === tab ? "page" : undefined}>
+      <Icon name={tab} />{label}
+    </Link>
+  );
+  // The invite opens the server itself for people who are already in it.
+  const discord = (extra = false) => (
+    <a className={extra ? "extra" : undefined} href="/join" target="_blank" rel="noopener"><Icon name="discord" />Open Discord</a>
+  );
+  const more = TABS.slice(IN_BAR);
   return (
-    <nav className="tabs" aria-label="Your GamerHQ">
-      <Link href="/me" prefetch={false} aria-current={current === "home" ? "page" : undefined}>Home</Link>
-      <Link href="/me/profile" prefetch={false} aria-current={current === "profile" ? "page" : undefined}>Profile</Link>
-      <Link href="/me/games" prefetch={false} aria-current={current === "games" ? "page" : undefined}>Games</Link>
-      <Link href="/me/events" prefetch={false} aria-current={current === "events" ? "page" : undefined}>Events</Link>
-      <Link href="/me/vote" prefetch={false} aria-current={current === "vote" ? "page" : undefined}>Vote</Link>
-      <Link href="/me/members" prefetch={false} aria-current={current === "members" ? "page" : undefined}>Members</Link>
-      <Link href="/me/requests" prefetch={false} aria-current={current === "requests" ? "page" : undefined}>Requests</Link>
-      <Link href="/me/progress" prefetch={false} aria-current={current === "progress" ? "page" : undefined}>Progress</Link>
-      {/* The invite opens the server itself for people who are already in it. */}
-      <a href="/join" target="_blank" rel="noopener"><span>Open </span>Discord</a>
-    </nav>
+    <div className="rail">
+      <nav className="tabs" aria-label="Your GamerHQ">
+        {TABS.slice(0, IN_BAR).map((tab) => link(tab))}
+        {more.map((tab) => link(tab, true))}
+        {discord(true)}
+        <button type="button" popoverTarget="member-more" className={more.some(([tab]) => tab === current) ? "current" : undefined}><Icon name="more" />More</button>
+      </nav>
+      <nav className="sheet" id="member-more" popover="auto" aria-label="More pages">
+        {more.map((tab) => link(tab))}
+        {discord()}
+      </nav>
+    </div>
   );
 }
 

@@ -1,18 +1,24 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { getGames } from "../../lib/public-data";
+import { connection } from "next/server";
+import { Houses } from "../../components/houses";
+import { Icon } from "../../components/icon";
+import { NextEvents } from "../../components/next-events";
+import { getEvents, getGames } from "../../lib/public-data";
 import { dailies, faq, games, ranks } from "../../lib/site-content";
 
 export const metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const library = await getGames();
+  await connection();
+  const now = new Date().getTime();
+  const [library, events] = await Promise.all([getGames(), getEvents()]);
   return (
     <>
       <section className="hero-band">
+        <Houses />
         <div className="hero-text">
-          <h1>Find games. Find mates. Play together.</h1>
+          <h1><span>Find games. </span><span>Find mates. </span><span>Play together.</span></h1>
           <p>
             GamerHQ is a gaming community on Discord. Pick what you play, meet people
             who play it too, and join them in voice or at the next event.
@@ -22,16 +28,7 @@ export default async function HomePage() {
             <a className="ghost" href="#play">See how it works</a>
           </div>
         </div>
-        <div className="emblem">
-          <Image
-            src="/gamerhq-emblem.webp"
-            alt="GamerHQ logo: a house with lit windows wearing a gaming headset"
-            width={398}
-            height={398}
-            priority
-            unoptimized
-          />
-        </div>
+        <NextEvents events={(events ?? []).slice(0, 3)} now={now} />
       </section>
 
       <section className="band play" id="play">
@@ -41,31 +38,22 @@ export default async function HomePage() {
         </div>
         <div className="ways">
           <article>
+            <Icon name="games" />
             <h3>Jump in now</h3>
             <p>Choose your games and their channels appear. Ping the game role in #gaming-chat and see who is around.</p>
           </article>
           <article>
+            <Icon name="voice" />
             <h3>Open your own voice room</h3>
             <p>Join Create Voice and you get a room of your own. Rename it, set a player limit or lock it. It disappears when everyone leaves.</p>
           </article>
           <article>
+            <Icon name="events" />
             <h3>Join an event</h3>
             <p>Our team runs events across many games. Press Join on the card and the bot reminds you before it starts.</p>
             <Link className="more" href="/calendar">See the event calendar</Link>
           </article>
         </div>
-        <figure className="ticket">
-          <figcaption>Example of an event card</figcaption>
-          <h3>Friday Night Rocket League</h3>
-          <dl>
-            <div><dt>Game</dt><dd>Rocket League</dd></div>
-            <div><dt>When</dt><dd>Friday, 20:00 in your time zone</dd></div>
-            <div><dt>Players</dt><dd>5 of 8</dd></div>
-          </dl>
-          <div className="slots" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, i) => <i key={i} className={i < 5 ? "on" : ""} />)}
-          </div>
-        </figure>
       </section>
 
       <section className="band ranks" id="ranks">
@@ -94,7 +82,7 @@ export default async function HomePage() {
           </div>
           <div>
             <h3>Four Dailies, new every midnight</h3>
-            <ul>{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
+            <ul className="daily">{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
             <p>Finish all four for a bonus.</p>
           </div>
         </div>
@@ -127,7 +115,7 @@ export default async function HomePage() {
 
       <section className="band questions" id="faq">
         <h2>Good to know</h2>
-        <div>
+        <div className="faq">
           {faq.map(([question, answer]) => (
             <details key={question}>
               <summary>{question}</summary>
@@ -140,6 +128,7 @@ export default async function HomePage() {
       <section className="last">
         <h2>The lights are on. Come in.</h2>
         <a className="cta" href="/join">Join us on Discord</a>
+        <p>Already a member? <Link className="textlink" href="/vote">Vote for GamerHQ</Link> so more players find us.</p>
       </section>
     </>
   );

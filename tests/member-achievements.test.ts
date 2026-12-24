@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { closestFirst, parseCollection } from "../lib/member-achievements.ts";
+import { pictureOf } from "../lib/achievement-pictures.ts";
+import { closestFirst, parseCollection, stepsOf } from "../lib/member-achievements.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
 const item = (name: string, more = {}) => ({ name, description: "", category: "Voice", unlocked: false, times: 0, progress: null, ...more });
@@ -15,6 +16,21 @@ test("the collection is checked before use", () => {
 test("the closest achievement comes first, unlocked ones last", () => {
   const items = [item("Done", { unlocked: true }), item("Far", { progress: { current: 1, target: 9 } }), item("Near", { progress: { current: 8, target: 9 } }), item("Open")];
   assert.deepEqual(closestFirst(items).map(({ name }) => name), ["Near", "Far", "Open", "Done"]);
+});
+
+test("every locked achievement has steps, voice time in hours", () => {
+  assert.deepEqual(stepsOf(item("One step")), { current: 0, target: 1, unit: "" });
+  assert.deepEqual(stepsOf(item("Count", { progress: { current: 3, target: 10 } })), { current: 3, target: 10, unit: "" });
+  const voice = { description: "Spend 500 active hours in voice with other members.", progress: { current: 659, target: 30_000 } };
+  assert.deepEqual(stepsOf(item("Voice", voice)), { current: 10, target: 500, unit: " hours" });
+  assert.deepEqual(stepsOf(item("Changed goal", { ...voice, progress: { current: 60, target: 600 } })), { current: 60, target: 600, unit: "" });
+});
+
+test("an unknown achievement gets the picture of its category", () => {
+  assert.equal(pictureOf("Hello? Anyone?", "Voice"), "hello-anyone");
+  assert.equal(pictureOf("GamerHQ Legend"), "gamerhq-legend");
+  assert.equal(pictureOf("Renamed by the owner", "Events"), "event-regular");
+  assert.equal(pictureOf("Renamed by the owner", "constructor"), "trophy");
 });
 
 test("the new pages need the member features", () => {

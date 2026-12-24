@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/streamers", "/vote", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
@@ -58,8 +58,16 @@ async function checkPage(context, origin, path, name) {
   page.on("console", (message) => { if (message.type() === "error") report(where, `browser error: ${message.text()}`); });
   page.on("response", (response) => { bytes += Number(response.headers()["content-length"] ?? 0); });
   await page.addInitScript(() => {
-    window.siteCheck = { shift: 0, paint: 0 };
-    new PerformanceObserver((list) => { for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.siteCheck.shift += entry.value; })
+    window.siteCheck = { shift: 0, moved: [], paint: 0 };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.hadRecentInput) continue;
+        window.siteCheck.shift += entry.value;
+        for (const { node, previousRect: from, currentRect: to } of entry.sources) {
+          window.siteCheck.moved.push(`${node?.className || node?.nodeName} ${Math.round(from.x)},${Math.round(from.y)} to ${Math.round(to.x)},${Math.round(to.y)}`);
+        }
+      }
+    })
       .observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver((list) => { window.siteCheck.paint = list.getEntries().at(-1).startTime; })
       .observe({ type: "largest-contentful-paint", buffered: true });
@@ -91,7 +99,7 @@ async function checkPage(context, origin, path, name) {
   if (found.outside) report(where, "the header does not fit");
   if (found.headings !== 1) report(where, `has ${found.headings} main headings`);
   if (!found.title.includes("GamerHQ")) report(where, "has no proper title");
-  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)})`);
+  if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)}): ${found.moved.slice(0, 5).join("; ")}`);
   if (found.paint > MAX_PAINT_MS) report(where, `shows its main content after ${Math.round(found.paint)} ms`);
   if (bytes > MAX_KB * 1024) report(where, `loads ${Math.round(bytes / 1024)} KB`);
   for (const barrier of found.barriers) report(where, `accessibility: ${barrier}`);
@@ -120,6 +128,78 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
+/** The night mode switch wins over the device, on every page and after a reload. */
+async function checkNightMode(browser, origin) {
+  for (const device of ["light", "dark"]) {
+    const other = device === "light" ? "dark" : "light";
+    const context = await browser.newContext({ viewport: SCREENS.phone, colorScheme: device });
+    const page = await context.newPage();
+    const shown = () => page.evaluate(() => {
+      const [red] = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+      return Number(red) < 128 ? "dark" : "light";
+    });
+    await page.goto(origin);
+    if (await shown() !== device) report("night mode", `does not follow a ${device} device`);
+    const button = page.getByRole("button", { name: "Night mode" });
+    await button.click();
+    if (await shown() !== other) report("night mode", `does not change to ${other}`);
+    if (await button.getAttribute("aria-pressed") !== String(other === "dark")) report("night mode", "does not tell screen readers its state");
+    await page.goto(`${origin}/games`);
+    if (await shown() !== other) report("night mode", "forgets the choice on the next page");
+    await button.click();
+    if (await shown() !== device) report("night mode", `does not change back to ${device}`);
+    await context.close();
+  }
+}
+
+/** The bottom bar of the member area: "More" opens the other pages. */
+async function checkMemberBar(context, origin) {
+  const page = await context.newPage();
+  await page.goto(`${origin}/me`);
+  const sheet = page.locator("#member-more");
+  const more = page.getByRole("button", { name: "More" });
+  if (await sheet.isVisible()) report("member bar", "shows more pages before anyone pressed the button");
+  await more.click();
+  if (shots) await page.screenshot({ path: `${shots}/phone-member_more.png` });
+  for (const link of await sheet.getByRole("link").all()) {
+    const box = await link.boundingBox();
+    if (!box || box.x < 0 || box.x + box.width > SCREENS.phone.width || box.height < 44) report("member bar", `${await link.innerText()} is not easy to tap`);
+  }
+  await page.keyboard.press("Escape");
+  if (await sheet.isVisible()) report("member bar", "does not close with Escape");
+  await more.click();
+  await sheet.getByRole("link", { name: "Profile" }).click();
+  await page.waitForURL("**/me/profile");
+  if (await sheet.isVisible()) report("member bar", "stays open after choosing a page");
+  await page.close();
+}
+
+/** Votes, changes the vote and takes it back, against the made-up bot. */
+async function checkVote(context, origin) {
+  const page = await context.newPage();
+  await page.goto(`${origin}/me/vote`);
+  const own = page.getByRole("status");
+  const count = (name) => page.locator(".votes li", { has: page.getByText(name, { exact: true }) }).locator("strong");
+  const choose = async (index) => {
+    const name = await page.locator("#vote-game option").nth(index).innerText();
+    await page.getByLabel("Your vote").selectOption({ index });
+    await page.locator("form .cta").click();
+    await own.filter({ hasText: `You voted for ${name}.` }).waitFor();
+    return name;
+  };
+  try {
+    await page.getByRole("button", { name: "Take back my vote" }).click();
+    await own.filter({ hasText: /^Others only see/ }).waitFor();
+    const first = await choose(20);
+    if (await count(first).innerText() !== "1 vote") report("game night vote", "does not count a vote");
+    const second = await choose(21);
+    if (await count(second).innerText() !== "1 vote" || await count(first).count()) report("game night vote", "does not move a changed vote");
+  } catch (error) {
+    report("game night vote", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -128,7 +208,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 5)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 6)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -148,15 +228,24 @@ try {
   const links = [];
   await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
     const touch = name === "phone" || name === "tablet";
-    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
+    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, colorScheme: process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light") });
     for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
     if (name === "phone") await checkMenu(context, site.origin);
     if (site.session) {
       await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
       for (const path of MEMBER) await checkPage(context, site.origin, path, `${name}-member`);
+      if (name === "phone") await checkMemberBar(context, site.origin);
     }
     await context.close();
   }));
+  if (site.session) {
+    const context = await browser.newContext();
+    context.setDefaultTimeout(10_000);
+    await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
+    await checkVote(context, site.origin);
+    await context.close();
+  }
+  if (!target) await checkNightMode(browser, site.origin);
   await checkFiles(site.origin, links);
 } finally {
   await browser.close();
