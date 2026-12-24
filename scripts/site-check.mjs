@@ -10,7 +10,7 @@ import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/streamers/apply", "/team"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/vote", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -230,6 +230,26 @@ async function checkApplication(context, origin) {
 }
 
 /** The XP history has more than one page. */
+async function checkStreamerCard(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/profile`);
+    await page.getByRole("link", { name: "Edit your streamer card" }).click();
+    await page.getByLabel("Link to your channel").fill("https://twitch.tv/example");
+    await page.getByLabel("What do you play?").fill("Rust, Valheim");
+    await page.getByLabel("When are you usually live?").fill("Friday, 8 PM Berlin time");
+    await page.getByLabel("About you").fill("Relaxed co-op evenings.");
+    await page.getByLabel("Second language").selectOption("de");
+    await page.getByRole("button", { name: "Create card" }).click();
+    await page.getByText("Saved. Your card in Discord is up to date.").waitFor();
+    await page.getByRole("button", { name: "Show my card on the website" }).click();
+    await page.getByRole("button", { name: "Hide my card on the website" }).waitFor();
+  } catch (error) {
+    report("Streamer card", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkHistory(context, origin) {
   const page = await context.newPage();
   try {
@@ -289,6 +309,7 @@ try {
     await checkVote(context, site.origin);
     await checkApplication(context, site.origin);
     await checkHistory(context, site.origin);
+    await checkStreamerCard(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

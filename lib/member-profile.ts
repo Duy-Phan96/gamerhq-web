@@ -6,21 +6,24 @@ import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./memb
 import { parseLegends, type Legends } from "./member-legends.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
+import { parseStreamerCard, type StreamerCard } from "./member-streamer.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
-type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "vote";
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "vote" | "streamer-card" | "streamer-card-visible";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
   "full", "paused", "application", "host", "events_off",
   "game_exists", "closed", "not_ready", "wait", "gone",
+  "not_streamer", "missing", "link",
 ]);
 
 const STATUS: Record<string, number> = {
   sign_in_required: 401, not_a_member: 403, rules_first: 403, timed_out: 403,
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
+  not_streamer: 403, missing: 400, link: 400,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;
@@ -135,6 +138,17 @@ export async function getLegends(
   return legends ? { state: "ok", legends } : { state: "refused", code: "unavailable" };
 }
 
+/** "none" for members without the Streamer role. */
+export async function getStreamerCard(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; streamer: StreamerCard } | { state: "none" } | { state: "refused"; code: string }> {
+  const answer = await ask("streamer-card", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const streamer = parseStreamerCard(answer.body);
+  if (streamer === "none") return { state: "none" };
+  return streamer ? { state: "ok", streamer } : { state: "refused", code: "unavailable" };
+}
+
 export async function getVote(
   accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
 ): Promise<{ state: "ok"; vote: GameVote } | { state: "refused"; code: string }> {
@@ -178,7 +192,7 @@ export async function saveSection(
   return { ok: true, pending: pending === true, existing: existing === true, url: chatLink(url) };
 }
 
-const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "vote"];
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "vote", "streamer-card", "streamer-card-visible"];
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */
