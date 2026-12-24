@@ -16,6 +16,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - My GamerHQ opens with the rank, the Dailies, the last unlocked and the nearly finished achievements, then events,
   players, news and the links to vote.
 - The game night vote (`/me/vote`) is gone. The page `/vote` for server lists stays.
+- The app API returns the Top 100 Legends to signed-in members.
 - The app API returns the owner's announcements for the News tab of the app.
 - The app API lets members change their own texts, games and platforms.
 - My progress shows today's Dailies and the XP history, My GamerHQ how many Dailies are done, once the bot returns them.

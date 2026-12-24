@@ -9,8 +9,8 @@ const body = {
 
 test("the Top 100 Legends keep only valid rows and nothing else", () => {
   assert.deepEqual(parseLegends({ ...body, entries: [{ ...body.entries[0], xp: 5 }, body.entries[1], null, { place: "3" }] }),
-    { rank: body.rank, place: 2, entries: body.entries });
-  assert.deepEqual(parseLegends({ rank: null, place: null, entries: [] }), { rank: null, place: null, entries: [] });
+    body);
+  assert.deepEqual(parseLegends({ rank: null, place: null, entries: [] }), { rank: null, level: null, place: null, entries: [] });
   assert.equal(parseLegends({}), null);
 });
 

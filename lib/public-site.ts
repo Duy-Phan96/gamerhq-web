@@ -22,6 +22,7 @@ const APP_PATHS = new Map([
   ["/api/app/v1/me", ["GET", "HEAD"]],
   ["/api/app/v1/me/profile", ["GET", "HEAD", "PUT"]],
   ["/api/app/v1/me/achievements", ["GET", "HEAD"]],
+  ["/api/app/v1/me/legends", ["GET", "HEAD"]],
   ["/api/app/v1/me/events", ["GET", "HEAD", "PUT"]],
   ["/api/app/v1/events", ["GET", "HEAD"]],
   ["/api/app/v1/streamers", ["GET", "HEAD"]],
