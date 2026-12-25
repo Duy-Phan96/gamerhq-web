@@ -7,7 +7,7 @@ import { Waiting } from "../../../components/skeleton";
 /** Shown at once after a click, while the bot answers. */
 export default function Loading() {
   const path = usePathname();
-  const tab = TABS.findLast(([, , href]) => path === href || path.startsWith(`${href}/`));
+  const tab = TABS.findLast(([, , href]) => path === href || (href !== "/me" && path.startsWith(`${href}/`)));
   return (
     <section className="page">
       <MemberTabs current={tab?.[0]} />
