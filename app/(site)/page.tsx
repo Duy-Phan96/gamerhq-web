@@ -11,9 +11,12 @@ import { VoteBand } from "../../components/vote-band";
 import { getPulse } from "../../lib/community-pulse";
 import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
-import { dailies, faq, games, ranks, showcase } from "../../lib/site-content";
+import { dailies, faq, games, ranks, showcase, siteData } from "../../lib/site-content";
 
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = {
+  title: { absolute: "GamerHQ · Find people to play with on Discord" },
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   await connection();
@@ -22,6 +25,7 @@ export default async function HomePage() {
   const hasNews = news !== null && news.length > 0;
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteData) }} />
       <section className="hero-band">
         <Houses online={online} />
         <div className="hero-text">

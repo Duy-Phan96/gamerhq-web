@@ -50,3 +50,18 @@ export const voteLinks = [
   { site: "Top.gg", label: "Vote on Top.gg", url: "https://top.gg/discord/servers/918784610471698432/vote" },
   { site: "Discords.com", label: "Upvote on Discords.com", url: "https://discords.com/servers/1350808662276444291/upvote" },
 ];
+
+/** Tells search engines the name and logo of the website: https://developers.google.com/search/docs/appearance/site-names */
+export const siteData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "GamerHQ", alternateName: "gamerhq.app", url: "https://gamerhq.app/" },
+    {
+      "@type": "Organization",
+      name: "GamerHQ",
+      url: "https://gamerhq.app/",
+      logo: "https://gamerhq.app/icon.png",
+      sameAs: voteLinks.map(({ url }) => url.slice(0, url.lastIndexOf("/"))),
+    },
+  ],
+};

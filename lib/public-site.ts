@@ -1,3 +1,10 @@
+/** Programs that fetch a shared link to draw its preview. Apps' own browsers must not match: people belong on Discord at once. */
+const LINK_PREVIEW = /^WhatsApp\/|\b(?:Discordbot|TelegramBot|Twitterbot|facebookexternalhit|Slackbot|LinkedInBot|redditbot|SkypeUriPreview|Pinterestbot)\b/i;
+
+export function isLinkPreview(userAgent: string | null): boolean {
+  return LINK_PREVIEW.test(userAgent ?? "");
+}
+
 /** Paths that belong to the signed-in dashboard rather than the public site. */
 const DASHBOARD_PREFIXES = ["/dashboard", "/servers", "/events", "/login", "/api/auth"];
 

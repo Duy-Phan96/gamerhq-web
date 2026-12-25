@@ -276,7 +276,10 @@ async function checkFiles(origin, links) {
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
   if (!preview || !(await get(new URL(preview).pathname)).ok) report("link preview", "the picture is missing");
-  for (const path of ["/favicon.ico", "/join"]) if ((await get(path)).status >= 400) report("files", `${path} is missing`);
+  if (!home.includes('"@type":"WebSite"')) report("search engines", "the home page does not name the website");
+  const shared = await (await fetch(new URL("/join", origin), { redirect: "manual", headers: { "User-Agent": "WhatsApp/2.23" } })).text();
+  if (!shared.includes('property="og:image"')) report("link preview", "/join has no preview of its own");
+  for (const path of ["/favicon.ico", "/icon.png", "/join"]) if ((await get(path)).status >= 400) report("files", `${path} is missing`);
 }
 
 const target = process.argv[2];
