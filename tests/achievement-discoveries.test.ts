@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseDiscoveries } from "../lib/achievement-discoveries.ts";
-import { parseCollection, shareText } from "../lib/member-achievements.ts";
+import { anchorOf, parseCollection, shareText } from "../lib/member-achievements.ts";
 
 const common = { name: "Lone Wolf", xp: 25, percent: 12.5 };
 const rare = { name: "Example", xp: 50, percent: 0.4 };
-const list = { total: 60, hidden: 24, discovered: 2, discoveries: [rare, common] };
+const list = { total: 60, hidden: 24, discovered: 2, discoveries: [rare, common], achievements: [] };
 
 test("the list of hidden achievements is checked before use, the rarest first", () => {
   assert.deepEqual(parseDiscoveries({ ...list, discoveries: [{ ...common, emoji: "🐺", description: "How to get it", finders: [{ name: "Nova" }] }, rare] }), list);
@@ -21,4 +21,15 @@ test("the own collection has a share only when the bot sends one", () => {
   const item = { name: "Event Regular", unlocked: false };
   const read = (percent?: unknown) => parseCollection({ total: 1, earned: 0, hidden: 0, achievements: [{ ...item, percent }] })?.achievements[0].percent;
   assert.deepEqual([read(4.2), read(0), read(), read("4"), read(-1)], [4.2, 0, undefined, undefined, undefined]);
+});
+
+test("open achievements are checked before use and may be missing", () => {
+  const open = { name: "Voice Regular", description: "Spend 25 active hours in voice.", category: "Voice", xp: 250, percent: 8.1 };
+  const read = (achievements?: unknown) => parseDiscoveries({ ...list, achievements })?.achievements;
+  assert.deepEqual(read([open, { ...open, description: null }, null]), [open]);
+  assert.deepEqual([read(), read("x")], [[], []]);
+});
+
+test("every achievement has an address of its own", () => {
+  assert.deepEqual(["Voice Regular", "Hello, Anyone?", "Café 24/7"].map(anchorOf), ["achievement-voice-regular", "achievement-hello-anyone", "achievement-cafe-24-7"]);
 });

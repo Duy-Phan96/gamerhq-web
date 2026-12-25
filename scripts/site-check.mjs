@@ -289,6 +289,32 @@ async function checkGamePages(browser, origin, links) {
   }));
 }
 
+/** A click on an achievement ends at its marked entry in a list. */
+async function checkAchievementLinks(context, origin) {
+  await Promise.all([
+    ["/", ".trophies a", "Voice Legend", "/achievements"],
+    ["/me", ".shelf a", "Achievement with a longer name 1", "/me/progress"],
+    ["/me/members/2", ".earned a", "Voice Rookie", "/me/progress"],
+    ["/me/members/2", ".earned a", "Paper Crown", "/achievements"],
+  ].map(async ([from, links, name, to]) => {
+    const page = await context.newPage();
+    try {
+      await page.goto(origin + from);
+      await page.locator(links).filter({ hasText: new RegExp(`^${name}$`) }).click();
+      await page.waitForURL((url) => url.pathname === to);
+      const entry = page.locator(".here", { hasText: name });
+      await entry.waitFor();
+      await page.waitForFunction(() => {
+        const { top, bottom } = document.querySelector(".here").getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      }, null, { timeout: 5000 });
+    } catch (error) {
+      report("achievement links", `${from}, ${name}: ${error.message.split("\n")[0]}`);
+    }
+    await page.close();
+  }));
+}
+
 /** Choosing a game happens on the games page and shows up on the profile. */
 async function checkGames(context, origin) {
   const page = await context.newPage();
@@ -379,6 +405,7 @@ try {
     await checkRanks(context, site.origin);
     await checkStreamerCard(context, site.origin);
     await checkGames(context, site.origin);
+    await checkAchievementLinks(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

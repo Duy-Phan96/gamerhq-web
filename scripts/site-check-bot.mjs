@@ -49,6 +49,7 @@ const ANSWERS = {
       { name: "Paper Crown", xp: 25, percent: 3.4 },
       { name: "Second Moon", xp: 25, percent: 12 },
     ],
+    achievements: pictures.slice(0, 14).map((name, i) => ({ name, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3], xp: i % 5 * 50, percent: i * 6.3 })),
   },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
@@ -108,7 +109,7 @@ const ANSWERS = {
 };
 for (const card of cards) {
   ANSWERS[`me/members/${card.id}`] = {
-    ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "First steps", times: 2 }],
+    ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "Voice Rookie", times: 2 }, { name: "Paper Crown", times: 1 }],
   };
 }
 

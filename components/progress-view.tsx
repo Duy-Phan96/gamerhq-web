@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { Achievement, Collection } from "../lib/member-achievements";
-import { closestFirst, shareText, stepsOf } from "../lib/member-achievements";
+import { anchorOf, closestFirst, shareText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
 import { rankOf } from "../lib/ranks";
+import { GoToEntry } from "./go-to-entry";
 import { LocalTime } from "./local-time";
 import { RankBadge } from "./rank-badge";
 
@@ -41,11 +43,12 @@ export function XpSources({ progress }: { progress: Progress }) {
   );
 }
 
-export function AchievementNames({ achievements }: { achievements: { name: string; times: number }[] }) {
+/** With `entryOf`, every achievement leads to its entry in a list. */
+export function AchievementNames({ achievements, entryOf }: { achievements: { name: string; times: number }[]; entryOf?: (name: string) => string }) {
   return (
     <ul className="earned">
       {achievements.map(({ name, times }, index) => (
-        <li key={index}><AchievementArt name={name} />{name}{times > 1 && ` ×${number.format(times)}`}</li>
+        <li key={index}><AchievementArt name={name} />{entryOf ? <Link href={entryOf(name)} prefetch={false}>{name}</Link> : name}{times > 1 && ` ×${number.format(times)}`}</li>
       ))}
     </ul>
   );
@@ -82,6 +85,7 @@ export function Gallery({ collection }: { collection: Collection }) {
   const categories = [...new Set(achievements.map((item) => item.category))].sort();
   return (
     <div className="gallery">
+      <GoToEntry />
       <h2>Achievements</h2>
       <p>You have {number.format(earned)} of {number.format(total)}.</p>
       {categories.map((category) => (
@@ -89,7 +93,7 @@ export function Gallery({ collection }: { collection: Collection }) {
           <h3>{category}</h3>
           <ul>
             {closestFirst(achievements.filter((item) => item.category === category)).map((item, index) => (
-              <li key={index} className={item.unlocked ? "unlocked" : undefined}>
+              <li key={index} id={anchorOf(item.name)} className={item.unlocked ? "unlocked" : undefined}>
                 <AchievementArt name={item.name} category={item.category} />
                 {item.secret && <p className="secret">Hidden achievement</p>}
                 <h4>{item.name}</h4>
