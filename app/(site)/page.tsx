@@ -10,6 +10,7 @@ import { NextEvents } from "../../components/next-events";
 import { VoteBand } from "../../components/vote-band";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { gameHref } from "../../lib/game-pages";
+import { publicEntry } from "../../lib/member-achievements";
 import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
 import { dailies, faq, games, ranks, showcase, siteData } from "../../lib/site-content";
@@ -110,7 +111,8 @@ export default async function HomePage() {
         </ol>
         <div className="trophies">
           <h3>Achievements to collect on the way</h3>
-          <ul>{showcase.map((name) => <li key={name}><AchievementArt name={name} />{name}</li>)}</ul>
+          <ul>{showcase.map(({ name }) => <li key={name}><Link href={publicEntry(name)} prefetch={false}><AchievementArt name={name} />{name}</Link></li>)}</ul>
+          <Link className="more" href="/achievements" prefetch={false}>See all achievements</Link>
         </div>
         <div className="earn">
           <div>

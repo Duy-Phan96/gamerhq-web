@@ -1,9 +1,11 @@
-/** Server-only: which hidden achievements have been found, and how many members have them. Never how to get one. */
+/** Server-only: the achievements everyone may see, and which hidden ones have been found. Never how to get a hidden one. */
 import { percentOf } from "./member-achievements.ts";
 import { apiLoader, cached } from "./public-data.ts";
 
 export type Discovery = { name: string; xp: number; percent: number };
-export type Discoveries = { total: number; hidden: number; discovered: number; discoveries: Discovery[] };
+/** Not hidden, so its description says how to get it. */
+export type OpenAchievement = { name: string; description: string; category: string; xp?: number; percent?: number };
+export type Discoveries = { total: number; hidden: number; discovered: number; discoveries: Discovery[]; achievements: OpenAchievement[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
@@ -19,6 +21,11 @@ export function parseDiscoveries(body: unknown): Discoveries | null {
       const percent = percentOf(item?.percent);
       return typeof item?.name === "string" && count(item.xp) && percent !== undefined ? [{ name: item.name, xp: item.xp, percent }] : [];
     }).sort((a: Discovery, b: Discovery) => a.percent - b.percent || a.name.localeCompare(b.name)),
+    // Empty while the bot is older.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
+    achievements: (Array.isArray(data.achievements) ? data.achievements : []).flatMap((item: any): OpenAchievement[] =>
+      typeof item?.name === "string" && typeof item.description === "string" && typeof item.category === "string"
+        ? [{ name: item.name, description: item.description, category: item.category, xp: count(item.xp) ? item.xp : undefined, percent: percentOf(item.percent) }] : []),
   };
 }
 
