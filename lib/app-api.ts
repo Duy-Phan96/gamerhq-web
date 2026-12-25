@@ -1,6 +1,7 @@
 /** Server-only: what the GamerHQ mobile app needs from this server. See docs/app-api.md. */
 import { safeEqual, sealJson, sha256Base64Url, unsealJson } from "./auth/crypto.ts";
 import type { DiscordUser } from "./auth/session";
+import type { MemberEvents } from "./member-events.ts";
 import { refusalStatus } from "./member-profile.ts";
 import type { Profile } from "./profile-changes.ts";
 
@@ -59,6 +60,13 @@ export function profileSummary({ texts, games, groups }: Profile) {
     games: games.filter((game) => game.selected).map((game) => game.name),
     platforms: platforms.filter((option) => option.selected).map((option) => option.label),
   };
+}
+
+/** Names of hosts and players stay on the website until the privacy page also covers the app. */
+export function appEvents(events: MemberEvents) {
+  const sessions = events.sessions.map((session) =>
+    Object.fromEntries(Object.entries(session).filter(([field]) => field !== "hosts" && field !== "playerNames")));
+  return { ...events, sessions };
 }
 
 /** What a member can change in the app, with everything they can pick from. */
