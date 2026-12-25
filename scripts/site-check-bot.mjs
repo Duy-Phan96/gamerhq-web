@@ -63,6 +63,7 @@ const ANSWERS = {
     sessions: events.map((event, i) => ({
       ...event, event: `e${i}`, start: Math.floor(Date.parse(event.startsAt) / 1000), description: LONG, public: true, paused: i === 4,
       host: i === 5, member: i < 2, joined: i < 2, needsApplication: i === 3,
+      hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },

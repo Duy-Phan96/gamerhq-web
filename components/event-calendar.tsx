@@ -1,8 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
+import { filterEvents, NO_FILTER, validFilter } from "../lib/event-filter";
 import type { PublicEvent } from "../lib/public-data";
+import { EventFilter, FilterResult } from "./event-filter";
 import { GamePicture } from "./game-picture";
 import { Languages } from "./languages";
 
@@ -12,11 +14,16 @@ const never = () => () => {};
 export function EventCalendar({ events, now }: { events: PublicEvent[]; now: number }) {
   // The server renders Berlin time; the browser switches to the visitor's zone.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
+  const [choice, setChoice] = useState(NO_FILTER);
+  const filter = validFilter(events, choice);
+  const shown = filterEvents(events, filter);
   return (
     <>
+      <EventFilter events={events} filter={filter} onChange={setChoice} />
+      {Object.values(filter).some(Boolean) && <FilterResult shown={shown.length} total={events.length} onClear={setChoice} />}
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>
       <ol className="days">
-        {groupByDay(events, zone, now).map((day) => (
+        {groupByDay(shown, zone, now).map((day) => (
           <li key={day.key}>
             <h2>{day.label}</h2>
             <ul>

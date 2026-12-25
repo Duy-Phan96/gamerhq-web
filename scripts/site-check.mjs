@@ -203,7 +203,6 @@ async function checkApplication(context, origin) {
   await page.close();
 }
 
-/** The XP history has more than one page. */
 async function checkStreamerCard(context, origin) {
   const page = await context.newPage();
   try {
@@ -224,6 +223,32 @@ async function checkStreamerCard(context, origin) {
   await page.close();
 }
 
+/** Events can be filtered, on the public calendar and in the member area. */
+async function checkEventFilter(context, origin, path) {
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + path);
+    const rows = page.locator(".days ul > li");
+    const all = await rows.count();
+    await page.getByLabel("Language", { exact: true }).selectOption("vi");
+    const some = await rows.count();
+    if (some === 0 || some >= all || some !== await rows.filter({ hasText: "Vietnamese" }).count()) report(path, `shows ${some} of ${all} events for one language`);
+    if (shots) await page.screenshot({ path: `${shots}/filter${path.replaceAll("/", "_")}.png`, fullPage: true });
+    await page.getByLabel("Kind", { exact: true }).selectOption("official");
+    await page.getByText("No event matches your choice.").waitFor();
+    if (await page.getByLabel("Host", { exact: true }).count() !== (path === "/calendar" ? 0 : 1)) report(path, "names of hosts belong to signed-in members only");
+    if (await rows.count()) report(path, "shows events that do not match the filter");
+    await page.getByRole("button", { name: "Show all events" }).click();
+    if (await rows.count() !== all) report(path, "does not show all events again");
+    await page.locator(".event-filter .picks label", { hasText: "Free places" }).click();
+    if (await rows.count() !== all - 1) report(path, "does not hide the full event");
+  } catch (error) {
+    report(`${path} filter`, error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
+/** The XP history has more than one page. */
 async function checkHistory(context, origin) {
   const page = await context.newPage();
   try {
@@ -311,6 +336,7 @@ try {
     context.setDefaultTimeout(10_000);
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
     await checkApplication(context, site.origin);
+    for (const path of ["/calendar", "/me/events"]) await checkEventFilter(context, site.origin, path);
     await checkHistory(context, site.origin);
     await checkStreamerCard(context, site.origin);
     await context.close();
