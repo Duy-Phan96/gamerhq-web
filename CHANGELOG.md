@@ -11,6 +11,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - The event filter leaves out a field when every event has the same players or languages.
+- A click on an achievement leads to its entry in the list: from the home page to `/achievements`, from My GamerHQ to the own
+  progress, from a member card to either. `/achievements` now also lists achievements that are not hidden and how to get them.
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
 - My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
   the member area shows a placeholder right after a click.
