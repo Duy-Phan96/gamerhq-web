@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The event filter leaves out a field when every event has the same players or languages.
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
 - My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
   the member area shows a placeholder right after a click.
