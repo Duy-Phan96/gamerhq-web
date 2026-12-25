@@ -3,6 +3,8 @@ export type Achievement = {
   name: string;
   description: string;
   category: string;
+  /** A secret one. The bot names it only once it is unlocked. */
+  secret: boolean;
   unlocked: boolean;
   times: number;
   progress: { current: number; target: number } | null;
@@ -32,6 +34,7 @@ export function parseCollection(body: unknown): Collection | null {
         name: item.name, unlocked: item.unlocked,
         description: typeof item.description === "string" ? item.description : "",
         category: typeof item.category === "string" ? item.category : "General",
+        secret: item.kind === "hidden",
         times: count(item.times) ? item.times : 0,
         unlockedAt: typeof item.unlockedAt === "string" && !Number.isNaN(Date.parse(item.unlockedAt)) ? item.unlockedAt : undefined,
         percent: percentOf(item.percent),

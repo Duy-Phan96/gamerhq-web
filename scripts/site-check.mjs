@@ -238,6 +238,25 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
+/** Choosing a game happens on the games page and shows up on the profile. */
+async function checkGames(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/games`);
+    const saved = page.waitForRequest((request) => request.method() === "PUT" && request.url().endsWith("/api/me/games"));
+    await page.locator(".library label", { hasText: "Add" }).first().click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    const body = (await saved).postDataJSON();
+    if (body.add.length !== 1 || body.remove.length) report("games", `a new game sends ${JSON.stringify(body)}`);
+    await page.getByText("Saved. Your Discord profile is up to date.").waitFor();
+    await page.getByRole("link", { name: "Profile" }).click();
+    await page.getByText("You picked 5 games.").waitFor();
+  } catch (error) {
+    report("games", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -283,6 +302,7 @@ try {
     await checkApplication(context, site.origin);
     await checkHistory(context, site.origin);
     await checkStreamerCard(context, site.origin);
+    await checkGames(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

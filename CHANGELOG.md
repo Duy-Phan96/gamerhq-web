@@ -10,6 +10,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
+  the member area shows a placeholder right after a click.
+- My profile follows the order of the member card. Members pick their games on the Games page instead.
+- Hidden achievements a member unlocked are marked, and the end of the list shows how many are left to discover.
 - New page `/achievements`: how many hidden achievements there are, which ones have been found and how many percent of the
   members have them, once the bot returns them. My progress shows it for every
   achievement, and the member's own unlock date and time.

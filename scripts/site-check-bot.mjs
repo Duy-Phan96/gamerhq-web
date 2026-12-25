@@ -20,7 +20,7 @@ const cards = NAMES.map((name, i) => ({
 const choices = (...labels) => labels.map((label, i) => ({ key: label.toLowerCase(), label, selected: i === 0 }));
 const achievements = Array.from({ length: 24 }, (_, i) => ({
   name: `Achievement with a longer name ${i + 1}`, unlockedAt: i % 4 === 0 ? at(-i * 24) : null, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
-  unlocked: i % 4 === 0, percent: i * 1.7, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
+  unlocked: i % 4 === 0, kind: i % 8 === 0 ? "hidden" : "standard", percent: i * 1.7, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
 // Every picture once: a few locked ones, with and without a count.
 const pictures = readFileSync(new URL("../lib/achievement-pictures.ts", import.meta.url), "utf8").split("] as const")[0].match(/"[a-z-]+"/g)
@@ -129,13 +129,22 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
+function pickGames({ add, remove }) {
+  for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
+  return { saved: true };
+}
 const CHANGES = {
+  "me/games": pickGames,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
+
+const SLOW = { "me/achievements": 700, "me/events": 400 };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
   const server = createServer(async (request, response) => {
     const section = request.url.replace("/public/v1/", "");
+    // The real bot needs a moment for signed-in members, and not every answer takes as long.
+    if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
     if (request.method === "PUT") {
       let text = "";

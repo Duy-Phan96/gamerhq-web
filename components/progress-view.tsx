@@ -72,12 +72,12 @@ function State({ item }: { item: Achievement }) {
 
 export function Gallery({ collection }: { collection: Collection }) {
   const { total, earned, hidden, achievements } = collection;
+  const found = achievements.filter((item) => item.secret && item.unlocked).length;
   const categories = [...new Set(achievements.map((item) => item.category))].sort();
   return (
     <div className="gallery">
       <h2>Achievements</h2>
-      <p>You have {number.format(earned)} of {number.format(total)}.
-        {hidden > 0 && ` ${number.format(hidden)} hidden ${hidden === 1 ? "one is" : "ones are"} still waiting for you.`}</p>
+      <p>You have {number.format(earned)} of {number.format(total)}.</p>
       {categories.map((category) => (
         <section key={category}>
           <h3>{category}</h3>
@@ -85,6 +85,7 @@ export function Gallery({ collection }: { collection: Collection }) {
             {closestFirst(achievements.filter((item) => item.category === category)).map((item, index) => (
               <li key={index} className={item.unlocked ? "unlocked" : undefined}>
                 <AchievementArt name={item.name} category={item.category} />
+                {item.secret && <p className="secret">Hidden achievement</p>}
                 <h4>{item.name}</h4>
                 {item.description && <p>{item.description}</p>}
                 <State item={item} />
@@ -94,6 +95,14 @@ export function Gallery({ collection }: { collection: Collection }) {
           </ul>
         </section>
       ))}
+      {found + hidden > 0 && (
+        <section className="lights">
+          <h3>Hidden achievements</h3>
+          <p>{hidden ? `You found ${number.format(found)} of ${number.format(found + hidden)}. ${number.format(hidden)} more to discover.` : `You found all ${number.format(found)}.`}</p>
+          <div aria-hidden="true">{Array.from({ length: found + hidden }, (_, index) => <i key={index} className={index < found ? "lit" : undefined} />)}</div>
+          <p>How to get them stays a secret. The ones you found are marked in the list above.</p>
+        </section>
+      )}
     </div>
   );
 }
