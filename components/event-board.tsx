@@ -10,6 +10,7 @@ import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
+const HOSTS = new Intl.ListFormat("en-GB");
 const PROBLEMS: Record<string, string> = {
   sign_in_required: "Your sign-in has ended. Reload the page and sign in again.",
   not_a_member: "You are no longer in our Discord. Join again first.",
@@ -143,7 +144,7 @@ function Session({ session, zone, busy, attend }: {
           {[game, streamer ? "Streamer event" : official ? "Official event" : null, recurring ? "Repeats" : null,
             session.public ? null : "Private", `${session.players} of ${session.capacity} players`].filter(Boolean).join(" · ")}
         </p>
-        {session.hosts.length > 0 && <p>Hosted by {session.hosts.join(" and ")}</p>}
+        {session.hosts.length > 0 && <p>Hosted by {HOSTS.format(session.hosts)}</p>}
         <Languages codes={session.languages} />
         {session.description && <details><summary>About this event</summary><p>{session.description}</p></details>}
       </div>

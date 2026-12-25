@@ -236,7 +236,7 @@ async function checkEventFilter(context, origin, path) {
     if (shots) await page.screenshot({ path: `${shots}/filter${path.replaceAll("/", "_")}.png`, fullPage: true });
     await page.getByLabel("Kind", { exact: true }).selectOption("official");
     await page.getByText("No event matches your choice.").waitFor();
-    if (await page.getByLabel("Host", { exact: true }).count()) report(path, "shows names of hosts, which the privacy page does not mention yet");
+    if (await page.getByLabel("Host", { exact: true }).count() !== (path === "/calendar" ? 0 : 1)) report(path, "names of hosts belong to signed-in members only");
     if (await rows.count()) report(path, "shows events that do not match the filter");
     await page.getByRole("button", { name: "Show all events" }).click();
     if (await rows.count() !== all) report(path, "does not show all events again");

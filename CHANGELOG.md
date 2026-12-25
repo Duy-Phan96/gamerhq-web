@@ -10,7 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
-- The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places.
+- The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
 - A shared `gamerhq.app/join` shows the GamerHQ picture and text instead of Discord's preview; people still go straight to Discord.
 - Search results say what a page is about: clearer titles and descriptions for the home page, games, events and `/vote`,
   and the home page tells search engines the name and logo of the website.
