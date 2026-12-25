@@ -51,11 +51,11 @@ export function CardBrowser({ list, game = "" }: { list: CardList; game?: string
             <p>{[card.rank, card.id === list.own && "This is you"].filter(Boolean).join(" · ") || "No rank yet"}</p>
             {card.now && <p className="now">Looking for players in {card.now.game}</p>}
             <dl>
+              {card.lookingFor && <div><dt>Looking for</dt><dd>{card.lookingFor}</dd></div>}
               {card.games.length > 0 && (
                 <div><dt>Games</dt><dd>{card.games.slice(0, MAX_GAMES).join(", ")}{card.games.length > MAX_GAMES && ` and ${card.games.length - MAX_GAMES} more`}</dd></div>
               )}
               {card.platforms.length > 0 && <div><dt>Platforms</dt><dd>{card.platforms.join(", ")}</dd></div>}
-              {card.lookingFor && <div><dt>Looking for</dt><dd>{card.lookingFor}</dd></div>}
             </dl>
           </li>
         ))}
@@ -122,7 +122,7 @@ export function LookingNow({ list }: { list: CardList }) {
 
   if (!list.own || !list.visible) return null;
   if (!list.games.length) {
-    return <p><Link className="textlink" href="/me/games" prefetch={false}>Pick your games</Link>, then you can look for players here.</p>;
+    return <p>Pick your games in <Link className="textlink" href="/me/profile" prefetch={false}>your profile</Link>, then you can look for players here.</p>;
   }
   return (
     <form className="looking" onSubmit={(event) => { event.preventDefault(); void send(now ? { game: null, hours: null } : { game, hours }); }}>

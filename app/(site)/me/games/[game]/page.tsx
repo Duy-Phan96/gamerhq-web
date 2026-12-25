@@ -2,8 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EventList } from "../../../../../components/event-list";
-import { MemberRefusal, SignIn, SignOut } from "../../../../../components/member-area";
-import { MemberTabs } from "../../../../../components/member-tabs";
+import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../../components/member-area";
 import { getSession } from "../../../../../lib/auth/session";
 import { nowFirst } from "../../../../../lib/member-cards";
 import { getMemberCards, getMemberEvents, getProfile } from "../../../../../lib/member-profile";
@@ -39,7 +38,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
         <>
           <h1>{game.name}</h1>
           <p>{game.selected ? "This is one of your games." : "You have not picked this game yet."}
-            {" "}<Link className="textlink" href="/me/games" prefetch={false}>Change your games</Link></p>
+            {" "}<Link className="textlink" href="/me/profile" prefetch={false}>Change your games</Link></p>
           {game.url && <a className="cta after" href={game.url} target="_blank" rel="noopener">Open the channel in Discord</a>}
           <div className="stats">
             <section>

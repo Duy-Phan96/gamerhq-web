@@ -14,23 +14,23 @@ has no database: the bot stays the only place that stores or changes community d
 
 | Path | What it shows | Data | Code |
 | --- | --- | --- | --- |
-| `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); a total that is `null` or zero is left out | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
-| `/join` | Redirects to the Discord invite | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
+| `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); each game links to its page or to the list of games. The totals of the last days appear only once at least two of them are worth telling (`BUSY`: 50 hours, 25 achievements, 3 events; owner 2026-12-25) | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
+| `/join` | Redirects to the Discord invite. Programs that draw link previews (`isLinkPreview`) get a small page with our own picture, because Discord's preview names the number of members | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
-| `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
+| `/games` | Game library with search and filters (kind, co-op, on Steam), pictures and a link to Steam or the official website. `?q=<name>` opens it with one game | Bot, otherwise `lib/game-library.json`; kinds, co-op and links from `lib/game-info.ts` | `lib/public-data.ts`, `components/game-browser.tsx` |
+| `/games/<game>` | A game that at least 10 members play: how many, their platforms, what else they play, next events. Totals only, groups under 3 are left out. Other games have no page, because nearly empty pages help nobody and search engines rate them as spam | Bot: `players`, `platforms`, `alsoPlay` in `/public/v1/games` | `lib/game-pages.ts`, `app/(site)/games/[game]/page.tsx` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
-| `/achievements` | Hidden achievements: how many, which were found, and the share of members who have each. No names, no dates (owner 2026-12-24), and never a hint, picture or emoji that gives one away. The footer links to it only while the bot returns the list | Bot, `/public/v1/achievements` | `lib/achievement-discoveries.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: rank, Dailies, last unlocked and nearly finished achievements, next events, invitations, players looking for a game, news, links to vote. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx`, `components/dashboard.tsx` |
-| `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture, a progress bar, the date and time the member unlocked it and the share of members who have it (left out while the bot does not return `percent`) | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
-| `/me/games`, `/me/games/<id>` | Game library where members pick their own games; one page per game with events, players and its Discord channel | Bot, changes too | `app/(site)/me/games/`, `components/game-picker.tsx` |
+| `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
+| `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
 | `/me/streamer` | A streamer's own card, and whether the website shows it. Linked from the profile for members with the Streamer role | Bot, changes too | `components/streamer-card-editor.tsx`, `lib/member-streamer.ts` |
 | `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
-| `/me/profile` | Member card with its parts in the order of the card in Discord, then hobbies, notifications, age, gender and the leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `components/profile-save.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
+| `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
 | `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
@@ -120,6 +120,16 @@ The brand guide with logos and colours is the owner's design system
 
 *Web checks* open phone and laptop in dark, tablet and desktop in light;
 `SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
+
+### Pictures and links of games
+
+- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows our own drawing: one per kind of game, and one of its
+  own for the games most members play. `gameHref(name, games)` is where a click on a game leads.
+- No logos, covers or characters of the games. The publishers' rules do not allow it for us (checked 2026-12-25):
+  Minecraft's guidelines forbid the logo as branding, Riot wants a written licence for logos, Blizzard allows use only for
+  non-commercial pages and can take it back, Steam's documents give other websites no permission for its pictures.
+- A new game in the bot's list shows at once. Add a line in `lib/game-info.ts` for its kinds, co-op and link.
+- The links are plain links without a partner code. Links that earn money need the owner's yes first, see the privacy rules.
 
 ## Check locally
 

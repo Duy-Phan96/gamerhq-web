@@ -26,6 +26,20 @@ export function parsePulse(body: unknown): Pulse | null {
   };
 }
 
+/** Below these the numbers make the server look empty, so the home page leaves them out (owner 2026-12-25). */
+const BUSY = { voice: 50, achievements: 25, events: 3 };
+
+/** The totals worth showing, as sentences. Fewer than two are no picture of a week. */
+export function busyFacts({ voiceHours, achievements, events }: Pulse) {
+  const facts = [
+    { key: "voice", value: voiceHours ?? 0, text: "hours of talking and playing together in voice" },
+    { key: "achievements", value: achievements, text: "achievements unlocked by playing and chatting" },
+    { key: "events", value: events ?? 0, text: "events where members played together" },
+  ] as const;
+  const busy = facts.filter(({ key, value }) => value >= BUSY[key]);
+  return busy.length > 1 ? busy : [];
+}
+
 /** null while the bot is older or does not answer. The home page then leaves the numbers out. */
 export const getPulse = cached(async () => {
   const load = apiLoader({ url: process.env.GAMERHQ_PUBLIC_API_URL, secret: process.env.GAMERHQ_PUBLIC_API_SECRET });

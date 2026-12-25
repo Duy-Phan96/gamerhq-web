@@ -5,6 +5,7 @@ import {
   dashboardEnabled,
   discordInviteUrl,
   isDashboardPath,
+  isLinkPreview,
   publicSiteDecision,
 } from "../lib/public-site.ts";
 
@@ -37,4 +38,17 @@ test("only real Discord invites are used for /join", () => {
     "abc", "http://discord.gg/abc", "https://discord.gg/", "https://discord.com/login",
     "https://discord.gg.evil.example/abc", "https://user@discord.gg/abc", "javascript:alert(1)",
   ]) assert.equal(discordInviteUrl(value), null, String(value));
+});
+
+test("only link previews get the page behind /join, people go to Discord at once", () => {
+  for (const agent of [
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)", "WhatsApp/2.23.20.0 A", "TelegramBot (like TwitterBot)",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+  ]) assert.equal(isLinkPreview(agent), true, agent);
+  for (const agent of [
+    null, "", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 discord/1.0.9219 Chrome/138.0 Electron/37.6 Safari/537.36",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 400.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 [FBAN/FBIOS;FBAV/500.0]",
+  ]) assert.equal(isLinkPreview(agent), false, String(agent));
 });

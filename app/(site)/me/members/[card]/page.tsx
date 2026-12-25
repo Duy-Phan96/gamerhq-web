@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { MemberRefusal, SignIn, SignOut } from "../../../../../components/member-area";
-import { MemberTabs } from "../../../../../components/member-tabs";
+import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../../components/member-area";
 import { AchievementNames } from "../../../../../components/progress-view";
 import { getSession } from "../../../../../lib/auth/session";
 import type { Card } from "../../../../../lib/member-cards";
@@ -15,9 +14,8 @@ const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric",
 
 function Details({ card }: { card: Card }) {
   const rows = [
-    // The order of the card in Discord.
-    ["About me", card.about], ["Games", card.games.join(", ")], ["Platforms", card.platforms.join(", ")],
-    ["Interests", card.interests], ["Looking for", card.lookingFor], ["Member since", month.format(new Date(card.since))],
+    ["About me", card.about], ["Looking for", card.lookingFor], ["Games", card.games.join(", ")],
+    ["Platforms", card.platforms.join(", ")], ["Interests", card.interests], ["Member since", month.format(new Date(card.since))],
   ].filter(([, value]) => value.trim());
   return (
     <>

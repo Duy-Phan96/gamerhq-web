@@ -3,7 +3,6 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { getDiscoveries } from "../lib/achievement-discoveries";
 import { readOperator } from "../lib/legal";
 import { getNews } from "../lib/public-data";
 import { memberLoginEnabled } from "../lib/public-site";
@@ -23,11 +22,6 @@ const links = [
 /** Only while there are news. Loads on its own, so no page waits for the bot because of a link. */
 async function NewsLink() {
   return (await getNews())?.length ? <Link href="/news" prefetch={false}>News</Link> : null;
-}
-
-/** Only while the bot returns the list. */
-async function AchievementsLink() {
-  return (await getDiscoveries()) ? <Link href="/achievements" prefetch={false}>Hidden achievements</Link> : null;
 }
 
 export async function SiteShell({ children }: { children: ReactNode }) {
@@ -54,7 +48,6 @@ export async function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/#ranks">Ranks</Link>
           <Link href="/#faq">FAQ</Link>
           <Suspense fallback={null}><NewsLink /></Suspense>
-          <Suspense fallback={null}><AchievementsLink /></Suspense>
           <Link href="/team" prefetch={false}>Join the team</Link>
           <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
           {readOperator(process.env) && (

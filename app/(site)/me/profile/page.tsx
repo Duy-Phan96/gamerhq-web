@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { MemberRefusal, SignIn, SignOut } from "../../../../components/member-area";
-import { MemberTabs } from "../../../../components/member-tabs";
+import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../components/member-area";
 import { ProfileEditor } from "../../../../components/profile-editor";
 import { getSession } from "../../../../lib/auth/session";
 import { getProfile, getStreamerCard } from "../../../../lib/member-profile";
