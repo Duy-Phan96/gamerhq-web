@@ -1,5 +1,6 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
+import type { GameCommunity } from "./game-pages.ts";
 import { plainLabel } from "./member-progress.ts";
 
 export type PublicEvent = {
@@ -16,7 +17,7 @@ export type PublicEvent = {
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
 export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[] };
 export type News = { id: string; title: string; text: string; publishedAt: string };
-export type Game = { name: string; tags: string[] };
+export type Game = { name: string; tags: string[]; community?: GameCommunity };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
@@ -51,11 +52,18 @@ export function parseEvents(body: unknown): PublicEvent[] | null {
   });
 }
 
+const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+function parseGroups(value: unknown): { name: string; players: number }[] {
+  return Array.isArray(value) ? value.filter((item) => typeof item?.name === "string" && isCount(item.players)) : [];
+}
+
 export function parseGames(body: unknown): Game[] | null {
   const data = body as { games?: unknown } | null;
   if (!Array.isArray(data?.games)) return null;
   const games = data.games.flatMap((item) => typeof item?.name === "string"
-    ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [] }]
+    ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [],
+        ...(isCount(item.players) ? { community: { players: item.players, platforms: parseGroups(item.platforms), alsoPlay: parseGroups(item.alsoPlay) } } : {}) }]
     : []);
   return games.length ? games : null;
 }

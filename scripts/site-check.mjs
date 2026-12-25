@@ -238,6 +238,32 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
+/** The mock bot has three games with enough members for a page, a fourth without. */
+async function checkGamePages(browser, origin, links) {
+  const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
+  const paths = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
+  if (paths.length !== 3) report("game pages", `the sitemap names ${paths.length} instead of 3`);
+  if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
+  await Promise.all(["phone", "desktop"].map(async (name) => {
+    const context = await browser.newContext({ viewport: SCREENS[name], colorScheme: name === "phone" ? "dark" : "light" });
+    for (const path of paths) links.push(...await checkPage(context, origin, path, name));
+    const page = await context.newPage();
+    const found = async (what, wanted) => {
+      const names = await page.locator(".shelf-games h2").allTextContents();
+      if (!wanted(names)) report(`game list ${name}`, `${what} shows ${names.length} games`);
+    };
+    await page.goto(`${origin}/games?q=Valheim`);
+    await found("a link to one game", (names) => names.join() === "Valheim");
+    await page.getByLabel("Search games").fill("");
+    await found("an empty search", (names) => names.length > 100);
+    await page.getByLabel("Kind of game").selectOption("Survival");
+    await page.getByText("Co-op", { exact: true }).click();
+    await page.getByText("On Steam", { exact: true }).click();
+    await found("co-op survival on Steam", (names) => names.includes("Valheim") && !names.includes("Minecraft") && names.length < 40);
+    await context.close();
+  }));
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -279,6 +305,7 @@ try {
     }
     await context.close();
   }));
+  if (site.session) await checkGamePages(browser, site.origin, links);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);
