@@ -10,6 +10,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Home page and event calendar show a picture for every game and event. The most chosen games, all games and all events are
+  links, and the three ways to play have buttons: find a game, open Discord, see all events.
+- The totals of the last seven days say what they count and stay hidden until a week has enough to tell.
 - The list of games has filters (kind, co-op, on Steam), a drawing for every game and a link to Steam or to the official
   website. A link can open the list with one game (`/games?q=Valheim`).
 - New public pages for the most played games (`/games/<game>`): how many members play it, what else they play, the next
