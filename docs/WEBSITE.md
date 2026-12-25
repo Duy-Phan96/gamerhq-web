@@ -15,7 +15,7 @@ has no database: the bot stays the only place that stores or changes community d
 | Path | What it shows | Data | Code |
 | --- | --- | --- | --- |
 | `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); a total that is `null` or zero is left out | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
-| `/join` | Redirects to the Discord invite | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
+| `/join` | Redirects to the Discord invite. Programs that draw link previews (`isLinkPreview`) get a small page with our own picture, because Discord's preview names the number of members | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |

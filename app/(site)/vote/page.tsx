@@ -1,7 +1,7 @@
 import { voteLinks } from "../../../lib/site-content";
 
 export const metadata = {
-  title: "Vote for GamerHQ",
+  title: { absolute: "Vote for GamerHQ on Discord server lists" },
   description: "Vote for the GamerHQ Discord server on server lists and help more players find us.",
   alternates: { canonical: "/vote" },
 };
