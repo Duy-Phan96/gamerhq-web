@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AchievementArt } from "../../components/achievement-art";
@@ -7,12 +6,14 @@ import { Houses } from "../../components/houses";
 import { GamePicture } from "../../components/game-picture";
 import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
+import { RankLadder } from "../../components/rank-ladder";
 import { VoteBand } from "../../components/vote-band";
+import { XpWays } from "../../components/xp-ways";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { gameHref } from "../../lib/game-pages";
 import { getOnline } from "../../lib/discord-online";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
-import { dailies, faq, games, ranks, showcase, siteData } from "../../lib/site-content";
+import { dailies, faq, games, showcase, siteData } from "../../lib/site-content";
 
 export const metadata = {
   title: { absolute: "GamerHQ · Find people to play with on Discord" },
@@ -96,36 +97,20 @@ export default async function HomePage() {
       <section className="band ranks" id="ranks">
         <div className="lead">
           <h2>Climb from Bronze to Legend</h2>
-          <p>
-            Being active earns XP. XP raises your level, and your level sets your
-            rank. Bronze to Diamond each have four steps, IV to I.
-          </p>
+          <p>Being active earns XP. XP raises your level, and your level sets your rank.</p>
         </div>
-        <ol className="stairs">
-          {ranks.map((rank, i) => (
-            <li key={rank.name} style={{ "--c": rank.color, "--n": i + 1 } as CSSProperties}>
-              <span><strong>{rank.name}</strong> Level {rank.level}+</span>
-            </li>
-          ))}
-        </ol>
+        <h3>How you earn XP</h3>
+        <XpWays />
+        <div className="today-tasks">
+          <h3>Four Dailies, new every midnight</h3>
+          <ul>{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
+        </div>
+        <h3 className="ladder-title">The ranks</h3>
+        <p>Choose a rank to see its steps and what you get.</p>
+        <RankLadder />
         <div className="trophies">
           <h3>Achievements to collect on the way</h3>
           <ul>{showcase.map((name) => <li key={name}><AchievementArt name={name} />{name}</li>)}</ul>
-        </div>
-        <div className="earn">
-          <div>
-            <h3>What earns XP</h3>
-            <p>
-              Talking in voice with others, chatting, finishing events, thanking your
-              teammates, unlocking achievements and boosting the server.
-            </p>
-            <p>Achievements range from first steps to hidden ones you have to discover.</p>
-          </div>
-          <div>
-            <h3>Four Dailies, new every midnight</h3>
-            <ul className="daily">{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
-            <p>Finish all four for a bonus.</p>
-          </div>
         </div>
       </section>
 

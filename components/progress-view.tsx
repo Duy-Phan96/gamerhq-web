@@ -2,16 +2,22 @@ import type { Achievement, Collection } from "../lib/member-achievements";
 import { closestFirst, shareText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
+import { rankOf } from "../lib/ranks";
 import { LocalTime } from "./local-time";
+import { RankBadge } from "./rank-badge";
 
 const number = new Intl.NumberFormat("en-GB");
 
 /** Rank, level and what is missing for the next step. */
 export function Standing({ progress }: { progress: Progress }) {
   const { level, levelXp, levelXpNeeded, nextRank } = progress;
+  const own = rankOf(progress.rank);
   return (
     <>
-      <p className="standing"><strong>{progress.rank ?? "No rank yet"}</strong> Level {level}</p>
+      <div className="standing">
+        {own && <RankBadge name={own.rank.name} lit={own.lit} />}
+        <p><strong>{progress.rank ?? "No rank yet"}</strong> Level {level}</p>
+      </div>
       {levelXpNeeded ? (
         <>
           <progress value={Math.min(levelXp, levelXpNeeded)} max={levelXpNeeded} aria-label={`Progress to level ${level + 1}`} />

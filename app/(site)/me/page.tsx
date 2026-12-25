@@ -15,13 +15,13 @@ import { getCollection, getDailies, getMemberCards, getMemberEvents } from "../.
 import { getProgress, type ProgressResult } from "../../../lib/member-progress";
 import { getNews } from "../../../lib/public-data";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
-import { ranks } from "../../../lib/site-content";
+import { rankOf } from "../../../lib/ranks";
 
 export const metadata = { title: "My GamerHQ", robots: { index: false } };
 
 /** The colour of "Gold III" is the colour of Gold. */
 const rankColor = (progress: ProgressResult) =>
-  progress.state === "ok" ? ranks.find(({ name }) => name === progress.progress.rank?.split(" ")[0])?.color : undefined;
+  progress.state === "ok" ? rankOf(progress.progress.rank)?.rank.color : undefined;
 
 const NEXT_EVENTS = 4;
 const MATES = 6;
@@ -129,7 +129,7 @@ async function Home({ name, home }: { name: string; home: Home }) {
         <section className="tile rank-now" style={{ "--rank": rankColor(progress) } as CSSProperties}>
           <h2>Your rank</h2>
           {progress.state === "ok" ? <Standing progress={progress.progress} /> : <p>Your progress is not available right now. Your XP is safe.</p>}
-          <p><Link className="textlink" href="/me/progress" prefetch={false}>See where your XP comes from</Link></p>
+          <p><Link className="textlink" href="/me/progress" prefetch={false}>See your ranks and where your XP comes from</Link></p>
         </section>
         <Suspense fallback={<Waiting />}><Today dailies={home.dailies} /></Suspense>
         <Suspense fallback={<Waiting className="shelf" />}><Shelf collection={home.collection} /></Suspense>

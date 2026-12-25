@@ -41,6 +41,9 @@ Events and streamer cards show their spoken languages (`components/languages.tsx
 in the bot repository; a language the website does not know is left out. Until the bot returns
 `languages`, nothing is shown.
 
+Ranks, steps, XP values and what a rank brings are in `lib/ranks.ts` and mirror the bot; the sources are named there. List
+only benefits the bot really gives. The badges (`components/rank-badge.tsx`) show the step as lit windows: one is IV, four is I.
+
 If the bot is off or does not answer, the public pages stay usable and say so.
 
 ## Switches
