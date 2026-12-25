@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Games link to their official website instead of Steam. The filters of the games list are one bar, and an empty box shows
+  that "Co-op" is off. The filter "On Steam" is gone.
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
 - My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
   the member area shows a placeholder right after a click.

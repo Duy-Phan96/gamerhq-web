@@ -9,16 +9,15 @@ export type ListedGame = GameInfo & { name: string; tags: string[]; page?: strin
 
 /** The public list of games. `search` is what a link to one game already filled in. */
 export function GameBrowser({ games, kinds, search }: { games: ListedGame[]; kinds: Kind[]; search: string }) {
-  const [filter, setFilter] = useState({ query: search, kind: "", coop: false, steam: false });
+  const [filter, setFilter] = useState({ query: search, kind: "", coop: false });
   const change = (part: Partial<typeof filter>) => setFilter((current) => ({ ...current, ...part }));
   const needle = filter.query.trim().toLowerCase();
   const shown = games.filter((game) => game.name.toLowerCase().includes(needle)
     && (!filter.kind || game.kinds.some((kind) => kind === filter.kind))
-    && (!filter.coop || game.coop)
-    && (!filter.steam || game.link?.label === "Steam"));
+    && (!filter.coop || game.coop));
   return (
     <>
-      <div className="filters">
+      <div className="filters game-filter">
         <div className="finder">
           <label htmlFor="game-search">Search games</label>
           <input id="game-search" type="search" value={filter.query} onChange={(event) => change({ query: event.target.value })} autoComplete="off" />
@@ -30,10 +29,10 @@ export function GameBrowser({ games, kinds, search }: { games: ListedGame[]; kin
             {kinds.map((kind) => <option key={kind}>{kind}</option>)}
           </select>
         </div>
-        <div className="picks">
+        <fieldset className="switches">
+          <legend>Only show</legend>
           <label><input type="checkbox" checked={filter.coop} onChange={() => change({ coop: !filter.coop })} />Co-op</label>
-          <label><input type="checkbox" checked={filter.steam} onChange={() => change({ steam: !filter.steam })} />On Steam</label>
-        </div>
+        </fieldset>
       </div>
       <p className="zone" aria-live="polite">{shown.length} of {games.length} games</p>
       {shown.length ? (

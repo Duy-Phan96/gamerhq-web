@@ -283,8 +283,7 @@ async function checkGamePages(browser, origin, links) {
     await found("an empty search", (names) => names.length > 100);
     await page.getByLabel("Kind of game").selectOption("Survival");
     await page.getByText("Co-op", { exact: true }).click();
-    await page.getByText("On Steam", { exact: true }).click();
-    await found("co-op survival on Steam", (names) => names.includes("Valheim") && !names.includes("Minecraft") && names.length < 40);
+    await found("co-op survival", (names) => names.includes("Valheim") && !names.includes("Overwatch 2") && names.length < 40);
     await context.close();
   }));
 }
