@@ -6,7 +6,7 @@ export type MemberSession = {
   title: string;
   game: string | null;
   languages: string[];
-  /** Names of the hosts, and of the players who show their member card. Empty while the bot does not return them. */
+  /** Names of the hosts, and of the players who show their member card. Not in use yet, see parseSession. */
   hosts: string[];
   playerNames: string[];
   description: string;
@@ -39,8 +39,9 @@ function parseSession(item: any): MemberSession | null {
     event, start, startsAt, title, players, capacity,
     game: typeof item.game === "string" ? item.game : null,
     languages: texts(item.languages),
-    hosts: texts(item.hosts),
-    playerNames: texts(item.playerNames),
+    // Ignored until the privacy page names them; both are released together.
+    hosts: [],
+    playerNames: [],
     description: typeof item.description === "string" ? item.description : "",
     ...(Object.fromEntries(FLAGS.map((flag) => [flag, item[flag]])) as Record<(typeof FLAGS)[number], boolean>),
   };
