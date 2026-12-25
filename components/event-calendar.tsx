@@ -1,8 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
+import { inLanguage } from "../lib/languages";
 import type { PublicEvent } from "../lib/public-data";
+import { LanguageFilter } from "./language-filter";
 import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
@@ -11,11 +13,13 @@ const never = () => () => {};
 export function EventCalendar({ events, now }: { events: PublicEvent[]; now: number }) {
   // The server renders Berlin time; the browser switches to the visitor's zone.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
+  const [language, setLanguage] = useState<string | null>(null);
   return (
     <>
+      <LanguageFilter events={events} chosen={language} onChoose={setLanguage} />
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>
       <ol className="days">
-        {groupByDay(events, zone, now).map((day) => (
+        {groupByDay(inLanguage(events, language), zone, now).map((day) => (
           <li key={day.key}>
             <h2>{day.label}</h2>
             <ul>

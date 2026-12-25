@@ -203,7 +203,6 @@ async function checkApplication(context, origin) {
   await page.close();
 }
 
-/** The XP history has more than one page. */
 async function checkStreamerCard(context, origin) {
   const page = await context.newPage();
   try {
@@ -224,6 +223,26 @@ async function checkStreamerCard(context, origin) {
   await page.close();
 }
 
+/** Events can be filtered by the spoken language, on the public calendar and in the member area. */
+async function checkLanguageFilter(context, origin, path) {
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + path);
+    const rows = page.locator(".days ul > li");
+    const all = await rows.count();
+    await page.locator(".by-language label", { hasText: "Vietnamese" }).click();
+    const some = await rows.count();
+    if (some === 0 || some >= all || some !== await rows.filter({ hasText: "Vietnamese" }).count()) report(path, `shows ${some} of ${all} events for one language`);
+    if (shots) await page.screenshot({ path: `${shots}/language${path.replaceAll("/", "_")}.png`, fullPage: true });
+    await page.locator(".by-language label", { hasText: "All" }).click();
+    if (await rows.count() !== all) report(path, "does not show all events again");
+  } catch (error) {
+    report(`${path} language filter`, error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
+/** The XP history has more than one page. */
 async function checkHistory(context, origin) {
   const page = await context.newPage();
   try {
@@ -281,6 +300,7 @@ try {
     context.setDefaultTimeout(10_000);
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
     await checkApplication(context, site.origin);
+    for (const path of ["/calendar", "/me/events"]) await checkLanguageFilter(context, site.origin, path);
     await checkHistory(context, site.origin);
     await checkStreamerCard(context, site.origin);
     await context.close();

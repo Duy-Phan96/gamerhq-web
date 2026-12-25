@@ -283,6 +283,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .entry + .entry { margin-top: 24px; }
 .site .entry span { display: block; margin-top: 6px; color: var(--on-surface-variant); font-size: 14px; }
 .site .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.site .by-language { margin-top: 28px; }
+.site .by-language legend { margin-bottom: 8px; font-weight: 600; }
+.site .board-events > .by-language { margin-top: 20px; }
+.site .by-language img { margin-right: 8px; border-radius: 2px; box-shadow: 0 0 0 1px var(--outline-variant); }
 .site .picks label { position: relative; display: flex; align-items: center; min-height: 40px; padding: 6px 16px; font-size: 15px; font-weight: 500; color: var(--on-surface-variant); border: 1px solid var(--outline); border-radius: var(--corner-s); cursor: pointer; }
 @media (pointer: coarse) { .site .picks label { min-height: 48px; } }
 .site .picks label:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
