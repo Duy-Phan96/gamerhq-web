@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { coverOf } from "../lib/game-covers";
 import { gameInfo, type Kind } from "../lib/game-info";
 
-// Our own drawings, in the colours of the achievement pictures. No logos, covers or characters of the games:
-// publishers do not allow other websites to show them without a licence (checked 2026-12-25, docs/WEBSITE.md).
+// Our own drawings, in the colours of the achievement pictures, for games without a cover: some publishers forbid
+// covers without a licence (docs/WEBSITE.md). They also stand in while a cover loads or cannot be loaded.
 const C = "#95cdf7", B = "#6f9fe0", V = "#e1aef7", Y = "#f2bc5c", W = "#ffffff";
 const PINK = "#ffa496", GREEN = "#99d2c3", LEAF = "#5fae9c", ORANGE = "#ffa765";
 const NIGHT = "#13294d", FOREST = "#173d3b", PLUM = "#38285a", EMBER = "#4b2a2b";
@@ -72,5 +73,13 @@ const HOUSE: Art = [NIGHT, <g key="a"><path d="M48 16 80 44v36H16V44Z" fill={B} 
 export function GamePicture({ name, tags }: { name?: string | null; tags?: string[] }) {
   const kind = name ? gameInfo(name, tags).kinds[0] : undefined;
   const [background, drawing] = BY_NAME.get(name?.toLowerCase() ?? "") ?? (kind ? BY_KIND[kind] : HOUSE);
-  return <svg className="game-picture" viewBox="0 0 96 96" aria-hidden="true"><rect width={96} height={96} fill={background} />{drawing}</svg>;
+  const cover = coverOf(name);
+  return (
+    <div className="game-picture" style={{ background }} aria-hidden="true">
+      <svg viewBox="0 0 96 96">{drawing}</svg>
+      {/* Next's image optimiser would only shrink pictures that already have the right size. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {cover && <img src={cover.big} srcSet={`${cover.small} 90w, ${cover.big} 264w`} sizes="auto, 132px" width={264} height={352} alt="" loading="lazy" decoding="async" />}
+    </div>
+  );
 }

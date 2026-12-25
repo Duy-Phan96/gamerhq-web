@@ -29,7 +29,7 @@ async function startSite(botUrl) {
     stdio: "ignore",
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
-      GAMERHQ_PUBLIC_API_URL: botUrl, GAMERHQ_PUBLIC_API_SECRET: "site-check",
+      GAMERHQ_PUBLIC_API_URL: botUrl, GAMERHQ_PUBLIC_API_SECRET: "site-check", GAMERHQ_COVERS_URL: `${botUrl}/covers`,
       GAMERHQ_MEMBER_LOGIN_ENABLED: "true", GAMERHQ_MEMBER_EDIT_ENABLED: "true",
       DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "site-check", SESSION_SECRET: secret,
       DISCORD_REDIRECT_URI: `${origin}/api/auth/discord/callback`,

@@ -26,6 +26,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
       <p>{games.length} games have their own place on our Discord. Pick yours there to see its channel and get pinged when someone is looking for players.</p>
       <GameBrowser key={search} games={listed} kinds={KINDS.filter((kind) => listed.some((game) => game.kinds.includes(kind)))} search={search} />
       <a className="cta after" href="/join">Join us on Discord</a>
+      <p className="zone">Covers from <a className="textlink" href="https://www.igdb.com" target="_blank" rel="noopener noreferrer">IGDB</a>. They belong to the publishers of the games.</p>
     </section>
   );
 }
