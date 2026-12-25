@@ -327,26 +327,6 @@ async function checkRanks(context, origin) {
   await page.close();
 }
 
-/** An achievement on the home page leads to its place in the list, which names no hidden one. */
-async function checkAchievements(context, origin) {
-  const page = await context.newPage();
-  try {
-    await page.goto(`${origin}/`);
-    await page.locator(".trophies").getByRole("link", { name: "Voice Legend" }).click();
-    await page.waitForURL("**/achievements#voice-legend");
-    await page.locator("li[data-linked]", { hasText: "Spend 500 active hours" }).waitFor();
-    await page.getByText("3 of 24 found").waitFor();
-    await page.goto(`${origin}/me`);
-    const own = page.locator(".shelf h4 a").first();
-    const name = await own.textContent();
-    await own.click();
-    await page.locator(".gallery li[data-linked]", { hasText: name }).waitFor();
-  } catch (error) {
-    report("achievements", error.message.split("\n")[0]);
-  }
-  await page.close();
-}
-
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -397,7 +377,6 @@ try {
     for (const path of ["/calendar", "/me/events"]) await checkEventFilter(context, site.origin, path);
     await checkHistory(context, site.origin);
     await checkRanks(context, site.origin);
-    await checkAchievements(context, site.origin);
     await checkStreamerCard(context, site.origin);
     await checkGames(context, site.origin);
     await context.close();

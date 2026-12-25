@@ -49,5 +49,5 @@ export const xpWays = [
   { title: "Do your Dailies", xp: "up to 50 XP", per: "a day: 10 for each task, 10 more for all four", picture: "Early Bird" },
   { title: "Chat", xp: "3 XP", per: "at most every 10 minutes", picture: "Chatterbox" },
   { title: "Say Thanks", xp: "5 XP", per: "when you thank someone, once a day per member", picture: "Thank You" },
-  { title: "Unlock achievements", xp: "Extra XP", per: "for most of the ones you unlock", picture: "" },
+  { title: "Unlock achievements", xp: "Extra XP", per: "for each one you unlock", picture: "" },
 ] as const;

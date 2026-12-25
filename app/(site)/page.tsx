@@ -9,7 +9,6 @@ import { NextEvents } from "../../components/next-events";
 import { RankLadder } from "../../components/rank-ladder";
 import { VoteBand } from "../../components/vote-band";
 import { XpWays } from "../../components/xp-ways";
-import { achievementHref } from "../../lib/achievement-list";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { gameHref } from "../../lib/game-pages";
 import { getOnline } from "../../lib/discord-online";
@@ -111,8 +110,7 @@ export default async function HomePage() {
         <RankLadder />
         <div className="trophies">
           <h3>Achievements to collect on the way</h3>
-          <ul>{showcase.map((name) => <li key={name}><Link href={achievementHref(name) ?? "/achievements"}><AchievementArt name={name} />{name}</Link></li>)}</ul>
-          <Link className="more" href="/achievements">All achievements</Link>
+          <ul>{showcase.map((name) => <li key={name}><AchievementArt name={name} />{name}</li>)}</ul>
         </div>
       </section>
 

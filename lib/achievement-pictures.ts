@@ -18,10 +18,7 @@ const BY_CATEGORY = new Map<string, Picture>([
   ["Voice", "voice-rookie"], ["Events", "event-regular"], ["Community", "chatterbox"], ["Appreciation", "thank-you"],
 ]);
 
-/** "Voice Legend" becomes "voice-legend": the key of its picture and its place on a page. */
-export const achievementSlug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
 export function pictureOf(name: string, category = ""): Picture {
-  const key = achievementSlug(name);
+  const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return PICTURES.find((picture) => picture === key) ?? BY_CATEGORY.get(category) ?? "trophy";
 }
