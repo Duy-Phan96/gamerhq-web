@@ -2,6 +2,7 @@
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
+import { parseMemberBoard, type MemberBoard } from "./member-leaderboard.ts";
 import { parseLegends, type Legends } from "./member-legends.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
@@ -137,6 +138,15 @@ export async function getLegends(
   return legends ? { state: "ok", legends } : { state: "refused", code: "unavailable" };
 }
 
+export async function getMemberBoard(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; board: MemberBoard } | { state: "refused"; code: string }> {
+  const answer = await ask("leaderboard", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const board = parseMemberBoard(answer.body);
+  return board ? { state: "ok", board } : { state: "refused", code: "unavailable" };
+}
+
 /** "none" for members without the Streamer role. */
 export async function getStreamerCard(
   accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
@@ -170,10 +180,24 @@ export async function getMemberCard(
 /** What the browser may know about a saved change. */
 export type Saved = { pending: boolean; existing: boolean; url: string | null };
 
+function hides(body: string): boolean {
+  try {
+    return JSON.parse(body)?.visible === false;
+  } catch {
+    return false;
+  }
+}
+
 /** Discord takes one step per role, so a large change can need a while. */
 export async function saveSection(
   section: ChangeName, body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
 ): Promise<({ ok: true } & Saved) | { ok: false; code: string }> {
+  // Who hides is off every list. The bot keeps the public name as a choice of its own, so that goes first:
+  // if the second step fails, the member is less visible, never more.
+  if (section === "card" && hides(body)) {
+    const off = await saveSection("leaderboard", body, accessToken, settings, fetchImpl);
+    if (!off.ok) return off;
+  }
   const answer = await ask(section, accessToken, {
     method: "PUT", body, headers: { "Content-Type": "application/json" },
   }, 90_000, settings, fetchImpl);

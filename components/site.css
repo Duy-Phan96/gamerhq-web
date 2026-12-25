@@ -540,7 +540,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .days ul > li > span { grid-column: 2; }
   .site .board { padding: 8px 16px; }
   .site .board th, .site .board td { padding-right: 10px; }
-  .site .board td:nth-child(4), .site .board thead th:nth-child(4) { display: none; }
   .site .board tbody td:first-child { width: 32px; }
   .site .buttons > a { flex: 1 1 100%; }
   .site .filters .finder { flex: 1 1 100%; }

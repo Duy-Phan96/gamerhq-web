@@ -13,6 +13,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - A shared `gamerhq.app/join` shows the GamerHQ picture and text instead of Discord's preview; people still go straight to Discord.
 - Search results say what a page is about: clearer titles and descriptions for the home page, games, events and `/vote`,
   and the home page tells search engines the name and logo of the website.
+- `/leaderboard` shows signed-in members the 100 members with the most XP, and each member can hide there. The public
+  page still lists only members who agreed. The privacy page explains it.
 - The home page shows the most chosen games and the totals of the last seven days, once the bot returns them.
 - The home page shows how many people are online on the Discord server; the more, the more windows are lit. News moved up,
   achievements stand next to the ranks, and the links to vote for the server are on the page and in the menu.

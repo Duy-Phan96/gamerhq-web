@@ -18,7 +18,8 @@ has no database: the bot stays the only place that stores or changes community d
 | `/join` | Redirects to the Discord invite. Programs that draw link previews (`isLinkPreview`) get a small page with our own picture, because Discord's preview names the number of members | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
 | `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
-| `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
+| `/leaderboard` | Signed-in members: the 100 with the most XP, without those who hid themselves. Everyone else: only members who agreed. *Hide me* is the same choice as *Hide my card*; both also switch the public entry off (`saveSection`) | Bot, changes too | `lib/member-leaderboard.ts`, `lib/public-data.ts` |
+| `/streamers` | Streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |

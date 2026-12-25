@@ -1,5 +1,6 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
+import { parseRows, type BoardRow } from "./member-leaderboard.ts";
 import { plainLabel } from "./member-progress.ts";
 
 export type PublicEvent = {
@@ -13,7 +14,6 @@ export type PublicEvent = {
   official: boolean;
   streamer: boolean;
 };
-export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
 export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[] };
 export type News = { id: string; title: string; text: string; publishedAt: string };
 export type Game = { name: string; tags: string[] };
@@ -60,14 +60,8 @@ export function parseGames(body: unknown): Game[] | null {
   return games.length ? games : null;
 }
 
-export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
-  const data = body as { entries?: unknown } | null;
-  if (!Array.isArray(data?.entries)) return null;
-  return data.entries.flatMap((item) =>
-    typeof item?.name === "string" && Number.isInteger(item.level) && Number.isInteger(item.totalXp)
-      ? [{ name: item.name, rank: typeof item.rank === "string" ? item.rank : null, level: item.level, totalXp: item.totalXp }]
-      : []);
-}
+/** Only members who chose to appear publicly. */
+export const parseLeaderboard = (body: unknown): BoardRow[] | null => parseRows((body as { entries?: unknown } | null)?.entries);
 
 const PLATFORMS = { "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "kick.com": "Kick", "tiktok.com": "TikTok" };
 

@@ -7,6 +7,8 @@ const games = library.map(({ name, tags }, index) => ({ id: String(index + 1), n
 const at = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString();
 // Long names on purpose: they are what breaks a narrow page.
 const NAMES = ["Nova", "xX_TheVeryLongGamerNameOf2026_Xx", "Mäx 🎮", "Kim", "Donaudampfschifffahrtsgesellschaft"];
+/** Members with the same XP share a place, here 3. */
+const board = (rows) => Array.from({ length: rows }, (_, i) => ({ place: i === 3 ? 3 : i + 1, name: NAMES[i % NAMES.length], rank: i < 98 ? "Gold III" : null, level: 105 - i }));
 const LONG = "Looking for relaxed people who like co-op games in the evening and do not mind a wipe or two.";
 
 const events = Array.from({ length: 6 }, (_, i) => ({
@@ -33,7 +35,7 @@ achievements.push(...pictures.map((name, i) => ({
 const ANSWERS = {
   games: { games: library },
   events: { available: true, events },
-  leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
+  leaderboard: { entries: board(2) },
   news: { news: Array.from({ length: 4 }, (_, i) => ({
     id: `release-1.0.0-rc${60 - i}`, title: i % 2 ? "🎉 Friday Night Rocket League Championship Qualifier: sign up now" : "🎮 GamerHQ update", publishedAt: at(-30 - i * 100), editedAt: null,
     text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
@@ -86,6 +88,7 @@ const ANSWERS = {
     streamer: true, visible: false, ready: true, card: null, limits: { link: 200, games: 100, when: 100, about: 300, languages: 2 },
     languages: [{ code: "en", name: "English" }, { code: "de", name: "German" }],
   },
+  "me/leaderboard": { visible: true, place: 2, entries: board(100).map((row, i) => ({ ...row, isMe: i === 1 })) },
   "me/legends": {
     rank: { name: "Legend", level: 100 }, level: 13, place: 2,
     entries: Array.from({ length: 100 }, (_, i) => ({ place: i + 1, name: i === 3 ? null : NAMES[i % NAMES.length], level: 200 - i, isMe: i === 1 })),
