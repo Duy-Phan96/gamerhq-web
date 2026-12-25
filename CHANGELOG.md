@@ -11,6 +11,13 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
+- My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
+  the member area shows a placeholder right after a click.
+- My profile follows the order of the member card. Members pick their games on the Games page instead.
+- Hidden achievements a member unlocked are marked, and the end of the list shows how many are left to discover.
+- New page `/achievements`: how many hidden achievements there are, which ones have been found and how many percent of the
+  members have them, once the bot returns them. My progress shows it for every
+  achievement, and the member's own unlock date and time.
 - Home page and event calendar show a picture for every game and event. The most chosen games, all games and all events are
   links, and the three ways to play have buttons: find a game, open Discord, see all events.
 - The totals of the last seven days say what they count and stay hidden until a week has enough to tell.

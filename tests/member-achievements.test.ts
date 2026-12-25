@@ -4,7 +4,7 @@ import { pictureOf } from "../lib/achievement-pictures.ts";
 import { closestFirst, lastUnlocked, nearlyDone, parseCollection, stepsOf } from "../lib/member-achievements.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
-const item = (name: string, more = {}) => ({ name, description: "", category: "Voice", unlocked: false, times: 0, progress: null, ...more });
+const item = (name: string, more = {}) => ({ name, description: "", category: "Voice", unlocked: false, secret: false, times: 0, progress: null, ...more });
 
 test("the collection is checked before use", () => {
   const body = { total: 3, earned: 1, hidden: 0, achievements: [item("A", { times: 2, unlocked: true }), item("B", { progress: { current: 1, target: 0 } }), null, { name: 1 }] };
@@ -52,4 +52,9 @@ test("the new pages need the member features", () => {
     assert.equal(publicSiteDecision("POST", path, true, true), "method-not-allowed");
   }
   assert.equal(publicSiteDecision("GET", "/me/games/x", true, true), "not-found");
+});
+
+test("an achievement is secret only when the bot says so", () => {
+  const read = (kind?: unknown) => parseCollection({ total: 1, earned: 1, hidden: 0, achievements: [item("A", { unlocked: true, kind })] })?.achievements[0].secret;
+  assert.deepEqual([read("hidden"), read("standard"), read()], [true, false, false]);
 });

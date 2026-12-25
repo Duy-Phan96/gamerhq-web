@@ -20,7 +20,7 @@ const cards = NAMES.map((name, i) => ({
 const choices = (...labels) => labels.map((label, i) => ({ key: label.toLowerCase(), label, selected: i === 0 }));
 const achievements = Array.from({ length: 24 }, (_, i) => ({
   name: `Achievement with a longer name ${i + 1}`, unlockedAt: i % 4 === 0 ? at(-i * 24) : null, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
-  unlocked: i % 4 === 0, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
+  unlocked: i % 4 === 0, kind: i % 8 === 0 ? "hidden" : "standard", percent: i * 1.7, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
 // Every picture once: a few locked ones, with and without a count.
 const pictures = readFileSync(new URL("../lib/achievement-pictures.ts", import.meta.url), "utf8").split("] as const")[0].match(/"[a-z-]+"/g)
@@ -42,6 +42,14 @@ const ANSWERS = {
     text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
   })) },
   pulse: { days: 7, voiceHours: 1236, achievements: 1, events: null, games: games.slice(0, 5).map(({ name }, i) => ({ name, players: 17 - i * 4 })) },
+  achievements: {
+    total: 60, hidden: 24, discovered: 3,
+    discoveries: [
+      { name: "A hidden achievement with a longer name", xp: 100, percent: 0.4 },
+      { name: "Paper Crown", xp: 25, percent: 3.4 },
+      { name: "Second Moon", xp: 25, percent: 12 },
+    ],
+  },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
@@ -125,13 +133,22 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
+function pickGames({ add, remove }) {
+  for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
+  return { saved: true };
+}
 const CHANGES = {
+  "me/games": pickGames,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
+
+const SLOW = { "me/achievements": 700, "me/events": 400 };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
   const server = createServer(async (request, response) => {
     const section = request.url.replace("/public/v1/", "");
+    // The real bot needs a moment for signed-in members, and not every answer takes as long.
+    if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
     if (request.method === "PUT") {
       let text = "";

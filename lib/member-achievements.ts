@@ -3,14 +3,23 @@ export type Achievement = {
   name: string;
   description: string;
   category: string;
+  /** A secret one. The bot names it only once it is unlocked. */
+  secret: boolean;
   unlocked: boolean;
   times: number;
   progress: { current: number; target: number } | null;
   unlockedAt?: string;
+  /** Share of members who have it. Missing while the bot is older. */
+  percent?: number;
 };
 export type Collection = { total: number; earned: number; hidden: number; achievements: Achievement[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** A share of members from 0 to 100, or undefined. */
+export const percentOf = (value: unknown) => (typeof value === "number" && value >= 0 && value <= 100 ? value : undefined);
+const oneDecimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
+export const shareText = (percent: number) => (percent > 0 && percent < 0.1 ? "Less than 0.1%" : `${oneDecimal.format(percent)}%`);
 
 export function parseCollection(body: unknown): Collection | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
@@ -25,8 +34,10 @@ export function parseCollection(body: unknown): Collection | null {
         name: item.name, unlocked: item.unlocked,
         description: typeof item.description === "string" ? item.description : "",
         category: typeof item.category === "string" ? item.category : "General",
+        secret: item.kind === "hidden",
         times: count(item.times) ? item.times : 0,
         unlockedAt: typeof item.unlockedAt === "string" && !Number.isNaN(Date.parse(item.unlockedAt)) ? item.unlockedAt : undefined,
+        percent: percentOf(item.percent),
         progress: count(item.progress?.current) && count(item.progress?.target) && item.progress.target > 0
           ? { current: item.progress.current, target: item.progress.target } : null,
       })),

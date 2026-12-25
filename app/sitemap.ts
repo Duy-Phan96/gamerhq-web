@@ -7,6 +7,6 @@ import { getGames } from "../lib/public-data";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection(); // the games come from the bot
   const games = gamesWithPage(await getGames()).map(({ slug }) => `/games/${slug}`);
-  return ["/", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", ...games]
+  return ["/", "/achievements", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", ...games]
     .map((path) => ({ url: new URL(path, "https://gamerhq.app").href }));
 }

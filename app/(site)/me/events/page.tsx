@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../components/member-area";
+import { MemberRefusal, SignIn, SignOut } from "../../../../components/member-area";
+import { MemberTabs } from "../../../../components/member-tabs";
 import { EventBoard } from "../../../../components/event-board";
 import { getSession } from "../../../../lib/auth/session";
 import { getMemberEvents } from "../../../../lib/member-profile";
