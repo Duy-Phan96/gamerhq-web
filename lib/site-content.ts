@@ -22,8 +22,20 @@ export const dailies = [
   "Spend 30 minutes in voice",
 ] as const;
 
-/** Achievements that are not hidden, with a picture in components/achievement-art.tsx. */
-export const showcase = ["First Game", "First Mate", "Voice Regular", "Event Regular", "Squad Goals", "Thank You", "Community Host", "Voice Legend"] as const;
+/**
+ * Achievements that are not hidden, with a picture in components/achievement-art.tsx. Names and descriptions as in the
+ * catalogue of gamerhq-skill-xp-progression (read 2026-12-25). /achievements shows them while the bot does not send its list.
+ */
+export const showcase = [
+  { name: "First Game", description: "Add your first game to your GamerHQ profile.", category: "General" },
+  { name: "First Mate", description: "Take part in your first completed event.", category: "Events" },
+  { name: "Voice Regular", description: "Spend 25 active hours in voice with other members.", category: "Voice" },
+  { name: "Event Regular", description: "Attend 10 completed events.", category: "Events" },
+  { name: "Squad Goals", description: "Take part in 25 completed events.", category: "Events" },
+  { name: "Thank You", description: "Receive your first thanks.", category: "Appreciation" },
+  { name: "Community Host", description: "Host 10 completed events.", category: "Events" },
+  { name: "Voice Legend", description: "Spend 500 active hours in voice with other members.", category: "Voice" },
+];
 
 export const games = [
   "Minecraft", "League of Legends", "Counter-Strike 2", "Valorant", "Fortnite",

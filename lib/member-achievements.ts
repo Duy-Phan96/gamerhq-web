@@ -12,6 +12,13 @@ export type Achievement = {
   /** Share of members who have it. Missing while the bot is older. */
   percent?: number;
 };
+
+/** The place of an achievement in the lists: every achievement on the website links to its own entry. */
+export const anchorOf = (name: string) =>
+  `achievement-${name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}`;
+export const ownEntry = (name: string) => `/me/progress#${anchorOf(name)}`;
+export const publicEntry = (name: string) => `/achievements#${anchorOf(name)}`;
+
 export type Collection = { total: number; earned: number; hidden: number; achievements: Achievement[] };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
