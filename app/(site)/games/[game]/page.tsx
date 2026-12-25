@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EventCalendar } from "../../../../components/event-calendar";
+import { GamePicture } from "../../../../components/game-picture";
 import { Icon } from "../../../../components/icon";
-import { gamesWithPage } from "../../../../lib/game-pages";
+import { gameInfo } from "../../../../lib/game-info";
+import { gameHref, gamesWithPage } from "../../../../lib/game-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
 
 type Props = { params: Promise<{ game: string }> };
@@ -13,8 +15,9 @@ const OPEN_EVENTS = 2;
 
 async function find(params: Props["params"]) {
   const { game: slug } = await params;
-  const games = gamesWithPage(await getGames(), true);
-  return { games, game: games.find((item) => item.slug === slug) };
+  const library = await getGames();
+  const games = gamesWithPage(library, true);
+  return { library, game: games.find((item) => item.slug === slug) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,17 +33,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicGamePage({ params }: Props) {
   await connection();
   const now = new Date().getTime();
-  const [{ games, game }, events] = await Promise.all([find(params), getEvents()]);
+  const [{ library, game }, events] = await Promise.all([find(params), getEvents()]);
   if (!game) notFound();
   const own = (events ?? []).filter((event) => event.game === game.name);
   const open = (events ?? []).filter((event) => !event.game).slice(0, OPEN_EVENTS);
-  const pageOf = (name: string) => games.find((item) => item.name === name);
+  const { kinds, coop, link } = gameInfo(game.name, game.tags);
   return (
     <section className="page">
       <p className="back"><Link className="textlink" href="/games">All games</Link></p>
-      <h1>Find people to play {game.name} with</h1>
+      <div className="game-head">
+        <GamePicture name={game.name} tags={game.tags} />
+        <div>
+          <h1>Find people to play {game.name} with</h1>
+          <p>{[...kinds, coop && "Co-op"].filter(Boolean).join(" · ")}</p>
+        </div>
+      </div>
       <p>{game.players} GamerHQ members play {game.name}. Meet them on our Discord, in chat or in voice.</p>
-      <div className="buttons"><a className="cta" href="/join">Join us on Discord</a></div>
+      <div className="buttons"><a className="cta" href="/join">Join us on Discord</a>
+        {link && <a className="ghost" href={link.url} target="_blank" rel="noopener noreferrer">{link.label === "Steam" ? "View on Steam" : link.label}</a>}
+      </div>
 
       <div className="stats">
         <section>
@@ -54,10 +65,9 @@ export default async function PublicGamePage({ params }: Props) {
           <section>
             <h2>They also play</h2>
             <ul>
-              {game.alsoPlay.map(({ name, players }) => {
-                const page = pageOf(name);
-                return <li key={name}>{page ? <Link href={`/games/${page.slug}`}>{name}</Link> : name}<span>{players} of {game.players}</span></li>;
-              })}
+              {game.alsoPlay.map(({ name, players }) => (
+                <li key={name}><Link href={gameHref(name, library)}>{name}</Link><span>{players} of {game.players}</span></li>
+              ))}
             </ul>
           </section>
         )}

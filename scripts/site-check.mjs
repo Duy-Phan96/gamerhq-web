@@ -247,6 +247,19 @@ async function checkGamePages(browser, origin, links) {
   await Promise.all(["phone", "desktop"].map(async (name) => {
     const context = await browser.newContext({ viewport: SCREENS[name], colorScheme: name === "phone" ? "dark" : "light" });
     for (const path of paths) links.push(...await checkPage(context, origin, path, name));
+    const page = await context.newPage();
+    const found = async (what, wanted) => {
+      const names = await page.locator(".shelf-games h2").allTextContents();
+      if (!wanted(names)) report(`game list ${name}`, `${what} shows ${names.length} games`);
+    };
+    await page.goto(`${origin}/games?q=Valheim`);
+    await found("a link to one game", (names) => names.join() === "Valheim");
+    await page.getByLabel("Search games").fill("");
+    await found("an empty search", (names) => names.length > 100);
+    await page.getByLabel("Kind of game").selectOption("Survival");
+    await page.getByText("Co-op", { exact: true }).click();
+    await page.getByText("On Steam", { exact: true }).click();
+    await found("co-op survival on Steam", (names) => names.includes("Valheim") && !names.includes("Minecraft") && names.length < 40);
     await context.close();
   }));
 }

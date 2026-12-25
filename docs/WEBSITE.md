@@ -17,7 +17,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); a total that is `null` or zero is left out | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
 | `/join` | Redirects to the Discord invite. Programs that draw link previews (`isLinkPreview`) get a small page with our own picture, because Discord's preview names the number of members | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
 | `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
-| `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
+| `/games` | Game library with search and filters (kind, co-op, on Steam), pictures and a link to Steam or the official website. `?q=<name>` opens it with one game | Bot, otherwise `lib/game-library.json`; kinds, co-op and links from `lib/game-info.ts` | `lib/public-data.ts`, `components/game-browser.tsx` |
 | `/games/<game>` | A game that at least 10 members play: how many, their platforms, what else they play, next events. Totals only, groups under 3 are left out. Other games have no page, because nearly empty pages help nobody and search engines rate them as spam | Bot: `players`, `platforms`, `alsoPlay` in `/public/v1/games` | `lib/game-pages.ts`, `app/(site)/games/[game]/page.tsx` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
@@ -120,6 +120,16 @@ The brand guide with logos and colours is the owner's design system
 
 *Web checks* open phone and laptop in dark, tablet and desktop in light;
 `SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
+
+### Pictures and links of games
+
+- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows our own drawing: one per kind of game, and one of its
+  own for the games most members play. `gameHref(name, games)` is where a click on a game leads.
+- No logos, covers or characters of the games. The publishers' rules do not allow it for us (checked 2026-12-25):
+  Minecraft's guidelines forbid the logo as branding, Riot wants a written licence for logos, Blizzard allows use only for
+  non-commercial pages and can take it back, Steam's documents give other websites no permission for its pictures.
+- A new game in the bot's list shows at once. Add a line in `lib/game-info.ts` for its kinds, co-op and link.
+- The links are plain links without a partner code. Links that earn money need the owner's yes first, see the privacy rules.
 
 ## Check locally
 

@@ -24,3 +24,9 @@ export function gamesWithPage(games: Game[], kept = false) {
       : [])
     .sort((a, b) => b.players - a.players);
 }
+
+/** Where a click on a game leads: its page, or the list of games with only this one. */
+export function gameHref(name: string, games: Game[]): string {
+  const page = gamesWithPage(games).find((item) => item.name === name);
+  return page ? `/games/${page.slug}` : `/games?q=${encodeURIComponent(name)}`;
+}
