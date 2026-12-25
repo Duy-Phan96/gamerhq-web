@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { changesBetween, draftOf, type Draft, type Profile, type Section, type TextName } from "../lib/profile-changes";
+import Link from "next/link";
+import type { Draft, Profile, TextName } from "../lib/profile-changes";
+import { SaveBar, toggled, useDraft } from "./profile-save";
 
 const GROUP_TEXT: Record<string, [title: string, hint: string]> = {
   platforms: ["Platforms", "Where do you usually play?"],
@@ -11,71 +12,19 @@ const GROUP_TEXT: Record<string, [title: string, hint: string]> = {
   age: ["Age group", "Optional. Other members can see it as a role."],
   gender: ["Gender", "Optional. Other members can see it as a role."],
 };
-const TEXTS: [name: TextName, label: string][] = [
-  ["about", "About me"],
-  ["interests", "Hobbies and interests"],
-  ["lookingFor", "What are you looking for on GamerHQ?"],
-];
-const PROBLEMS: Record<string, string> = {
-  sign_in_required: "Your sign-in has ended. Sign in again to save.",
-  not_a_member: "You are no longer in our Discord. Join again to save.",
-  rules_first: "Accept the server rules in Discord first, then save again.",
-  timed_out: "You are timed out on the server. You can save again when the timeout ends.",
-  changed: "An option changed in the meantime. Reload the page and choose again.",
-  too_long: "One of your texts is too long.",
-  too_many: "Too many changes at once. Wait a minute, then save again.",
-};
-const UNCONFIRMED = "We could not confirm that everything was saved. Reload the page to see your current profile.";
-
-const STEPS: Record<Section, string> = {
-  games: "your games", options: "your options", texts: "your member card", leaderboard: "your leaderboard choice",
+const TEXTS: Record<TextName, [label: string, hint: string]> = {
+  about: ["About me", "What should others know about you?"],
+  interests: ["Interests", "Your hobbies and what you like besides games."],
+  lookingFor: ["Looking for", "What are you looking for on GamerHQ?"],
 };
 
-type Status = { kind: "idle" | "saved" } | { kind: "saving"; section: Section; step: number; steps: number } | { kind: "problem"; code: string };
-
+/** The member card first, with its parts in the order of the card in Discord; then everything that is not on it. */
 export function ProfileEditor({ profile }: { profile: Profile }) {
-  const [saved, setSaved] = useState<Draft>(() => draftOf(profile));
-  const [draft, setDraft] = useState<Draft>(saved);
-  const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const { count } = changesBetween(saved, draft);
-  const saving = status.kind === "saving";
+  const form = useDraft(profile);
+  const { draft, change } = form;
 
-  useEffect(() => {
-    if (!count) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [count]);
-
-  const change = (part: Partial<Draft>) => {
-    setDraft((current) => ({ ...current, ...part }));
-    setStatus((current) => (current.kind === "saved" ? { kind: "idle" } : current));
-  };
-  const toggle = (list: string[], item: string) =>
-    list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
-
-  async function save() {
-    const { requests } = changesBetween(saved, draft);
-    for (const [index, { section, body }] of requests.entries()) {
-      setStatus({ kind: "saving", section, step: index + 1, steps: requests.length });
-      let code: string | null = null;
-      try {
-        const response = await fetch(`/api/me/${section}`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-        });
-        if (!response.ok) code = (await response.json().catch(() => ({}))).code ?? "unavailable";
-      } catch {
-        code = "unavailable";
-      }
-      if (code) return setStatus({ kind: "problem", code });
-      setSaved((current) => ({ ...current, [section]: draft[section] }));
-    }
-    setStatus({ kind: "saved" });
-  }
-
-  const group = (id: string) => profile.groups.find((item) => item.id === id && item.options.length > 0);
   const options = (id: string) => {
-    const found = group(id);
+    const found = profile.groups.find((item) => item.id === id && item.options.length > 0);
     if (!found) return null;
     const [title, hint] = GROUP_TEXT[id];
     const keys = found.options.map((option) => option.key);
@@ -95,7 +44,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
             <label key={key}>
               <input
                 type={found.single ? "radio" : "checkbox"} name={id} checked={draft.options.includes(key)}
-                onChange={() => change({ options: found.single ? [...others, key] : toggle(draft.options, key) })}
+                onChange={() => change({ options: found.single ? [...others, key] : toggled(draft.options, key) })}
               />
               {label}
             </label>
@@ -105,38 +54,48 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
     );
   };
 
+  const text = (name: TextName) => {
+    const [label, hint] = TEXTS[name];
+    const { limit } = profile.texts[name];
+    return (
+      <div className="entry">
+        <label htmlFor={name}>{label}</label>
+        <p id={`${name}-hint`}>{hint}</p>
+        <textarea
+          id={name} rows={name === "about" ? 5 : 3} maxLength={limit} value={draft.texts[name]}
+          aria-describedby={`${name}-hint ${name}-left`}
+          onChange={(event) => change({ texts: { ...draft.texts, [name]: event.target.value } })}
+        />
+        <span id={`${name}-left`}>{limit - draft.texts[name].length} characters left</span>
+      </div>
+    );
+  };
+
   return (
     // The browser must not send this form itself: changes go through save().
-    <form className="profile" onSubmit={(event) => { event.preventDefault(); void save(); }}>
-      <fieldset className="parts" disabled={saving}>
-        <GamePicker profile={profile} selected={draft.games} onToggle={(id) => change({ games: toggle(draft.games, id) })} />
+    <form className="profile" onSubmit={(event) => { event.preventDefault(); void form.save(); }}>
+      <fieldset className="parts" disabled={form.saving}>
         <section>
           <h2>Your member card</h2>
           <p>Every member can see this card in our Discord.</p>
           <div className="editing">
-            <div>
-              {TEXTS.map(([name, label]) => (
-                <div className="entry" key={name}>
-                  <label htmlFor={name}>{label}</label>
-                  <textarea
-                    id={name} rows={name === "about" ? 5 : 3} maxLength={profile.texts[name].limit} value={draft.texts[name]}
-                    aria-describedby={`${name}-left`}
-                    onChange={(event) => change({ texts: { ...draft.texts, [name]: event.target.value } })}
-                  />
-                  <span id={`${name}-left`}>{profile.texts[name].limit - draft.texts[name].length} characters left</span>
-                </div>
-              ))}
+            <div className="groups">
+              {text("about")}
+              <div className="entry">
+                <h3>Games</h3>
+                <p>{draft.games.length === 1 ? "You picked 1 game." : `You picked ${draft.games.length} games.`} <Link className="textlink" href="/me/games" prefetch={false}>Change your games</Link></p>
+              </div>
+              {options("platforms")}
+              {text("interests")}
+              {text("lookingFor")}
             </div>
             <CardPreview profile={profile} draft={draft} />
           </div>
         </section>
         <section className="groups">
-          <h2>How you play</h2>
-          {["platforms", "hobbies", "notifications", "content"].map(options)}
-        </section>
-        <section className="groups">
-          <h2>Personal details</h2>
-          {["age", "gender"].map(options)}
+          <h2>Your roles in Discord</h2>
+          <p>These are not on your member card.</p>
+          {["hobbies", "notifications", "content", "age", "gender"].map(options)}
         </section>
         <section>
           <h2>Website leaderboard</h2>
@@ -149,72 +108,8 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
           <p>Everyone on the internet can then see your server name, rank, level and total XP. You can hide yourself here at any time.</p>
         </section>
       </fieldset>
-      <div className="savebar" data-open={count > 0 || status.kind !== "idle"} data-saving={saving}>
-        <p role="status">
-          {status.kind === "problem" ? PROBLEMS[status.code] ?? UNCONFIRMED
-            : status.kind === "saving" ? `Saving ${STEPS[status.section]}${status.steps > 1 ? ` (${status.step} of ${status.steps})` : ""}…`
-              : count ? `${count} unsaved ${count === 1 ? "change" : "changes"}`
-                : status.kind === "saved" ? "Saved. Your Discord profile is up to date." : ""}
-        </p>
-        {status.kind === "problem" && status.code === "sign_in_required" && <a className="ghost" href="/api/auth/discord/start">Sign in</a>}
-        {count > 0 && (
-          <>
-            <button type="button" className="undo" disabled={saving} onClick={() => { setDraft(saved); setStatus({ kind: "idle" }); }}>Undo</button>
-            <button className="cta small" disabled={saving}>{saving ? "Saving…" : <>Save<span> changes</span></>}</button>
-          </>
-        )}
-      </div>
+      <SaveBar {...form} />
     </form>
-  );
-}
-
-function GamePicker({ profile, selected, onToggle }: { profile: Profile; selected: string[]; onToggle: (id: string) => void }) {
-  const [query, setQuery] = useState("");
-  const [tag, setTag] = useState("");
-  const [mine, setMine] = useState(false);
-  const needle = query.trim().toLowerCase();
-  const tags = [...new Set(profile.games.flatMap((game) => game.tags))].sort((a, b) => a.localeCompare(b));
-  const shown = profile.games.filter((game) => game.name.toLowerCase().includes(needle)
-    && (!tag || game.tags.includes(tag)) && (!mine || selected.includes(game.id)));
-  return (
-    <section>
-      <h2>Your games</h2>
-      <p>You see the channels of the games you pick, and people find you for a match.</p>
-      <div className="filters">
-        <div className="finder">
-          <label htmlFor="game-search">Search games</label>
-          <input
-            id="game-search" type="search" value={query} autoComplete="off"
-            onChange={(event) => setQuery(event.target.value)}
-            // Enter would save the whole form.
-            onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
-          />
-        </div>
-        {tags.length > 1 && (
-          <div className="finder">
-            <label htmlFor="game-tag">Type</label>
-            <select id="game-tag" value={tag} onChange={(event) => setTag(event.target.value)}>
-              <option value="">All types</option>
-              {tags.map((name) => <option key={name}>{name}</option>)}
-            </select>
-          </div>
-        )}
-        <div className="picks">
-          <label><input type="checkbox" checked={mine} onChange={() => setMine(!mine)} />Only my games ({selected.length})</label>
-        </div>
-      </div>
-      <p className="zone" aria-live="polite">{shown.length} of {profile.games.length} games</p>
-      {shown.length ? (
-        <div className="picks games-list">
-          {shown.map((game) => (
-            <label key={game.id}>
-              <input type="checkbox" checked={selected.includes(game.id)} onChange={() => onToggle(game.id)} />
-              {game.name}
-            </label>
-          ))}
-        </div>
-      ) : <p>No game found. You can suggest it in our Discord.</p>}
-    </section>
   );
 }
 
@@ -223,8 +118,8 @@ function CardPreview({ profile, draft }: { profile: Profile; draft: Draft }) {
   const platforms = profile.groups.find((item) => item.id === "platforms")?.options
     .filter((option) => draft.options.includes(option.key)).map((option) => option.label) ?? [];
   const rows = [
-    ["About Me", draft.texts.about], ["Games", games.join(", ")], ["Platforms", platforms.join(", ")],
-    ["Interests", draft.texts.interests], ["Looking For", draft.texts.lookingFor],
+    ["About me", draft.texts.about], ["Games", games.join(", ")], ["Platforms", platforms.join(", ")],
+    ["Interests", draft.texts.interests], ["Looking for", draft.texts.lookingFor],
   ].filter(([, value]) => value.trim());
   return (
     <aside className="membercard" aria-label="Preview of your member card">
