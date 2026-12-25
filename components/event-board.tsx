@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
-import { inLanguage } from "../lib/languages";
+import { filterEvents, NO_FILTER, validFilter } from "../lib/event-filter";
 import { choicesFor, type MemberEvents, type MemberSession } from "../lib/member-events";
-import { LanguageFilter } from "./language-filter";
+import { EventFilter, FilterResult } from "./event-filter";
 import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
@@ -29,7 +29,7 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
   const router = useRouter();
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
   const [mine, setMine] = useState(false);
-  const [language, setLanguage] = useState<string | null>(null);
+  const [choice, setChoice] = useState(NO_FILTER);
   const [sending, setSending] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [message, setMessage] = useState("");
@@ -64,7 +64,8 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
     send("events", { event: session.event, start: session.start, action }, done);
   const own = events.sessions.filter((session) => session.joined || session.member || session.host);
   const listed = mine ? own : events.sessions;
-  const shown = inLanguage(listed, language);
+  const filter = validFilter(listed, choice);
+  const shown = filterEvents(listed, filter);
 
   return (
     <div className="board-events" aria-busy={busy}>
@@ -96,7 +97,8 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
           Remind me by Discord message
         </label>
       </div>
-      <LanguageFilter events={listed} chosen={language} onChoose={setLanguage} />
+      <EventFilter events={listed} filter={filter} onChange={setChoice} />
+      {Object.values(filter).some(Boolean) && <FilterResult shown={shown.length} total={listed.length} onClear={setChoice} />}
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>
       {shown.length ? (
         <ol className="days">
@@ -111,7 +113,7 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
             </li>
           ))}
         </ol>
-      ) : (
+      ) : listed.length === 0 && (
         <div className="empty">
           <h2>{mine ? "You have not joined an event yet" : "No events planned right now"}</h2>
           <p>{mine ? "Show all events and pick one." : "New ones are added all the time. Have an idea? Suggest an event in the server."}</p>
@@ -141,6 +143,7 @@ function Session({ session, zone, busy, attend }: {
           {[game, streamer ? "Streamer event" : official ? "Official event" : null, recurring ? "Repeats" : null,
             session.public ? null : "Private", `${session.players} of ${session.capacity} players`].filter(Boolean).join(" · ")}
         </p>
+        {session.hosts.length > 0 && <p>Hosted by {session.hosts.join(" and ")}</p>}
         <Languages codes={session.languages} />
         {session.description && <details><summary>About this event</summary><p>{session.description}</p></details>}
       </div>
