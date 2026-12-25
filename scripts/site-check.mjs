@@ -50,6 +50,8 @@ async function startSite(botUrl) {
   return { origin, session, stop: () => server.kill() };
 }
 
+const chooseLight = (context, origin) => context.addCookies([{ name: "gamerhq_theme", value: "light", url: origin }]);
+
 async function checkPage(context, origin, path, name) {
   const where = `${name} ${path}`;
   const page = await context.newPage();
@@ -128,10 +130,9 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
-/** The night mode switch wins over the device, on every page and after a reload. */
+/** Dark on every device until the visitor chooses light, which holds on every page and after a reload. */
 async function checkNightMode(browser, origin) {
   for (const device of ["light", "dark"]) {
-    const other = device === "light" ? "dark" : "light";
     const context = await browser.newContext({ viewport: SCREENS.phone, colorScheme: device });
     const page = await context.newPage();
     const shown = () => page.evaluate(() => {
@@ -139,15 +140,16 @@ async function checkNightMode(browser, origin) {
       return Number(red) < 128 ? "dark" : "light";
     });
     await page.goto(origin);
-    if (await shown() !== device) report("night mode", `does not follow a ${device} device`);
+    if (await shown() !== "dark") report("night mode", `is not dark at first on a ${device} device`);
     const button = page.getByRole("button", { name: "Night mode" });
     await button.click();
-    if (await shown() !== other) report("night mode", `does not change to ${other}`);
-    if (await button.getAttribute("aria-pressed") !== String(other === "dark")) report("night mode", "does not tell screen readers its state");
+    if (await shown() !== "light") report("night mode", "does not change to light");
+    if (await button.getAttribute("aria-pressed") !== "false") report("night mode", "does not tell screen readers its state");
     await page.goto(`${origin}/games`);
-    if (await shown() !== other) report("night mode", "forgets the choice on the next page");
+    if (await shown() !== "light") report("night mode", "forgets the choice on the next page");
+    if (await page.locator('meta[name="theme-color"]').getAttribute("content") !== "#f9f9fe") report("night mode", "leaves the bars of the browser dark");
     await button.click();
-    if (await shown() !== device) report("night mode", `does not change back to ${device}`);
+    if (await shown() !== "dark") report("night mode", "does not change back to dark");
     await context.close();
   }
 }
@@ -270,7 +272,8 @@ async function checkGamePages(browser, origin, links) {
   if (paths.length !== 3) report("game pages", `the sitemap names ${paths.length} instead of 3`);
   if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
   await Promise.all(["phone", "desktop"].map(async (name) => {
-    const context = await browser.newContext({ viewport: SCREENS[name], colorScheme: name === "phone" ? "dark" : "light" });
+    const context = await browser.newContext({ viewport: SCREENS[name] });
+    if (name !== "phone") await chooseLight(context, origin);
     for (const path of paths) links.push(...await checkPage(context, origin, path, name));
     const page = await context.newPage();
     const found = async (what, wanted) => {
@@ -383,7 +386,8 @@ try {
   const links = [];
   await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
     const touch = name === "phone" || name === "tablet";
-    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, colorScheme: process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light") });
+    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
+    if ((process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light")) === "light") await chooseLight(context, site.origin);
     for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
     if (name === "phone") await checkMenu(context, site.origin);
     if (site.session) {

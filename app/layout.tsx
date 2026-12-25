@@ -1,6 +1,7 @@
 import "./globals.css";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { THEME_COLORS } from "../lib/theme";
 
 // The fallback with the right width is in components/site.css.
 const brandFont = localFont({ src: "./fonts/HankenGrotesk-Variable.woff2", weight: "100 900", variable: "--font-brand", adjustFontFallback: false });
@@ -15,10 +16,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f9fe" },
-    { media: "(prefers-color-scheme: dark)", color: "#121317" },
-  ],
+  themeColor: THEME_COLORS.dark,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

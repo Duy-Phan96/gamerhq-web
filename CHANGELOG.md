@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The website is dark for everyone who has not chosen light with the night mode switch. Before, it followed the device.
 - Games show their real covers on the home page, in the games list, on game pages and on events. Our server fetches them from
   IGDB. Games whose publishers want a written yes first keep our own drawing.
 - Games link to their official website instead of Steam. The filters of the games list are one bar, and an empty box shows
