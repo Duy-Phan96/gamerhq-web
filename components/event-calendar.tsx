@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import type { PublicEvent } from "../lib/public-data";
+import { GamePicture } from "./game-picture";
 import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
@@ -22,6 +23,7 @@ export function EventCalendar({ events, now }: { events: PublicEvent[]; now: num
               {day.events.map((event) => (
                 <li key={`${event.startsAt} ${event.title}`} className={event.streamer ? "streamer" : event.official ? "official" : ""}>
                   <time dateTime={event.startsAt}>{timeOf(event, zone)}</time>
+                  <GamePicture name={event.game} />
                   <div>
                     <h3>{event.title}</h3>
                     <p>
