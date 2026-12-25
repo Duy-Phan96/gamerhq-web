@@ -490,6 +490,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .trophies { margin-top: 56px; }
 .site .trophies ul { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; margin-top: 20px; }
 .site .trophies li { font-size: 14px; font-weight: 600; text-align: center; }
+.site .trophies a { display: block; border-radius: var(--corner-l); }
+.site .trophies a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .trophies .art { display: block; width: 100%; max-width: 104px; height: auto; margin: 0 auto 10px; padding: 12%; }
 
 /* Start page of a member */
@@ -642,11 +644,22 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .chosen span { margin: 0; }
 }
 
+/* All achievements: an achievement that a link led to is framed */
+.site .all-achievements section { margin-top: 40px; }
+.site .all-achievements ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+.site .all-achievements li { display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: center; padding: 16px; background: var(--surface-container-low); border-radius: var(--corner-l); }
+.site .all-achievements .art { width: 72px; height: 72px; padding: 8px; }
+.site .all-achievements h3 { font-size: 18px; }
+.site .all-achievements li p { margin: 2px 0 0; font-size: 15px; }
+.site :is(.all-achievements, .gallery) li[data-linked] { outline: 3px solid var(--light); outline-offset: 2px; }
+.site .hidden-ones { margin-top: 72px; scroll-margin-top: 96px; }
+.site .shelf h4 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
 /* Hidden achievements: a wall of windows and the list of finds */
 .site .hunt { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px 72px; }
 @media (max-width: 760px) { .site .hunt { grid-template-columns: 1fr; } }
 .site .lights { padding: 28px; color: #fff; background: var(--dusk); border-radius: var(--corner-xl); }
-.site .lights h2 { font-size: 22px; }
+.site .lights h3 { font-size: 22px; }
 .site .lights p { color: #d6e3ff; font-size: 15px; }
 .site .lights > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 12px; margin: 22px 0 18px; }
 .site .lights i { aspect-ratio: 1; background: #2a4c83; border-radius: 10px; }
@@ -657,7 +670,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .finds > li:last-child { border-bottom-left-radius: var(--corner-l); border-bottom-right-radius: var(--corner-l); }
 .site .finds > li > i { width: 44px; height: 44px; background: var(--light); border-radius: 10px; }
 .site .finds .secret > i { background: var(--surface-container-high); }
-.site .finds h3 { font-size: 18px; overflow-wrap: anywhere; }
+.site .finds h4 { font-size: 18px; overflow-wrap: anywhere; }
 .site .finds p { margin: 2px 0 0; font-size: 15px; }
 .site .finds strong { color: var(--on-surface); font-weight: 600; font-variant-numeric: tabular-nums; }
 .site .finds .share { width: 220px; }
@@ -670,7 +683,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery li .rarity { margin: 2px 0 0; font-size: 14px; }
 .site .gallery .secret { align-self: flex-start; margin: 0 0 8px; padding: 2px 10px; color: var(--on-tertiary-container); background: var(--tertiary-container); border-radius: var(--corner-s); font-size: 13px; font-weight: 600; }
 .site .gallery .lights { margin-top: 48px; }
-.site .gallery .lights h3 { font-size: 22px; }
 
 /* Content that is still on its way */
 .site .waiting { min-height: 220px; background: var(--surface-container-low); border-radius: var(--corner-xl); animation: waiting 1s ease-in-out infinite alternate; }

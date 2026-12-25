@@ -14,6 +14,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
 - The home page and My progress show first what earns XP and how much, then the ranks. Every rank has its own badge and can
   be chosen: it shows its steps with level and XP, and what the rank brings. Members see where they are.
+- `/achievements` lists every achievement that is not hidden and how to get it, above the hidden ones. Achievements on the
+  home page and in the member area are links to their place in the list.
 - My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
   the member area shows a placeholder right after a click.
 - My profile follows the order of the member card. Members pick their games on the Games page instead.

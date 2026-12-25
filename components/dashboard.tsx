@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { achievementSlug } from "../lib/achievement-pictures";
 import type { Dailies } from "../lib/member-dailies";
 import { lastUnlocked, nearlyDone, stepsOf, type Collection } from "../lib/member-achievements";
 import { AchievementArt } from "./achievement-art";
@@ -26,6 +27,11 @@ export function DailyWindows({ dailies: { tasks, bonus } }: { dailies: Dailies }
   );
 }
 
+/** Leads to the achievement in My progress. */
+function OwnAchievement({ name }: { name: string }) {
+  return <Link href={`/me/progress#${achievementSlug(name)}`} prefetch={false}>{name}</Link>;
+}
+
 /** The last unlocked achievements and the ones that are nearly done. */
 export function AchievementShelf({ collection: { total, earned, achievements } }: { collection: Collection }) {
   const unlocked = lastUnlocked(achievements, SHOWN);
@@ -41,7 +47,7 @@ export function AchievementShelf({ collection: { total, earned, achievements } }
           <section>
             <h3>Unlocked last</h3>
             <ul>{unlocked.map(({ name, description, category }) => (
-              <li key={name}><AchievementArt name={name} category={category} /><div><h4>{name}</h4><p>{description}</p></div></li>
+              <li key={name}><AchievementArt name={name} category={category} /><div><h4><OwnAchievement name={name} /></h4><p>{description}</p></div></li>
             ))}</ul>
           </section>
         )}
@@ -54,7 +60,7 @@ export function AchievementShelf({ collection: { total, earned, achievements } }
                 <li key={item.name}>
                   <AchievementArt name={item.name} category={item.category} />
                   <div>
-                    <h4>{item.name}</h4>
+                    <h4><OwnAchievement name={item.name} /></h4>
                     <progress value={current} max={target} aria-label={`Progress for ${item.name}`} />
                     <p>{number.format(current)} of {number.format(target)}{unit}</p>
                   </div>

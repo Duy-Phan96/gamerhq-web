@@ -1,8 +1,12 @@
+import Link from "next/link";
+import { achievementHref } from "../lib/achievement-list";
+import { achievementSlug } from "../lib/achievement-pictures";
 import type { Achievement, Collection } from "../lib/member-achievements";
 import { closestFirst, shareText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
 import { rankOf } from "../lib/ranks";
+import { LinkedItem } from "./linked-item";
 import { LocalTime } from "./local-time";
 import { RankBadge } from "./rank-badge";
 
@@ -41,11 +45,17 @@ export function XpSources({ progress }: { progress: Progress }) {
   );
 }
 
+/** Leads to the public list, except for a hidden, renamed or new achievement. */
+function AchievementName({ name }: { name: string }) {
+  const href = achievementHref(name);
+  return href ? <Link href={href} prefetch={false}>{name}</Link> : name;
+}
+
 export function AchievementNames({ achievements }: { achievements: { name: string; times: number }[] }) {
   return (
     <ul className="earned">
       {achievements.map(({ name, times }, index) => (
-        <li key={index}><AchievementArt name={name} />{name}{times > 1 && ` ×${number.format(times)}`}</li>
+        <li key={index}><AchievementArt name={name} /><AchievementName name={name} />{times > 1 && ` ×${number.format(times)}`}</li>
       ))}
     </ul>
   );
@@ -83,13 +93,14 @@ export function Gallery({ collection }: { collection: Collection }) {
   return (
     <div className="gallery">
       <h2>Achievements</h2>
+      <LinkedItem />
       <p>You have {number.format(earned)} of {number.format(total)}.</p>
       {categories.map((category) => (
         <section key={category}>
           <h3>{category}</h3>
           <ul>
             {closestFirst(achievements.filter((item) => item.category === category)).map((item, index) => (
-              <li key={index} className={item.unlocked ? "unlocked" : undefined}>
+              <li key={index} id={achievementSlug(item.name)} className={item.unlocked ? "unlocked" : undefined}>
                 <AchievementArt name={item.name} category={item.category} />
                 {item.secret && <p className="secret">Hidden achievement</p>}
                 <h4>{item.name}</h4>
