@@ -103,8 +103,8 @@ Site text is English.
 ## Look
 
 The website uses the GamerHQ brand "Zuhause" (home) on [Material Design 3](https://m3.material.io):
-calm surfaces, blue for what can be pressed, amber only as light. It is light or dark like the visitor's
-device, until the visitor uses the night mode switch in the top bar. The choice is kept in the cookie
+calm surfaces, blue for what can be pressed, amber only as light. It is dark for everyone, whatever the device is set to (owner 2026-12-25), until the
+visitor chooses light with the night mode switch in the top bar. The choice is kept in the cookie
 `gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
 The brand guide with logos and colours is the owner's design system
 [GamerHQ](https://claude.ai/artifact/9MHZoL3cUUsPQXFJovfhDC) (private).

@@ -2,7 +2,7 @@
    Colours are the GamerHQ brand ("Zuhause") as Material Design 3 roles (m3.material.io), each with a
    light and a dark value. A new brand only replaces the block below. */
 :root:has(.site) {
-  color-scheme: light dark;
+  color-scheme: dark;
   --primary: light-dark(#2a4b7d, #a9c7ff);
   --on-primary: light-dark(#ffffff, #063061);
   --primary-container: light-dark(#d6e3ff, #254778);
@@ -37,9 +37,8 @@
   --rank-grandmaster: light-dark(#983c30, #ffa496);
   --rank-legend: light-dark(#6e4383, #e1aef7);
 }
-/* The visitor chose with the night mode switch. */
+/* Dark is the standard, light only when the visitor chose it with the night mode switch. */
 :root:has(.site[data-theme="light"]) { color-scheme: light; }
-:root:has(.site[data-theme="dark"]) { color-scheme: dark; }
 html:has(.site) body { background: var(--surface); }
 
 /* A system font as wide as ours, shown until ours is loaded, so that no line breaks differently. */
@@ -120,10 +119,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .night:hover { color: var(--on-surface); background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
 .site .night .icon:last-child, .site[data-theme="dark"] .night .icon:first-child { display: none; }
 .site[data-theme="dark"] .night .icon:last-child { display: block; }
-@media (prefers-color-scheme: dark) {
-  .site:not([data-theme]) .night .icon:first-child { display: none; }
-  .site:not([data-theme]) .night .icon:last-child { display: block; }
-}
 
 /* Member navigation: rail on the left, bar at the bottom of a phone */
 .site .rail { position: absolute; top: 24px; bottom: 24px; left: var(--gutter); width: 208px; }
@@ -455,7 +450,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* Not unlocked yet: a pale tile with a grey drawing, by day the picture is turned to light */
 .site .gallery li:not(.unlocked) .art { filter: grayscale(1) invert(1); opacity: .45; }
 .site[data-theme="dark"] .gallery li:not(.unlocked) .art { filter: grayscale(1); opacity: .5; }
-@media (prefers-color-scheme: dark) { .site:not([data-theme="light"]) .gallery li:not(.unlocked) .art { filter: grayscale(1); opacity: .5; } }
 .site .stats .earned > li { justify-content: flex-start; align-items: center; }
 .site .earned .art { flex: none; width: 40px; height: 40px; padding: 4px; border-radius: var(--corner-s); }
 .site .gallery h4 { font-size: 17px; }
