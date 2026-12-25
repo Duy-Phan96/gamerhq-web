@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { appApiEnabled, appLoginUrl, appRefusal, createAppCode, profileChange, profileChoices, profileSummary, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
+import { appApiEnabled, appEvents, appLoginUrl, appRefusal, createAppCode, profileChange, profileChoices, profileSummary, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
 import { randomBase64Url, sealJson, sha256Base64Url } from "../lib/auth/crypto.ts";
+import { parseEvents } from "../lib/member-events.ts";
 import { appMethods, publicSiteDecision } from "../lib/public-site.ts";
 
 const secret = "s".repeat(32);
@@ -51,6 +52,19 @@ test("the app sees a name and picture, not the member's other account data", () 
   assert.deepEqual(publicUser(session.user), { name: "Example", avatarUrl: null });
   const url = publicUser({ ...session.user, globalName: null, avatar: "abc" });
   assert.deepEqual(url, { name: "example", avatarUrl: "https://cdn.discordapp.com/avatars/1/abc.png?size=256" });
+});
+
+test("the app gets events without the names of hosts and players", () => {
+  const flags = Object.fromEntries(["recurring", "official", "streamer", "public", "paused", "host", "member", "joined", "needsApplication"].map((flag) => [flag, false]));
+  const events = parseEvents({
+    available: true, reminders: true, invitations: [],
+    sessions: [{ ...flags, event: "e1", start: 1798398000, startsAt: "2026-12-27T19:00:00Z", minutes: 120, title: "Raid", players: 1, capacity: 6,
+      hosts: ["Host name"], playerNames: ["Player name"] }],
+  });
+  assert.deepEqual(events?.sessions[0].hosts, ["Host name"]);
+  const sent = appEvents(events!);
+  assert.equal(sent.sessions[0].title, "Raid");
+  assert.ok(!/hosts|playerNames|Host name|Player name/.test(JSON.stringify(sent)));
 });
 
 test("only small JSON objects are read", async () => {
