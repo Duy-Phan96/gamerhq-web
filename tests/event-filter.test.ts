@@ -30,6 +30,8 @@ test("choices name each game once, English first, and are left out when they cha
   assert.deepEqual(choicesOf(events, "language").map(({ label }) => label), ["English", "German", "Vietnamese"]);
   assert.deepEqual(choicesOf(events, "kind").map(({ value }) => value), ["official", "streamer", "community"]);
   for (const field of ["game", "language", "host", "player", "kind"] as const) assert.deepEqual(choicesOf([events[3]], field), []);
+  const sameTeam = [1, 2].map((id) => event(id, { playerNames: ["Kim", "Nova"], languages: ["en", "de"] }));
+  assert.deepEqual([choicesOf(sameTeam, "player"), choicesOf(sameTeam, "language")], [[], []]);
   assert.equal(someFull(events), true);
   assert.equal(someFull([events[0]]), false);
 });

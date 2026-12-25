@@ -34,8 +34,9 @@ const isFree = (event: Filterable) => event.capacity === null || event.players <
 
 /** What visitors can choose from. Empty when a choice would not change the list. */
 export function choicesOf(events: Filterable[], field: Field): Choice[] {
-  const found = new Set(events.flatMap((event) => valuesOf(event, field)));
-  if (found.size < 2) return [];
+  const values = events.map((event) => valuesOf(event, field));
+  const found = new Set(values.flat());
+  if ([...found].every((value) => values.every((own) => own.includes(value)))) return [];
   if (field === "kind") return KINDS.filter(({ value }) => found.has(value));
   if (field === "language") {
     return [...found].map((value) => ({ value, label: LANGUAGES[value] }))
