@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Games link to their official website instead of Steam. The filters of the games list are one bar, and an empty box shows
+  that "Co-op" is off. The filter "On Steam" is gone.
 - The event filter leaves out a field when every event has the same players or languages.
 - A click on an achievement leads to its entry in the list: from the home page to `/achievements`, from My GamerHQ to the own
   progress, from a member card to either. `/achievements` now also lists achievements that are not hidden and how to get them.

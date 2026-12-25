@@ -282,6 +282,15 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .filters .finder { margin: 0; flex: 0 1 340px; }
 .site .filters .finder + .finder { flex-basis: 220px; }
 .site .filters .picks { margin: 0; align-self: end; padding-bottom: 4px; }
+/* One bar: fields and switches share height, corner and border. The empty box shows that a switch is off. */
+.site .game-filter { padding: 20px; background: var(--surface-container-low); border-radius: var(--corner-l); }
+.site .filters .switches { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.site .switches legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+.site .switches label { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; background: var(--surface); border: 1px solid var(--outline); border-radius: var(--corner-s); cursor: pointer; }
+.site .switches label:hover { border-color: var(--on-surface); }
+.site .switches label:has(:checked) { color: var(--on-secondary-container); background: var(--secondary-container); border-color: var(--primary); }
+.site .switches label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: -2px; }
+.site .switches input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); outline: 0; cursor: pointer; }
 .site .event-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 220px)); }
 @media (max-width: 599px) { .site .event-filter { grid-template-columns: 1fr 1fr; gap: 12px; } }
 .site .event-filter select { text-overflow: ellipsis; }
@@ -569,6 +578,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .board tbody td:first-child { width: 32px; }
   .site .buttons > a { flex: 1 1 100%; }
   .site .filters .finder { flex: 1 1 100%; }
+  .site .filters .switches { flex: 1 1 100%; }
+  .site .switches label { flex: 1 1 0; }
   .site .game-head { grid-template-columns: 72px 1fr; gap: 16px; }
   .site .tonight { padding: 20px 16px; }
   .site .zone time::before { content: "\A"; white-space: pre; } /* always on its own line, so it cannot jump there while loading */

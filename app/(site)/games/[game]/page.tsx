@@ -50,7 +50,7 @@ export default async function PublicGamePage({ params }: Props) {
       </div>
       <p>{game.players} GamerHQ members play {game.name}. Meet them on our Discord, in chat or in voice.</p>
       <div className="buttons"><a className="cta" href="/join">Join us on Discord</a>
-        {link && <a className="ghost" href={link.url} target="_blank" rel="noopener noreferrer">{link.label === "Steam" ? "View on Steam" : link.label}</a>}
+        {link && <a className="ghost" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>}
       </div>
 
       <div className="stats">
