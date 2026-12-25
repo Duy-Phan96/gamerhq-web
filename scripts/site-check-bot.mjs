@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 
 const library = JSON.parse(readFileSync(new URL("../lib/game-library.json", import.meta.url), "utf8"));
+const cover = readFileSync(new URL("../app/apple-icon.png", import.meta.url));
 const games = library.map(({ name, tags }, index) => ({ id: String(index + 1), name, tags, selected: index < 4, url: "https://discord.com/channels/1/2" }));
 const at = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString();
 // Long names on purpose: they are what breaks a narrow page.
@@ -147,6 +148,7 @@ const SLOW = { "me/achievements": 700, "me/events": 400 };
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
   const server = createServer(async (request, response) => {
+    if (request.url.startsWith("/covers/")) return response.writeHead(200, { "Content-Type": "image/png" }).end(cover);
     const section = request.url.replace("/public/v1/", "");
     // The real bot needs a moment for signed-in members, and not every answer takes as long.
     if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));

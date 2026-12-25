@@ -127,12 +127,18 @@ The brand guide with logos and colours is the owner's design system
 
 ### Pictures and links of games
 
-- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows our own drawing: one per kind of game, and one of its
-  own for the games most members play. `gameHref(name, games)` is where a click on a game leads.
-- No logos, covers or characters of the games. The publishers' rules do not allow it for us (checked 2026-12-25):
-  Minecraft's guidelines forbid the logo as branding, Riot wants a written licence for logos, Blizzard allows use only for
-  non-commercial pages and can take it back, Steam's documents give other websites no permission for its pictures.
-- A new game in the bot's list shows at once. Add a line in `lib/game-info.ts` for its kinds, co-op and link.
+- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows the cover of a game, else our own drawing: one per kind
+  of game. `gameHref(name, games)` is where a click on a game leads.
+- Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
+  holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
+  in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the drawing stays.
+- **No cover without a written yes of the publisher**: League of Legends, Teamfight Tactics and Valorant (Riot), Baldur's
+  Gate 3 (Larian). A test keeps them out. Requests are the owner's.
+- IGDB is free for non-commercial use, and the covers belong to the publishers. Before GamerHQ earns money (planned from April
+  2027), check IGDB's partnership and the publishers' rules again. If a publisher objects, remove the line at once.
+- New covers: the owner runs `scripts/find-game-covers.py` with the Twitch application "GamerHQ Covers". The website itself
+  needs no access. Look at each new cover before release: a series shows the cover of its newest or best known game.
+- A new game in the bot's list shows at once. Add a line in `lib/game-info.ts` for its kinds, co-op and link, and its cover ID.
 - Links lead to the official website (owner 2026-12-25), else to the page of the studio, and to Steam only as a last resort.
   Open an address before adding it: some names belong to domain traders (`lethalcompany.com` is for sale).
 - The links are plain links without a partner code. Links that earn money need the owner's yes first, see the privacy rules.

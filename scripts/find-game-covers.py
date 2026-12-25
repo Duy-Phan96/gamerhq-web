@@ -3,7 +3,7 @@
 Run it by hand when the list of games changes: python3 find-game-covers.py
 It asks for the Client ID and the Client Secret of the owner's Twitch application. The secret is typed hidden, is sent only
 to id.twitch.tv and is not stored. The output holds nothing secret: our name, the picture ID and
-IGDB's name of the game, to check the match.
+IGDB's name of the game, to check the match before the ID goes into lib/game-covers.json.
 Riot (League of Legends, Teamfight Tactics, Valorant) and Larian (Baldur's Gate 3) forbid it without written consent,
 so these games are not in the lists.
 """
@@ -20,7 +20,7 @@ STEAM = {
     "Among Us": 945360, "Apex Legends": 1172470, "ARC Raiders": 1808500,
     "ARK: Survival Ascended": 2399830, "Arma Reforger": 1874880, "Astroneer": 361420,
     "BeamNG.drive": 284160, "Black Desert Online": 582660, "Borderlands 4": 1285190,
-    "Call of Duty": 1938090, "Civilization VII": 1295660, "Conan Exiles": 440900,
+    "Civilization VII": 1295660, "Conan Exiles": 440900,
     "Counter-Strike 2": 730, "Crimson Desert": 3321460, "Cyberpunk 2077": 1091500,
     "DayZ": 221100, "Deadlock": 1422450, "Deep Rock Galactic": 548430,
     "Delta Force": 2507950, "Destiny 2": 1085660, "Diablo IV": 2344520,
@@ -54,7 +54,11 @@ STEAM = {
     "Where Winds Meet": 3564740, "Zenless Zone Zero": 4162040, "Age of Empires": 813780,
     "Battlefield": 2807960, "EA Sports FC": 3405690, "Warhammer 40,000": 2183900,
 }
-BY_NAME = ["Fortnite", "Genshin Impact", "Hearthstone", "Honkai: Star Rail", "Hytale", "Minecraft", "osu!", "Roblox", "Rocket League", "Star Citizen", "StarCraft II", "World of Warcraft"]
+# Games without a page on Steam, and the name IGDB gives them.
+BY_NAME = {name: name for name in (
+    "Fortnite", "Genshin Impact", "Hearthstone", "Honkai: Star Rail", "Hytale", "Minecraft", "osu!", "Roblox",
+    "Rocket League", "Star Citizen", "World of Warcraft",
+)} | {"Call of Duty": "Call of Duty: Modern Warfare 4", "StarCraft II": "StarCraft II: Wings of Liberty"}
 
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
 API_URL = "https://api.igdb.com/v4"
@@ -88,8 +92,8 @@ def main():
                 found.setdefault(int(row["uid"]), (game["cover"]["image_id"], game["name"]))
         time.sleep(0.3)
     covers = {name: found[uid] for name, uid in STEAM.items() if uid in found}
-    for name in BY_NAME:
-        rows = post(f"{API_URL}/games", f'fields name,cover.image_id,total_rating_count; where name ~ "{name}" & cover != null; limit 20;', headers)
+    for name, title in BY_NAME.items():
+        rows = post(f"{API_URL}/games", f'fields name,cover.image_id,total_rating_count; where name ~ "{title}" & cover != null; limit 20;', headers)
         if rows:
             best = max(rows, key=lambda row: row.get("total_rating_count", 0))
             covers[name] = (best["cover"]["image_id"], best["name"])

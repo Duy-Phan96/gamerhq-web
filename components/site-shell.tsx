@@ -42,7 +42,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <main id="content">{children}</main>
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
-        <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names belong to their owners.</p>
+        <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names and covers belong to their publishers, who do not endorse GamerHQ.</p>
         <p className="legal-links">
           <Link href="/#play">How it works</Link>
           <Link href="/#ranks">Ranks</Link>

@@ -185,10 +185,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .tonight { padding: 24px; color: var(--on-surface); background: var(--surface-container); border-radius: var(--corner-xl); }
 .site .tonight h2 { font-size: 22px; }
 .site .tonight ol { display: grid; gap: 8px; margin: 16px 0; }
-.site .tonight li { position: relative; display: grid; grid-template-columns: 56px 1fr auto; gap: 2px 16px; padding: 14px 16px; background: var(--surface); border-radius: var(--corner-m); }
+.site .tonight li { position: relative; display: grid; grid-template-columns: 48px 1fr auto; gap: 2px 16px; padding: 14px 16px; background: var(--surface); border-radius: var(--corner-m); }
 .site .tonight li:hover { background: var(--surface-container-high); }
 .site .tonight li a::after { content: ""; position: absolute; inset: 0; }
-.site .tonight .game-picture { grid-row: 1 / span 4; width: 56px; height: 56px; border-radius: var(--corner-m); }
+.site .tonight .game-picture { grid-row: 1 / span 4; border-radius: var(--corner-s); }
 .site .tonight li p { grid-column: 2; margin: 0; font-size: 15px; }
 .site .tonight li > span { grid-area: 1 / 3 / span 2; align-self: center; text-align: right; color: var(--on-surface-variant); font-size: 14px; font-variant-numeric: tabular-nums; }
 .site .tonight dl { margin-top: 12px; }
@@ -256,7 +256,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .wall { display: flex; flex-wrap: wrap; gap: 8px; }
 .site .wall a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 16px 5px 6px; font-size: 15px; font-weight: 500; color: var(--on-surface-variant); border: 1px solid var(--outline-variant); border-radius: var(--corner-m); }
 .site .wall a:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
-.site .wall .game-picture { width: 36px; height: 36px; border-radius: var(--corner-s); }
+.site .wall .game-picture { width: 30px; border-radius: 4px; }
 .site .path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
 .site .path li { counter-increment: step; }
 .site .path li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; color: var(--on-primary-container); background: var(--primary-container); font-weight: 600; border-radius: 50%; }
@@ -296,8 +296,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days > li { margin-top: 32px; }
 .site .days h2 { margin-bottom: 12px; font-size: 18px; }
 .site .days ul > li { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 20px; align-items: center; }
-.site .days ul > li:has(> .game-picture) { grid-template-columns: 64px 56px 1fr auto; }
-.site .days .game-picture { width: 56px; height: 56px; border-radius: var(--corner-m); }
+.site .days ul > li:has(> .game-picture) { grid-template-columns: 64px 48px 1fr auto; }
+.site .days .game-picture { border-radius: var(--corner-s); }
 .site .days time { font-size: 20px; font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
 .site .days .streamer time { color: var(--tertiary); }
 .site .days ul p { margin: 2px 0 0; font-size: 15px; }
@@ -352,7 +352,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .picks label:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
 .site .picks input { flex: none; appearance: none; width: 0; height: 18px; margin: 0; outline: 0; cursor: pointer; }
 .site .picks :checked { width: 18px; margin: 0 8px 0 -4px; background: currentColor; clip-path: polygon(8% 52%, 18% 42%, 38% 62%, 82% 18%, 92% 28%, 38% 82%); }
-.site .game-picture { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--corner-m); }
+/* As high as a cover. */
+.site .game-picture { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--corner-m); }
+.site .game-picture svg { display: block; width: 100%; }
+.site .game-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .site .shelf-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
 .site .shelf-games > li { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; padding: 12px; background: var(--surface-container-low); border-radius: var(--corner-l); }
 .site .shelf-games h2 { font-size: 18px; letter-spacing: 0; overflow-wrap: anywhere; }
@@ -471,7 +474,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .chosen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 28px 0 12px; }
 .site .chosen a { display: flex; flex-direction: column; height: 100%; padding: 12px 12px 18px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
 .site .chosen a:hover { background: var(--surface-container-high); }
-.site .chosen .game-picture { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--corner-l); }
+.site .chosen .game-picture { border-radius: var(--corner-l); }
 .site .chosen strong { margin: 14px 6px 0; font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .site .chosen span { margin: 2px 6px 0; color: var(--on-surface-variant); font-size: 15px; }
 .site .totals { grid-column: 1 / -1; }
@@ -614,7 +617,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (max-width: 600px) {
   .site .days ul > li { grid-template-columns: 56px 1fr; gap: 4px 12px; padding: 16px; }
   .site .days ul > li:has(> .game-picture) { grid-template-columns: 56px 48px 1fr; }
-  .site .days .game-picture { width: 48px; height: 48px; align-self: start; }
+  .site .days .game-picture { align-self: start; }
   .site .days ul > li:has(> .game-picture) > span { grid-column: 3; }
   .site .days time { align-self: start; font-size: 18px; }
   .site .days ul > li > span { grid-column: 2; }
@@ -629,7 +632,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .game-head { grid-template-columns: 72px 1fr; gap: 16px; }
   .site .tonight { padding: 20px 16px; }
   .site .zone time::before { content: "\A"; white-space: pre; } /* always on its own line, so it cannot jump there while loading */
-  .site .tonight li { grid-template-columns: 56px 1fr; }
+  .site .tonight li { grid-template-columns: 48px 1fr; }
   .site .tonight li > span { grid-area: auto / 2; text-align: left; }
 }
 @media (max-width: 460px) {
