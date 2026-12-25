@@ -146,7 +146,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
               Show me on the public leaderboard
             </label>
           </div>
-          <p>Everyone on the internet can then see your server name, rank, level and total XP. You can hide yourself here at any time.</p>
+          <p>Everyone on the internet can then see your server name, rank and level. You can hide yourself here at any time. If you are under 16, a parent must agree first.</p>
         </section>
       </fieldset>
       <div className="savebar" data-open={count > 0 || status.kind !== "idle"} data-saving={saving}>

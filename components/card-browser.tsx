@@ -68,7 +68,20 @@ export function CardBrowser({ list, game = "" }: { list: CardList; game?: string
 
 const PROBLEM = "We could not confirm this change. Reload the page to see the current state.";
 
-export function CardVisibility({ visible: initial }: { visible: boolean }) {
+const CARD_TEXTS = {
+  visible: "Members who are signed in can see your card here, with your rank, level and achievements. Hiding it also takes you off the leaderboard.",
+  hidden: "Your card is hidden on the website. It stays in #membercards in our Discord.",
+  hide: "Hide my card", show: "Show my card",
+};
+const NAME_TEXTS = {
+  visible: "Members who are signed in can see you here. Hiding also hides your member card on the website and takes you off the public list.",
+  hidden: "You are not on this list, and your member card is hidden on the website.",
+  hide: "Hide me", show: "Show me",
+};
+
+/** One choice for both pages: a hidden card also means no entry on the leaderboard. */
+export function CardVisibility({ visible: initial, on = "members" }: { visible: boolean; on?: "members" | "leaderboard" }) {
+  const texts = on === "members" ? CARD_TEXTS : NAME_TEXTS;
   const router = useRouter();
   const [visible, setVisible] = useState(initial);
   const [state, setState] = useState<"idle" | "saving" | "problem">("idle");
@@ -86,11 +99,10 @@ export function CardVisibility({ visible: initial }: { visible: boolean }) {
     <div className="own-card">
       <p role="status">
         {state === "problem" ? PROBLEM
-          : visible ? "Members who are signed in can see your card here, with your rank, level and achievements."
-            : "Your card is hidden on the website. It stays in #membercards in our Discord."}
+          : visible ? texts.visible : texts.hidden}
       </p>
       <button type="button" disabled={state === "saving"} onClick={toggle}>
-        {state === "saving" ? "Saving…" : visible ? "Hide my card" : "Show my card"}
+        {state === "saving" ? "Saving…" : visible ? texts.hide : texts.show}
       </button>
     </div>
   );
