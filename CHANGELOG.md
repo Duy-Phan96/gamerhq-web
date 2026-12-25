@@ -11,6 +11,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
+- The list of games has filters (kind, co-op, on Steam), a drawing for every game and a link to Steam or to the official
+  website. A link can open the list with one game (`/games?q=Valheim`).
+- New public pages for the most played games (`/games/<game>`): how many members play it, what else they play, the next
+  events and how to find a group. Only from 10 members on and without names, once the bot returns the numbers.
 - A shared `gamerhq.app/join` shows the GamerHQ picture and text instead of Discord's preview; people still go straight to Discord.
 - Search results say what a page is about: clearer titles and descriptions for the home page, games, events and `/vote`,
   and the home page tells search engines the name and logo of the website.

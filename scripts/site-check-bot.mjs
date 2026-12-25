@@ -31,7 +31,10 @@ achievements.push(...pictures.map((name, i) => ({
 })));
 
 const ANSWERS = {
-  games: { games: library },
+  games: { games: library.map((game, i) => i > 3 ? game : {
+    ...game, players: 40 - i * 12, platforms: [{ name: "PC", players: 20 }, { name: "Xbox", players: 2 }],
+    alsoPlay: library.slice(0, 6).filter(({ name }) => name !== game.name).map(({ name }, n) => ({ name, players: 9 - n })),
+  }) },
   events: { available: true, events },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
   news: { news: Array.from({ length: 4 }, (_, i) => ({
