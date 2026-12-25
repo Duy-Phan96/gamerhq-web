@@ -290,6 +290,36 @@ const ART: Record<Picture, ReactNode> = {
       <path d="M43 54h4v4h-4ZM49 54h4v4h-4ZM43 60h4v4h-4ZM49 60h4v4h-4Z" fill={Y} />
     </>
   ),
+  "human-calculator": (
+    <>
+      <rect x={26} y={16} width={44} height={64} rx={8} fill={B} />
+      <rect x={33} y={23} width={30} height={14} rx={3} fill={W} />
+      <path d="M38 47h.1M48 47h.1M38 58h.1M48 58h.1M38 69h.1M48 69h.1" {...line(W, 8)} />
+      <path d="M59 47h.1" {...line(ORANGE, 8)} />
+      <path d="M59 58v11" {...line(Y, 8)} />
+    </>
+  ),
+  "monster-hunter": (
+    <>
+      <path d="M28 34 22 14l18 12M68 34l6-20-18 12" fill={W} />
+      <path d="M20 78V48a28 28 0 0 1 56 0v30l-9-7-9 7-10-7-10 7-9-7Z" fill={LEAF} />
+      <circle cx={38} cy={46} r={7} fill={W} /><circle cx={58} cy={46} r={7} fill={W} />
+      <circle cx={39} cy={47} r={3} fill={N} /><circle cx={57} cy={47} r={3} fill={N} />
+      <path d="M36 59h24l-4 7-4-7-4 7-4-7-4 7Z" fill={W} />
+    </>
+  ),
+  "the-last-word": (
+    <>
+      <g transform="rotate(45 48 48)">
+        <path d="M48 8l7 10v40H41V18Z" fill={C} />
+        <path d="M48 8l7 10v40h-7Z" fill={W} />
+        <path d="M33 58h30v7H33Z" fill={Y} />
+        <path d="M44 65h8v14h-8Z" fill={ORANGE} />
+        <circle cx={48} cy={82} r={5} fill={Y} />
+      </g>
+      <path d="M22 24l8 8M18 42h10M42 18v10" {...line(PINK)} />
+    </>
+  ),
 };
 
 /** Decoration next to the name, so screen readers skip it. */
