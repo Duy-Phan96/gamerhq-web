@@ -1,20 +1,9 @@
 /**
  * Public copy that mirrors the GamerHQ bot. Sources in Duy-Phan96/GamerHQ:
- * ranks: services/progression_structure.py (RANKS, first level of each rank)
+ * ranks and XP: see lib/ranks.ts
  * dailies: services/progression_dailies.py (TASKS)
  * games: data/games_seed.json (a selection; the live library follows with the API)
  */
-export const ranks = [
-  { name: "Bronze", level: 1, color: "var(--rank-bronze)" },
-  { name: "Silver", level: 5, color: "var(--rank-silver)" },
-  { name: "Gold", level: 10, color: "var(--rank-gold)" },
-  { name: "Platinum", level: 20, color: "var(--rank-platinum)" },
-  { name: "Diamond", level: 35, color: "var(--rank-diamond)" },
-  { name: "Master", level: 50, color: "var(--rank-master)" },
-  { name: "Grandmaster", level: 75, color: "var(--rank-grandmaster)" },
-  { name: "Legend", level: 100, color: "var(--rank-legend)" },
-] as const;
-
 export const dailies = [
   "React to a post",
   "Write 10 messages",

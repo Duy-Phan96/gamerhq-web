@@ -6,7 +6,9 @@ import { MemberRefusal, SignIn, SignOut } from "../../../../components/member-ar
 import { MemberTabs } from "../../../../components/member-tabs";
 import { EarnedList, Gallery, Standing, XpSources } from "../../../../components/progress-view";
 import { Waiting } from "../../../../components/skeleton";
+import { RankLadder } from "../../../../components/rank-ladder";
 import { DailyTasks, RecentXp } from "../../../../components/xp-details";
+import { XpWays } from "../../../../components/xp-ways";
 import { getSession } from "../../../../lib/auth/session";
 import { pageNumber } from "../../../../lib/member-dailies";
 import { getCollection, getDailies, getLegends, getXpHistory } from "../../../../lib/member-profile";
@@ -61,6 +63,13 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
             <Suspense fallback={<Waiting />}><Dailies of={dailies} /></Suspense>
             <XpSources progress={result.progress} />
           </div>
+          <section className="climb">
+            <h2>How to climb</h2>
+            <XpWays />
+            <h2>All ranks</h2>
+            <p>Choose a rank to see its steps and what you get.</p>
+            <RankLadder own={{ rank: result.progress.rank, totalXp: result.progress.totalXp }} />
+          </section>
           <Suspense fallback={<div className="dash"><Waiting blocks={4} /></div>}><Achievements of={collection} progress={result.progress} /></Suspense>
           <Suspense><History of={history} /></Suspense>
         </>

@@ -333,6 +333,25 @@ async function checkGames(context, origin) {
   await page.close();
 }
 
+/** Choosing a rank shows its steps, and a member sees the own place first. */
+async function checkRanks(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/`);
+    await page.getByRole("radio", { name: /Platinum/ }).click();
+    await page.locator(".rank-details", { hasText: "Platinum II" }).waitFor();
+    await page.keyboard.press("ArrowRight");
+    await page.locator(".rank-details", { hasText: "Diamond II" }).waitFor();
+    await page.goto(`${origin}/me/progress`);
+    await page.locator(".rank-details [aria-current]", { hasText: "Gold III" }).waitFor();
+    await page.getByRole("radio", { name: /Platinum/ }).click();
+    await page.getByText("3,205 XP to go.").waitFor();
+  } catch (error) {
+    report("ranks", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -382,6 +401,7 @@ try {
     await checkApplication(context, site.origin);
     for (const path of ["/calendar", "/me/events"]) await checkEventFilter(context, site.origin, path);
     await checkHistory(context, site.origin);
+    await checkRanks(context, site.origin);
     await checkStreamerCard(context, site.origin);
     await checkGames(context, site.origin);
     await checkAchievementLinks(context, site.origin);

@@ -53,8 +53,8 @@ const ANSWERS = {
   },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
-    member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
-    sources: [{ label: "🎙️ Voice", xp: 5000 }, { label: "💬 Messages", xp: 4200 }], achievements: [{ name: "First steps", times: 1 }],
+    member: true, level: 13, totalXp: 2970, levelXp: 120, levelXpNeeded: 400, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 15 },
+    sources: [{ label: "🎙️ Voice", xp: 1800 }, { label: "💬 Messages", xp: 1170 }], achievements: [{ name: "First steps", times: 1 }],
   },
   "me/profile": {
     name: NAMES[1], leaderboard: true, games,
