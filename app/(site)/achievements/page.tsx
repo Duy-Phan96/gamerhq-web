@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { AchievementArt } from "../../../components/achievement-art";
 import { GoToEntry } from "../../../components/go-to-entry";
 import { getDiscoveries, type Discoveries, type OpenAchievement } from "../../../lib/achievement-discoveries";
-import { anchorOf, shareText } from "../../../lib/member-achievements";
+import { anchorOf, rarityText, shareText } from "../../../lib/member-achievements";
 import { memberEditEnabled } from "../../../lib/public-site";
 import { showcase } from "../../../lib/site-content";
 
@@ -22,7 +22,7 @@ function Entries({ achievements }: { achievements: OpenAchievement[] }) {
           <h4>{name}</h4>
           <p>{description}</p>
           {(xp || percent !== undefined) && (
-            <p className="rarity">{[xp && `${xp} XP`, percent !== undefined && `${shareText(percent)} of members have it`].filter(Boolean).join(" · ")}</p>
+            <p className="rarity">{[xp && `${xp} XP`, percent !== undefined && rarityText(percent)].filter(Boolean).join(" · ")}</p>
           )}
         </li>
       ))}
