@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Achievement, Collection } from "../lib/member-achievements";
-import { anchorOf, closestFirst, shareText, stepsOf } from "../lib/member-achievements";
+import { anchorOf, closestFirst, rarityText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
 import { AchievementArt } from "./achievement-art";
 import { rankOf } from "../lib/ranks";
@@ -99,7 +99,7 @@ export function Gallery({ collection }: { collection: Collection }) {
                 <h4>{item.name}</h4>
                 {item.description && <p>{item.description}</p>}
                 <State item={item} />
-                {item.percent !== undefined && <p className="rarity">{shareText(item.percent)} of members have it</p>}
+                {item.percent !== undefined && <p className="rarity">{rarityText(item.percent)}</p>}
               </li>
             ))}
           </ul>
