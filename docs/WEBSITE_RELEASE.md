@@ -31,10 +31,14 @@ Staging and Production. The owner can start them at any time too. The rules:
 The server accepts only the version for Production that is running on Staging. If `main`
 moved on in between, start again with step 2.
 
+Staging can also test a branch before it is merged: choose that branch instead of `main` in step 2. It needs
+green *Web checks* on its newest commit. Afterwards deploy `main` to Staging again. Production takes only `main`,
+and only when Staging runs that same commit.
+
 `status` only looks. `rollback` starts the previous version of that target. Starting the
 run is the approval: no push, merge or schedule releases anything.
 
-A deploy needs green *Web checks* on the current `main`, builds that exact commit, tests
+A deploy needs green *Web checks* on the commit, builds exactly that one, tests
 the image and sends it to the server. If the new version is not healthy there, the
 previous one runs again. The first Production deploy does not make the site public; that
 is a separate step on the server.
