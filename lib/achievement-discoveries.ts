@@ -3,7 +3,6 @@ import { percentOf } from "./member-achievements.ts";
 import { apiLoader, cached } from "./public-data.ts";
 
 export type Discovery = { name: string; xp: number; percent: number };
-/** Not hidden, so its description says how to get it. */
 /** The bot's category for thanks. It has the name of the command here, like in the Discord list. */
 const THANKS = "Appreciation";
 export type OpenGroup = { title: string; honor: boolean; achievements: OpenAchievement[] };
@@ -16,6 +15,7 @@ export function groupsOf(achievements: OpenAchievement[]): OpenGroup[] {
   }).sort((a, b) => Number(a.honor) - Number(b.honor));
 }
 
+/** Not hidden, so its description says how to get it. */
 export type OpenAchievement = { name: string; description: string; category: string; xp?: number; percent?: number };
 export type Discoveries = { total: number; hidden: number; discovered: number; discoveries: Discovery[]; achievements: OpenAchievement[] };
 

@@ -74,6 +74,25 @@ test("a failed refresh keeps the last good answer for an hour", async () => {
   assert.equal(await read(), null);
 });
 
+test("a visitor does not wait for a refresh, except where a withdrawal counts", async () => {
+  let now = 0;
+  let answer = Promise.resolve("first");
+  const events = cached(() => answer, () => now);
+  const consent = cached(() => answer, () => now, 300_000);
+  assert.deepEqual([await events(), await consent()], ["first", "first"]);
+  let finish: (value: string) => void = () => {};
+  answer = new Promise((resolve) => { finish = resolve; });
+  now = 61_000;
+  assert.equal(await events(), "first", "shown at once");
+  const waiting = consent();
+  finish("second");
+  assert.equal(await waiting, "second");
+  assert.equal(await events(), "second", "the next visitor gets the new answer");
+  answer = Promise.resolve("third");
+  now += 600_000;
+  assert.equal(await events(), "third", "an old answer is not shown");
+});
+
 test("events are grouped by the visitor's own day", () => {
   const late = event("2027-01-08T23:30:00Z");
   const now = Date.parse("2027-01-08T12:00:00Z");

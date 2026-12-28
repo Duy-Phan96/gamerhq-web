@@ -23,6 +23,8 @@ const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
 /** Short, so someone who withdraws disappears even while the bot is unreachable. */
 const CONSENT_STALE_MS = 5 * 60_000;
+/** An answer younger than this is shown at once and refreshed for the next visitor. */
+const AT_ONCE_MS = 10 * 60_000;
 const TIMEOUT_MS = 4_000;
 
 type Settings = { url?: string; secret?: string };
@@ -117,7 +119,8 @@ export function apiLoader({ url, secret }: Settings): Loader | null {
 
 /**
  * Keeps one answer per source. A failed refresh keeps the last good answer for up
- * to an hour by default, so a bot restart does not empty the website.
+ * to an hour by default, so a bot restart does not empty the website. A visitor waits
+ * for the bot only for a first or an old answer, and always where a withdrawal counts.
  */
 export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now, staleMs = STALE_MS) {
   let value: T | null = null;
@@ -130,7 +133,7 @@ export function cached<T>(load: () => Promise<T | null>, now: () => number = Dat
         .then((next) => { value = next; loadedAt = now(); })
         .catch(() => { console.warn("Live data for the public pages is unavailable."); })
         .finally(() => { checkedAt = now(); pending = null; });
-      await pending;
+      if (staleMs <= CONSENT_STALE_MS || value === null || now() - loadedAt >= AT_ONCE_MS) await pending;
     }
     return now() - loadedAt < staleMs ? value : null;
   };
