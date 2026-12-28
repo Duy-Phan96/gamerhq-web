@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AchievementArt } from "../../../components/achievement-art";
 import { GoToEntry } from "../../../components/go-to-entry";
-import { getDiscoveries, type Discoveries, type OpenAchievement } from "../../../lib/achievement-discoveries";
+import { getDiscoveries, groupsOf, type Discoveries, type OpenAchievement } from "../../../lib/achievement-discoveries";
 import { anchorOf, rarityText, shareText } from "../../../lib/member-achievements";
 import { memberEditEnabled } from "../../../lib/public-site";
 import { showcase } from "../../../lib/site-content";
@@ -30,15 +30,16 @@ function Entries({ achievements }: { achievements: OpenAchievement[] }) {
   );
 }
 
-/** Grouped like the member's own list, once the bot sends all of them. */
+/** Grouped, once the bot sends all of them. */
 function OpenList({ achievements }: { achievements: OpenAchievement[] }) {
   return (
     <div className="gallery">
       <h2>How to get them</h2>
-      {[...new Set(achievements.map((item) => item.category))].sort().map((category) => (
-        <section key={category}>
-          <h3>{category}</h3>
-          <Entries achievements={achievements.filter((item) => item.category === category)} />
+      {groupsOf(achievements).map(({ title, honor, achievements: items }) => (
+        <section key={title}>
+          <h3>{title}</h3>
+          {honor && <p>For the honor. These give no XP.</p>}
+          <Entries achievements={items} />
         </section>
       ))}
     </div>
