@@ -22,7 +22,7 @@ const STATUS: Record<string, number> = {
   sign_in_required: 401, not_a_member: 403, rules_first: 403, timed_out: 403,
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
-  not_streamer: 403, missing: 400, link: 400,
+  not_streamer: 403, missing: 400, link: 400, gone: 404,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;

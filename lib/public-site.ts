@@ -31,6 +31,7 @@ const APP_PATHS = new Map([
   ["/api/app/v1/me/achievements", ["GET", "HEAD"]],
   ["/api/app/v1/me/legends", ["GET", "HEAD"]],
   ["/api/app/v1/me/events", ["GET", "HEAD", "PUT"]],
+  ["/api/app/v1/me/members", ["GET", "HEAD"]],
   ["/api/app/v1/events", ["GET", "HEAD"]],
   ["/api/app/v1/streamers", ["GET", "HEAD"]],
   ["/api/app/v1/news", ["GET", "HEAD"]],
@@ -38,8 +39,10 @@ const APP_PATHS = new Map([
   ["/api/auth/discord/callback", ["GET", "HEAD"]],
 ]);
 
+const APP_CARD_PATH = /^\/api\/app\/v1\/me\/members\/\d{1,20}$/;
+
 /** The methods an app route accepts, or undefined for any other path. */
-export const appMethods = (pathname: string) => APP_PATHS.get(pathname);
+export const appMethods = (pathname: string) => APP_PATHS.get(pathname) ?? (APP_CARD_PATH.test(pathname) ? ["GET", "HEAD"] : undefined);
 
 /** Signed-in members can change their own profile, join events and send requests. Needs the sign-in; off unless exactly "true". */
 export function memberEditEnabled(environment: Record<string, string | undefined>): boolean {
