@@ -68,6 +68,8 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/achievements` | The bot's `/public/v1/me/achievements` without `kind` and `unlockedAt` |
 | `GET /api/app/v1/me/leaderboard` | The bot's `/public/v1/me/leaderboard`: the 100 members with the most XP, the member's own `place`, and `visible`. Who hid is not listed; for them `visible` is `false` and `place` is `null`. Members with the same XP share a place. Hiding is done on `gamerhq.app/leaderboard` |
 | `GET /api/app/v1/me/legends` | The bot's `/public/v1/me/legends`: the Top 100 Legends and the member's own `level` and `place`. `name` is `null` for a member who hid their card |
+| `GET /api/app/v1/me/members` | The bot's `/public/v1/me/members`: `{"visible", "own", "games", "cards"}`. Cards that members hid are left out |
+| `GET /api/app/v1/me/members/{id}` | One card as in `/public/v1/me/members/{id}`. `since` is always the first day of the month of joining, in UTC: the privacy page names only the month. `404 gone` if the member hid the card or left |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member, without `hosts` and `playerNames`: the privacy page does not cover these names in the app yet |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
 
@@ -75,4 +77,4 @@ The bot decides every change and names the reason of a refusal as `code`, for ex
 `409 full`; see `docs/public-api.md` in the GamerHQ repository.
 
 Errors use `{"code", "message"}`: `400 invalid_challenge`, `400 invalid_code`,
-`401 sign_in_required`, `404 not_found`, `503 unavailable`.
+`401 sign_in_required`, `404 not_found`, `404 gone`, `503 unavailable`.

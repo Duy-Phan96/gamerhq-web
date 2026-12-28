@@ -1,6 +1,7 @@
 /** Server-only: what the GamerHQ mobile app needs from this server. See docs/app-api.md. */
 import { safeEqual, sealJson, sha256Base64Url, unsealJson } from "./auth/crypto.ts";
 import type { DiscordUser } from "./auth/session";
+import type { Card } from "./member-cards.ts";
 import type { MemberEvents } from "./member-events.ts";
 import { refusalStatus } from "./member-profile.ts";
 import type { Profile } from "./profile-changes.ts";
@@ -67,6 +68,11 @@ export function appEvents(events: MemberEvents) {
   const sessions = events.sessions.map((session) =>
     Object.fromEntries(Object.entries(session).filter(([field]) => field !== "hosts" && field !== "playerNames")));
   return { ...events, sessions };
+}
+
+/** The privacy page names only the month of joining, so the exact day and time stay here. */
+export function appCard(card: Card): Card {
+  return { ...card, since: `${new Date(card.since).toISOString().slice(0, 7)}-01T00:00:00Z` };
 }
 
 /** What a member can change in the app, with everything they can pick from. */

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { appApiEnabled, appEvents, appLoginUrl, appRefusal, createAppCode, profileChange, profileChoices, profileSummary, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
+import { appApiEnabled, appCard, appEvents, appLoginUrl, appRefusal, createAppCode, profileChange, profileChoices, profileSummary, publicUser, readAppSession, readBody, redeemAppCode, validChallenge } from "../lib/app-api.ts";
 import { randomBase64Url, sealJson, sha256Base64Url } from "../lib/auth/crypto.ts";
 import { parseEvents } from "../lib/member-events.ts";
 import { appMethods, publicSiteDecision } from "../lib/public-site.ts";
@@ -67,6 +67,14 @@ test("the app gets events without the names of hosts and players", () => {
   assert.ok(!/hosts|playerNames|Host name|Player name/.test(JSON.stringify(sent)));
 });
 
+test("a member card in the app names only the month of joining", () => {
+  const card = {
+    id: "7001", name: "Nova", rank: null, games: [], platforms: [], lookingFor: "", now: null, about: "", interests: "",
+    since: "2026-12-17T18:42:05Z", level: 7, achievements: [], url: "https://discord.com/channels/1/2/7001",
+  };
+  assert.deepEqual(appCard(card), { ...card, since: "2026-12-01T00:00:00Z" });
+});
+
 test("only small JSON objects are read", async () => {
   const post = (body: string, length = String(body.length)) =>
     readBody(new Request("http://web/", { method: "POST", body, headers: { "content-length": length } }));
@@ -95,13 +103,14 @@ test("the app routes exist only while they are switched on", () => {
 
 test("only the member's events and profile accept a change", () => {
   const allows = (method: string, path: string) => publicSiteDecision(method, path, false, false, true) === "allow";
-  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/leaderboard", "/api/app/v1/me/legends", "/api/app/v1/me/events", "/api/app/v1/streamers", "/api/app/v1/news"]) {
+  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/leaderboard", "/api/app/v1/me/legends", "/api/app/v1/me/members", "/api/app/v1/me/members/7001", "/api/app/v1/me/events", "/api/app/v1/streamers", "/api/app/v1/news"]) {
     assert.ok(allows("GET", path));
     assert.equal(allows("PUT", path), ["/me/events", "/me/profile"].some((end) => path.endsWith(end)));
     assert.equal(allows("POST", path), false);
     assert.equal(publicSiteDecision("GET", path, true, true), "not-found");
   }
   assert.deepEqual(appMethods("/api/app/v1/token"), ["POST"]);
+  for (const id of ["x", "7001/x", "../profile", "1".repeat(21), ""]) assert.equal(allows("GET", `/api/app/v1/me/members/${id}`), false);
 });
 
 test("a refusal keeps the bot's reason and hides everything else", async () => {
@@ -111,7 +120,8 @@ test("a refusal keeps the bot's reason and hides everything else", async () => {
   };
   assert.deepEqual(await answer("full"), [409, "full"]);
   assert.deepEqual(await answer("sign_in_required"), [401, "sign_in_required"]);
-  assert.deepEqual(await answer("gone"), [503, "unavailable"]);
+  assert.deepEqual(await answer("gone"), [404, "gone"]);
+  assert.deepEqual(await answer("something_new"), [503, "unavailable"]);
 });
 
 const text = (value: string) => ({ value, limit: 100 });
