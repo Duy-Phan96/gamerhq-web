@@ -51,13 +51,17 @@ export default async function PrivacyPage() {
           </ul>
 
           <h2>Member cards</h2>
-          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members, here and in our app, the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
+          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members, here and in our app, the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends and takes you off the leaderboard.</p>
         </>
       )}
 
-      <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
-      <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
+      <h2>Leaderboard</h2>
+      <p>Members who sign in here or in our app see the 100 members of our Discord server with the most XP: place, server name, rank and level. Everyone else, including search engines, sees only members who switched that on themselves.</p>
+      <p>We have a legitimate interest in a shared ranking that makes taking part more fun (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: sign in and press “Hide me” on the leaderboard of this website, or write to us. You are then no longer on the list, here and in our app. This also hides your member card in both.</p>
+      <p>You appear on the public page only with your consent (Art. 6(1)(a) GDPR). If you are under 16, a parent must agree first. You can withdraw your consent at any time in your profile or in Discord under My Progression. Your entry then disappears within a few minutes. It is also removed when you leave the server.</p>
+
+      <h2>Streamer cards</h2>
+      <p>A streamer card is public only after the streamer switched it on. It shows their server name, stream link, games, languages, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR). You can withdraw it at any time in the same place. The card disappears within a few minutes, and also when you leave the server.</p>
 
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>

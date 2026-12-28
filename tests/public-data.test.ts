@@ -28,8 +28,8 @@ test("only known, valid fields are used", () => {
 });
 
 test("the leaderboard keeps only valid entries and expires early", async () => {
-  const entry = { name: "Example", rank: "Gold III", level: 13, totalXp: 9200 };
-  assert.deepEqual(parseLeaderboard({ entries: [{ ...entry, id: "1" }, { name: "x" }, null] }), [entry]);
+  const entry = { place: 1, name: "Example", rank: "Gold III", level: 13, isMe: false };
+  assert.deepEqual(parseLeaderboard({ entries: [{ ...entry, id: "1", totalXp: 9200 }, { ...entry, name: null }, { name: "x" }, null] }), [entry]);
   assert.deepEqual(parseLeaderboard({ entries: [] }), []);
   assert.equal(parseLeaderboard({}), null);
   let now = 0;
