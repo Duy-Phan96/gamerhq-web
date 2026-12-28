@@ -11,6 +11,7 @@ const PICTURES = [
   "party-starter", "squad-goals", "event-legend", "host-legend", "chatterbox", "collector",
   "night-owl", "early-bird", "leet-timing", "blaze-it", "marathon", "hello-anyone",
   "happy-new-year", "merry-christmas", "spooky-season", "easter-egg", "gamerhq-legend",
+  "human-calculator", "monster-hunter", "the-last-word",
 ] as const;
 export type Picture = (typeof PICTURES)[number] | "trophy";
 

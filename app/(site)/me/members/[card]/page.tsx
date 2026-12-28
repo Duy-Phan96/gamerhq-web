@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../../components/member-area";
+import { MemberRefusal, SignIn, SignOut } from "../../../../../components/member-area";
+import { MemberTabs } from "../../../../../components/member-tabs";
 import { AchievementNames } from "../../../../../components/progress-view";
 import { getSession } from "../../../../../lib/auth/session";
+import { getDiscoveries } from "../../../../../lib/achievement-discoveries";
+import { ownEntry, publicEntry } from "../../../../../lib/member-achievements";
 import type { Card } from "../../../../../lib/member-cards";
 import { getMemberCard } from "../../../../../lib/member-profile";
 import { memberEditEnabled } from "../../../../../lib/public-site";
@@ -12,10 +15,11 @@ export const metadata = { title: "Member card", robots: { index: false } };
 
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
-function Details({ card }: { card: Card }) {
+function Details({ card, found }: { card: Card; found: Set<string> }) {
   const rows = [
-    ["About me", card.about], ["Looking for", card.lookingFor], ["Games", card.games.join(", ")],
-    ["Platforms", card.platforms.join(", ")], ["Interests", card.interests], ["Member since", month.format(new Date(card.since))],
+    // The order of the card in Discord.
+    ["About me", card.about], ["Games", card.games.join(", ")], ["Platforms", card.platforms.join(", ")],
+    ["Interests", card.interests], ["Looking for", card.lookingFor], ["Member since", month.format(new Date(card.since))],
   ].filter(([, value]) => value.trim());
   return (
     <>
@@ -30,7 +34,7 @@ function Details({ card }: { card: Card }) {
         <section>
           <h2>Achievements</h2>
           {card.achievements.length ? (
-            <AchievementNames achievements={card.achievements} />
+            <AchievementNames achievements={card.achievements} entryOf={(name) => (found.has(name) ? publicEntry(name) : ownEntry(name))} />
           ) : <p>{card.level === null ? "Not available right now." : "None yet."}</p>}
         </section>
       </div>
@@ -44,7 +48,9 @@ export default async function MemberCardPage({ params }: { params: Promise<{ car
   if (!memberEditEnabled(process.env)) notFound();
   const session = await getSession();
   if (!session) return <SignIn />;
-  const result = await getMemberCard((await params).card, session.discord.accessToken);
+  const [result, hidden] = await Promise.all([getMemberCard((await params).card, session.discord.accessToken), getDiscoveries()]);
+  // The own list names a hidden achievement only once the visitor has it; the public one names every one that was found.
+  const found = new Set(hidden?.discoveries.map(({ name }) => name));
   if (result.state === "refused" && result.code === "sign_in_required") {
     return <SignIn message="Your sign-in has ended. Please sign in again." />;
   }
@@ -52,7 +58,7 @@ export default async function MemberCardPage({ params }: { params: Promise<{ car
     <section className="page">
       <MemberTabs current="members" />
       <p className="back"><Link className="textlink" href="/me/members" prefetch={false}>All members</Link></p>
-      {result.state === "ok" ? <Details card={result.card} /> : <MemberRefusal code={result.code} />}
+      {result.state === "ok" ? <Details card={result.card} found={found} /> : <MemberRefusal code={result.code} />}
       <SignOut />
     </section>
   );

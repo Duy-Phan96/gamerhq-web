@@ -51,11 +51,11 @@ export function CardBrowser({ list, game = "" }: { list: CardList; game?: string
             <p>{[card.rank, card.id === list.own && "This is you"].filter(Boolean).join(" · ") || "No rank yet"}</p>
             {card.now && <p className="now">Looking for players in {card.now.game}</p>}
             <dl>
-              {card.lookingFor && <div><dt>Looking for</dt><dd>{card.lookingFor}</dd></div>}
               {card.games.length > 0 && (
                 <div><dt>Games</dt><dd>{card.games.slice(0, MAX_GAMES).join(", ")}{card.games.length > MAX_GAMES && ` and ${card.games.length - MAX_GAMES} more`}</dd></div>
               )}
               {card.platforms.length > 0 && <div><dt>Platforms</dt><dd>{card.platforms.join(", ")}</dd></div>}
+              {card.lookingFor && <div><dt>Looking for</dt><dd>{card.lookingFor}</dd></div>}
             </dl>
           </li>
         ))}
@@ -74,7 +74,7 @@ const CARD_TEXTS = {
   hide: "Hide my card", show: "Show my card",
 };
 const NAME_TEXTS = {
-  visible: "Members who are signed in can see you here. Hiding also hides your member card on the website and takes you off the public list.",
+  visible: "Members who are signed in can see you here and in our app. Hiding also hides your member card on the website and takes you off the public list.",
   hidden: "You are not on this list, and your member card is hidden on the website.",
   hide: "Hide me", show: "Show me",
 };
@@ -134,7 +134,7 @@ export function LookingNow({ list }: { list: CardList }) {
 
   if (!list.own || !list.visible) return null;
   if (!list.games.length) {
-    return <p>Pick your games in <Link className="textlink" href="/me/profile" prefetch={false}>your profile</Link>, then you can look for players here.</p>;
+    return <p><Link className="textlink" href="/me/games" prefetch={false}>Pick your games</Link>, then you can look for players here.</p>;
   }
   return (
     <form className="looking" onSubmit={(event) => { event.preventDefault(); void send(now ? { game: null, hours: null } : { game, hours }); }}>

@@ -10,11 +10,38 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- `/achievements` shows the achievements for thanks last, in the group "Say Thanks", with the note that they give no XP.
+- An achievement that no member has says "Nobody has it yet" instead of "0% of members have it".
+- The website is dark for everyone who has not chosen light with the night mode switch. Before, it followed the device.
+- Games show their real covers on the home page, in the games list, on game pages and on events. Our server fetches them from
+  IGDB. Games whose publishers want a written yes first keep our own drawing.
+- Games link to their official website instead of Steam. The filters of the games list are one bar, and an empty box shows
+  that "Co-op" is off. The filter "On Steam" is gone.
+- The event filter leaves out a field when every event has the same players or languages.
+- A click on an achievement leads to its entry in the list: from the home page to `/achievements`, from My GamerHQ to the own
+  progress, from a member card to either. `/achievements` now also lists achievements that are not hidden and how to get them.
+- The event calendar and the events of the member area can be filtered by game, spoken language, kind and free places, in the member area also by host and player.
+- The home page and My progress show first what earns XP and how much, then the ranks. Every rank has its own badge and can
+  be chosen: it shows its steps with level and XP, and what the rank brings. Members see where they are.
+- My GamerHQ appears at once and fills in part by part, instead of waiting for the slowest answer of the bot. Every page of
+  the member area shows a placeholder right after a click.
+- My profile follows the order of the member card. Members pick their games on the Games page instead.
+- Hidden achievements a member unlocked are marked, and the end of the list shows how many are left to discover.
+- New page `/achievements`: how many hidden achievements there are, which ones have been found and how many percent of the
+  members have them, once the bot returns them. My progress shows it for every
+  achievement, and the member's own unlock date and time.
+- Home page and event calendar show a picture for every game and event. The most chosen games, all games and all events are
+  links, and the three ways to play have buttons: find a game, open Discord, see all events.
+- The totals of the last seven days say what they count and stay hidden until a week has enough to tell.
+- The list of games has filters (kind, co-op, on Steam), a drawing for every game and a link to Steam or to the official
+  website. A link can open the list with one game (`/games?q=Valheim`).
+- New public pages for the most played games (`/games/<game>`): how many members play it, what else they play, the next
+  events and how to find a group. Only from 10 members on and without names, once the bot returns the numbers.
 - A shared `gamerhq.app/join` shows the GamerHQ picture and text instead of Discord's preview; people still go straight to Discord.
 - Search results say what a page is about: clearer titles and descriptions for the home page, games, events and `/vote`,
   and the home page tells search engines the name and logo of the website.
 - `/leaderboard` shows signed-in members the 100 members with the most XP, and each member can hide there. The public
-  page still lists only members who agreed. The privacy page explains it.
+  page still lists only members who agreed. The app gets the same list. The privacy page explains it.
 - The home page shows the most chosen games and the totals of the last seven days, once the bot returns them.
 - The home page shows how many people are online on the Discord server; the more, the more windows are lit. News moved up,
   achievements stand next to the ranks, and the links to vote for the server are on the page and in the menu.

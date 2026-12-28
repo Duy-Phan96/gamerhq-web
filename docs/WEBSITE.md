@@ -14,23 +14,25 @@ has no database: the bot stays the only place that stores or changes community d
 
 | Path | What it shows | Data | Code |
 | --- | --- | --- | --- |
-| `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); a total that is `null` or zero is left out | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
+| `/` | Landing page with the number of people online, next events and news | Built in, bot, and the online number of the Discord invite (`lib/discord-online.ts`, includes bots; left out while Discord does not answer). Most chosen games and the totals of the last days from `/public/v1/pulse` (`lib/community-pulse.ts`, `components/community-numbers.tsx`); each game links to its page or to the list of games. The totals of the last days appear only once at least two of them are worth telling (`BUSY`: 50 hours, 25 achievements, 3 events; owner 2026-12-25) | `app/(site)/page.tsx`, `lib/site-content.ts`, `components/houses.tsx` |
 | `/join` | Redirects to the Discord invite. Programs that draw link previews (`isLinkPreview`) get a small page with our own picture, because Discord's preview names the number of members | `GAMERHQ_DISCORD_INVITE_URL` or the built-in invite | `lib/public-site.ts` |
-| `/calendar` | Public events of the next 14 days, counts only | Bot | `lib/public-data.ts` |
-| `/games` | Game library with search | Bot, otherwise `lib/game-library.json` | `lib/public-data.ts` |
+| `/calendar` | Public events of the next 14 days, counts only. Visitors can filter by game, spoken language, kind and free places, like members on `/me/events`, who can also filter by host and player (players only with a visible member card); a field shows only while it changes the list, and an event without a language counts as English | Bot | `lib/public-data.ts`, `components/event-filter.tsx`, `lib/event-filter.ts` |
+| `/games` | Game library with search and filters (kind, co-op), pictures and a link to the official website. `?q=<name>` opens it with one game | Bot, otherwise `lib/game-library.json`; kinds, co-op and links from `lib/game-info.ts` | `lib/public-data.ts`, `components/game-browser.tsx` |
+| `/games/<game>` | A game that at least 10 members play: how many, their platforms, what else they play, next events. Totals only, groups under 3 are left out. Other games have no page, because nearly empty pages help nobody and search engines rate them as spam | Bot: `players`, `platforms`, `alsoPlay` in `/public/v1/games` | `lib/game-pages.ts`, `app/(site)/games/[game]/page.tsx` |
 | `/leaderboard` | Signed-in members: the 100 with the most XP, without those who hid themselves. Everyone else: only members who agreed. *Hide me* is the same choice as *Hide my card*; both also switch the public entry off (`saveSection`) | Bot, changes too | `lib/member-leaderboard.ts`, `lib/public-data.ts` |
 | `/streamers` | Streamers who agreed to appear | Bot | `lib/public-data.ts` |
+| `/achievements` | The achievements that are not hidden, with how to get them, the ones for thanks last because they give no XP (`groupsOf`); below, how many are hidden, which of those were found and the share of members who have each. No names, no dates (owner 2026-12-24), and never a hint, picture or emoji that gives a hidden one away. Every achievement on the website links to its entry here or in `/me/progress` (`anchorOf`, `components/go-to-entry.tsx`; owner 2026-12-25) | Bot, `/public/v1/achievements`; until it sends `achievements`, the ones in `lib/site-content.ts` | `lib/achievement-discoveries.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
 | `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: rank, Dailies, last unlocked and nearly finished achievements, next events, invitations, players looking for a game, news, links to vote. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx`, `components/dashboard.tsx` |
-| `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture and a progress bar each | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
-| `/me/games`, `/me/games/<id>` | Game library; one page per game with events, players and its Discord channel | Bot | `app/(site)/me/games/` |
+| `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture, a progress bar, the date and time the member unlocked it and the share of members who have it (left out while the bot does not return `percent`) | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
+| `/me/games`, `/me/games/<id>` | Game library where members pick their own games; one page per game with events, players and its Discord channel | Bot, changes too | `app/(site)/me/games/`, `components/game-picker.tsx` |
 | `/me/streamer` | A streamer's own card, and whether the website shows it. Linked from the profile for members with the Streamer role | Bot, changes too | `components/streamer-card-editor.tsx`, `lib/member-streamer.ts` |
 | `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
-| `/me/profile` | Games, platforms, hobbies, notifications, age, gender, member card, leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
+| `/me/profile` | Member card with its parts in the order of the card in Discord, then hobbies, notifications, age, gender and the leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `components/profile-save.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
 | `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
@@ -39,6 +41,9 @@ Events and streamer cards show their spoken languages (`components/languages.tsx
 `lib/languages.ts`, flag pictures in `public/flags`, MIT). The list follows `services/event_languages.py`
 in the bot repository; a language the website does not know is left out. Until the bot returns
 `languages`, nothing is shown.
+
+Ranks, steps, XP values and what a rank brings are in `lib/ranks.ts` and mirror the bot; the sources are named there. List
+only benefits the bot really gives. The badges (`components/rank-badge.tsx`) show the step as lit windows: one is IV, four is I.
 
 If the bot is off or does not answer, the public pages stay usable and say so.
 
@@ -99,8 +104,8 @@ Site text is English.
 ## Look
 
 The website uses the GamerHQ brand "Zuhause" (home) on [Material Design 3](https://m3.material.io):
-calm surfaces, blue for what can be pressed, amber only as light. It is light or dark like the visitor's
-device, until the visitor uses the night mode switch in the top bar. The choice is kept in the cookie
+calm surfaces, blue for what can be pressed, amber only as light. It is dark for everyone, whatever the device is set to (owner 2026-12-25), until the
+visitor chooses light with the night mode switch in the top bar. The choice is kept in the cookie
 `gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
 The brand guide with logos and colours is the owner's design system
 [GamerHQ](https://claude.ai/artifact/9MHZoL3cUUsPQXFJovfhDC) (private).
@@ -120,6 +125,24 @@ The brand guide with logos and colours is the owner's design system
 
 *Web checks* open phone and laptop in dark, tablet and desktop in light;
 `SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
+
+### Pictures and links of games
+
+- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows the cover of a game, else our own drawing: one per kind
+  of game. `gameHref(name, games)` is where a click on a game leads.
+- Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
+  holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
+  in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the drawing stays.
+- **No cover without a written yes of the publisher**: League of Legends, Teamfight Tactics and Valorant (Riot), Baldur's
+  Gate 3 (Larian). A test keeps them out. Requests are the owner's.
+- IGDB is free for non-commercial use, and the covers belong to the publishers. Before GamerHQ earns money (planned from April
+  2027), check IGDB's partnership and the publishers' rules again. If a publisher objects, remove the line at once.
+- New covers: the owner runs `scripts/find-game-covers.py` with the Twitch application "GamerHQ Covers". The website itself
+  needs no access. Look at each new cover before release: a series shows the cover of its newest or best known game.
+- A new game in the bot's list shows at once. Add a line in `lib/game-info.ts` for its kinds, co-op and link, and its cover ID.
+- Links lead to the official website (owner 2026-12-25), else to the page of the studio, and to Steam only as a last resort.
+  Open an address before adding it: some names belong to domain traders (`lethalcompany.com` is for sale).
+- The links are plain links without a partner code. Links that earn money need the owner's yes first, see the privacy rules.
 
 ## Check locally
 

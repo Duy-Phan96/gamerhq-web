@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/achievements", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/leaderboard", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
@@ -29,7 +29,7 @@ async function startSite(botUrl) {
     stdio: "ignore",
     env: {
       PATH: process.env.PATH, NODE_ENV: "production", NEXT_TELEMETRY_DISABLED: "1",
-      GAMERHQ_PUBLIC_API_URL: botUrl, GAMERHQ_PUBLIC_API_SECRET: "site-check",
+      GAMERHQ_PUBLIC_API_URL: botUrl, GAMERHQ_PUBLIC_API_SECRET: "site-check", GAMERHQ_COVERS_URL: `${botUrl}/covers`,
       GAMERHQ_MEMBER_LOGIN_ENABLED: "true", GAMERHQ_MEMBER_EDIT_ENABLED: "true",
       DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "site-check", SESSION_SECRET: secret,
       DISCORD_REDIRECT_URI: `${origin}/api/auth/discord/callback`,
@@ -49,6 +49,8 @@ async function startSite(botUrl) {
   }, secret);
   return { origin, session, stop: () => server.kill() };
 }
+
+const chooseLight = (context, origin) => context.addCookies([{ name: "gamerhq_theme", value: "light", url: origin }]);
 
 async function checkPage(context, origin, path, name) {
   const where = `${name} ${path}`;
@@ -128,10 +130,9 @@ async function checkMenu(context, origin) {
   await page.close();
 }
 
-/** The night mode switch wins over the device, on every page and after a reload. */
+/** Dark on every device until the visitor chooses light, which holds on every page and after a reload. */
 async function checkNightMode(browser, origin) {
   for (const device of ["light", "dark"]) {
-    const other = device === "light" ? "dark" : "light";
     const context = await browser.newContext({ viewport: SCREENS.phone, colorScheme: device });
     const page = await context.newPage();
     const shown = () => page.evaluate(() => {
@@ -139,15 +140,16 @@ async function checkNightMode(browser, origin) {
       return Number(red) < 128 ? "dark" : "light";
     });
     await page.goto(origin);
-    if (await shown() !== device) report("night mode", `does not follow a ${device} device`);
+    if (await shown() !== "dark") report("night mode", `is not dark at first on a ${device} device`);
     const button = page.getByRole("button", { name: "Night mode" });
     await button.click();
-    if (await shown() !== other) report("night mode", `does not change to ${other}`);
-    if (await button.getAttribute("aria-pressed") !== String(other === "dark")) report("night mode", "does not tell screen readers its state");
+    if (await shown() !== "light") report("night mode", "does not change to light");
+    if (await button.getAttribute("aria-pressed") !== "false") report("night mode", "does not tell screen readers its state");
     await page.goto(`${origin}/games`);
-    if (await shown() !== other) report("night mode", "forgets the choice on the next page");
+    if (await shown() !== "light") report("night mode", "forgets the choice on the next page");
+    if (await page.locator('meta[name="theme-color"]').getAttribute("content") !== "#f9f9fe") report("night mode", "leaves the bars of the browser dark");
     await button.click();
-    if (await shown() !== device) report("night mode", `does not change back to ${device}`);
+    if (await shown() !== "dark") report("night mode", "does not change back to dark");
     await context.close();
   }
 }
@@ -203,7 +205,6 @@ async function checkApplication(context, origin) {
   await page.close();
 }
 
-/** The XP history has more than one page. */
 async function checkStreamerCard(context, origin) {
   const page = await context.newPage();
   try {
@@ -224,6 +225,32 @@ async function checkStreamerCard(context, origin) {
   await page.close();
 }
 
+/** Events can be filtered, on the public calendar and in the member area. */
+async function checkEventFilter(context, origin, path) {
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + path);
+    const rows = page.locator(".days ul > li");
+    const all = await rows.count();
+    await page.getByLabel("Language", { exact: true }).selectOption("vi");
+    const some = await rows.count();
+    if (some === 0 || some >= all || some !== await rows.filter({ hasText: "Vietnamese" }).count()) report(path, `shows ${some} of ${all} events for one language`);
+    if (shots) await page.screenshot({ path: `${shots}/filter${path.replaceAll("/", "_")}.png`, fullPage: true });
+    await page.getByLabel("Kind", { exact: true }).selectOption("official");
+    await page.getByText("No event matches your choice.").waitFor();
+    if (await page.getByLabel("Host", { exact: true }).count() !== (path === "/calendar" ? 0 : 1)) report(path, "names of hosts belong to signed-in members only");
+    if (await rows.count()) report(path, "shows events that do not match the filter");
+    await page.getByRole("button", { name: "Show all events" }).click();
+    if (await rows.count() !== all) report(path, "does not show all events again");
+    await page.locator(".event-filter .picks label", { hasText: "Free places" }).click();
+    if (await rows.count() !== all - 1) report(path, "does not hide the full event");
+  } catch (error) {
+    report(`${path} filter`, error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
+/** The XP history has more than one page. */
 async function checkHistory(context, origin) {
   const page = await context.newPage();
   try {
@@ -238,6 +265,96 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
+/** The mock bot has three games with enough members for a page, a fourth without. */
+async function checkGamePages(browser, origin, links) {
+  const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
+  const paths = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
+  if (paths.length !== 3) report("game pages", `the sitemap names ${paths.length} instead of 3`);
+  if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
+  await Promise.all(["phone", "desktop"].map(async (name) => {
+    const context = await browser.newContext({ viewport: SCREENS[name] });
+    if (name !== "phone") await chooseLight(context, origin);
+    for (const path of paths) links.push(...await checkPage(context, origin, path, name));
+    const page = await context.newPage();
+    const found = async (what, wanted) => {
+      const names = await page.locator(".shelf-games h2").allTextContents();
+      if (!wanted(names)) report(`game list ${name}`, `${what} shows ${names.length} games`);
+    };
+    await page.goto(`${origin}/games?q=Valheim`);
+    await found("a link to one game", (names) => names.join() === "Valheim");
+    await page.getByLabel("Search games").fill("");
+    await found("an empty search", (names) => names.length > 100);
+    await page.getByLabel("Kind of game").selectOption("Survival");
+    await page.getByText("Co-op", { exact: true }).click();
+    await found("co-op survival", (names) => names.includes("Valheim") && !names.includes("Overwatch 2") && names.length < 40);
+    await context.close();
+  }));
+}
+
+/** A click on an achievement ends at its marked entry in a list. */
+async function checkAchievementLinks(context, origin) {
+  await Promise.all([
+    ["/", ".trophies a", "Voice Legend", "/achievements"],
+    ["/me", ".shelf a", "Achievement with a longer name 1", "/me/progress"],
+    ["/me/members/2", ".earned a", "Voice Rookie", "/me/progress"],
+    ["/me/members/2", ".earned a", "Paper Crown", "/achievements"],
+  ].map(async ([from, links, name, to]) => {
+    const page = await context.newPage();
+    try {
+      await page.goto(origin + from);
+      await page.locator(links).filter({ hasText: new RegExp(`^${name}$`) }).click();
+      await page.waitForURL((url) => url.pathname === to);
+      const entry = page.locator(".here", { hasText: name });
+      await entry.waitFor();
+      await page.waitForFunction(() => {
+        const { top, bottom } = document.querySelector(".here").getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      }, null, { timeout: 5000 });
+    } catch (error) {
+      report("achievement links", `${from}, ${name}: ${error.message.split("\n")[0]}`);
+    }
+    await page.close();
+  }));
+}
+
+/** Choosing a game happens on the games page and shows up on the profile. */
+async function checkGames(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/games`);
+    const saved = page.waitForRequest((request) => request.method() === "PUT" && request.url().endsWith("/api/me/games"));
+    await page.locator(".library label", { hasText: "Add" }).first().click();
+    await page.getByRole("button", { name: "Save changes" }).click();
+    const body = (await saved).postDataJSON();
+    if (body.add.length !== 1 || body.remove.length) report("games", `a new game sends ${JSON.stringify(body)}`);
+    await page.getByText("Saved. Your Discord profile is up to date.").waitFor();
+    await page.getByRole("link", { name: "Profile" }).click();
+    await page.getByText("You picked 5 games.").waitFor();
+  } catch (error) {
+    report("games", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
+/** Choosing a rank shows its steps, and a member sees the own place first. */
+async function checkRanks(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/`);
+    await page.getByRole("radio", { name: /Platinum/ }).click();
+    await page.locator(".rank-details", { hasText: "Platinum II" }).waitFor();
+    await page.keyboard.press("ArrowRight");
+    await page.locator(".rank-details", { hasText: "Diamond II" }).waitFor();
+    await page.goto(`${origin}/me/progress`);
+    await page.locator(".rank-details [aria-current]", { hasText: "Gold III" }).waitFor();
+    await page.getByRole("radio", { name: /Platinum/ }).click();
+    await page.getByText("3,205 XP to go.").waitFor();
+  } catch (error) {
+    report("ranks", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 async function checkFiles(origin, links) {
   const get = (path) => fetch(new URL(path, origin), { redirect: "manual" });
   for (const path of new Set(links)) {
@@ -246,7 +363,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 9)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 10)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -269,7 +386,8 @@ try {
   const links = [];
   await Promise.all(Object.entries(SCREENS).map(async ([name, viewport]) => {
     const touch = name === "phone" || name === "tablet";
-    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, colorScheme: process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light") });
+    const context = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch });
+    if ((process.env.SITE_CHECK_SCHEME ?? (name === "phone" || name === "laptop" ? "dark" : "light")) === "light") await chooseLight(context, site.origin);
     for (const path of PUBLIC) links.push(...await checkPage(context, site.origin, path, name));
     if (name === "phone") await checkMenu(context, site.origin);
     if (site.session) {
@@ -279,13 +397,18 @@ try {
     }
     await context.close();
   }));
+  if (site.session) await checkGamePages(browser, site.origin, links);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);
     await context.addCookies([{ name: "gamerhq_session", value: site.session, url: site.origin }]);
     await checkApplication(context, site.origin);
+    for (const path of ["/calendar", "/me/events"]) await checkEventFilter(context, site.origin, path);
     await checkHistory(context, site.origin);
+    await checkRanks(context, site.origin);
     await checkStreamerCard(context, site.origin);
+    await checkGames(context, site.origin);
+    await checkAchievementLinks(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

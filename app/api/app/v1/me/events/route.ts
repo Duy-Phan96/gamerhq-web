@@ -1,4 +1,4 @@
-import { appJson, appRefusal, forAppMember } from "../../../../../../lib/app-api";
+import { appEvents, appJson, appRefusal, forAppMember } from "../../../../../../lib/app-api";
 import { getDiscordOAuthConfig } from "../../../../../../lib/auth/config";
 import { getMemberEvents, readBody, saveSection } from "../../../../../../lib/member-profile";
 
@@ -9,7 +9,7 @@ const sessionSecret = () => getDiscordOAuthConfig().sessionSecret;
 export function GET(request: Request): Promise<Response> {
   return forAppMember(request, sessionSecret, async ({ accessToken }) => {
     const result = await getMemberEvents(accessToken);
-    return result.state === "ok" ? appJson(result.events) : appRefusal(result.code);
+    return result.state === "ok" ? appJson(appEvents(result.events)) : appRefusal(result.code);
   });
 }
 

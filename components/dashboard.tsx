@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Dailies } from "../lib/member-dailies";
-import { lastUnlocked, nearlyDone, stepsOf, type Collection } from "../lib/member-achievements";
+import { lastUnlocked, nearlyDone, ownEntry, stepsOf, type Collection } from "../lib/member-achievements";
 import { AchievementArt } from "./achievement-art";
 
 const number = new Intl.NumberFormat("en-GB");
@@ -41,7 +41,7 @@ export function AchievementShelf({ collection: { total, earned, achievements } }
           <section>
             <h3>Unlocked last</h3>
             <ul>{unlocked.map(({ name, description, category }) => (
-              <li key={name}><AchievementArt name={name} category={category} /><div><h4>{name}</h4><p>{description}</p></div></li>
+              <li key={name}><AchievementArt name={name} category={category} /><div><h4><Link href={ownEntry(name)} prefetch={false}>{name}</Link></h4><p>{description}</p></div></li>
             ))}</ul>
           </section>
         )}
@@ -54,7 +54,7 @@ export function AchievementShelf({ collection: { total, earned, achievements } }
                 <li key={item.name}>
                   <AchievementArt name={item.name} category={item.category} />
                   <div>
-                    <h4>{item.name}</h4>
+                    <h4><Link href={ownEntry(item.name)} prefetch={false}>{item.name}</Link></h4>
                     <progress value={current} max={target} aria-label={`Progress for ${item.name}`} />
                     <p>{number.format(current)} of {number.format(target)}{unit}</p>
                   </div>

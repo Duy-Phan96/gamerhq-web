@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 
 const library = JSON.parse(readFileSync(new URL("../lib/game-library.json", import.meta.url), "utf8"));
+const cover = readFileSync(new URL("../app/apple-icon.png", import.meta.url));
 const games = library.map(({ name, tags }, index) => ({ id: String(index + 1), name, tags, selected: index < 4, url: "https://discord.com/channels/1/2" }));
 const at = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString();
 // Long names on purpose: they are what breaks a narrow page.
@@ -22,7 +23,7 @@ const cards = NAMES.map((name, i) => ({
 const choices = (...labels) => labels.map((label, i) => ({ key: label.toLowerCase(), label, selected: i === 0 }));
 const achievements = Array.from({ length: 24 }, (_, i) => ({
   name: `Achievement with a longer name ${i + 1}`, unlockedAt: i % 4 === 0 ? at(-i * 24) : null, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community"][i % 3],
-  unlocked: i % 4 === 0, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
+  unlocked: i % 4 === 0, kind: i % 8 === 0 ? "hidden" : "standard", percent: i * 1.7, times: i % 4 === 0 ? 2 : 0, progress: { current: i, target: 25 },
 }));
 // Every picture once: a few locked ones, with and without a count.
 const pictures = readFileSync(new URL("../lib/achievement-pictures.ts", import.meta.url), "utf8").split("] as const")[0].match(/"[a-z-]+"/g)
@@ -33,7 +34,10 @@ achievements.push(...pictures.map((name, i) => ({
 })));
 
 const ANSWERS = {
-  games: { games: library },
+  games: { games: library.map((game, i) => i > 3 ? game : {
+    ...game, players: 40 - i * 12, platforms: [{ name: "PC", players: 20 }, { name: "Xbox", players: 2 }],
+    alsoPlay: library.slice(0, 6).filter(({ name }) => name !== game.name).map(({ name }, n) => ({ name, players: 9 - n })),
+  }) },
   events: { available: true, events },
   leaderboard: { entries: board(2) },
   news: { news: Array.from({ length: 4 }, (_, i) => ({
@@ -41,10 +45,19 @@ const ANSWERS = {
     text: `${LONG}\n\n❓ **Own FAQ channel**\nRead **#faq** first, or \`#guide\`.\n\n- One thing\n- [Vote for us](https://gamerhq.app/vote)\n\nMore at https://gamerhq.app/a-very-long-address-without-any-break-in-it-at-all-to-test`,
   })) },
   pulse: { days: 7, voiceHours: 1236, achievements: 1, events: null, games: games.slice(0, 5).map(({ name }, i) => ({ name, players: 17 - i * 4 })) },
+  achievements: {
+    total: 60, hidden: 24, discovered: 3,
+    discoveries: [
+      { name: "A hidden achievement with a longer name", xp: 100, percent: 0.4 },
+      { name: "Paper Crown", xp: 25, percent: 3.4 },
+      { name: "Second Moon", xp: 25, percent: 12 },
+    ],
+    achievements: pictures.slice(0, 14).map((name, i) => ({ name, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community", "Appreciation"][i % 4], xp: i % 4 === 3 ? 0 : 50 + i * 10, percent: i * 6.3 })),
+  },
   streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
-    member: true, level: 13, totalXp: 9200, levelXp: 120, levelXpNeeded: 900, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 14 },
-    sources: [{ label: "🎙️ Voice", xp: 5000 }, { label: "💬 Messages", xp: 4200 }], achievements: [{ name: "First steps", times: 1 }],
+    member: true, level: 13, totalXp: 2970, levelXp: 120, levelXpNeeded: 400, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 15 },
+    sources: [{ label: "🎙️ Voice", xp: 1800 }, { label: "💬 Messages", xp: 1170 }], achievements: [{ name: "First steps", times: 1 }],
   },
   "me/profile": {
     name: NAMES[1], leaderboard: true, games,
@@ -62,6 +75,7 @@ const ANSWERS = {
     sessions: events.map((event, i) => ({
       ...event, event: `e${i}`, start: Math.floor(Date.parse(event.startsAt) / 1000), description: LONG, public: true, paused: i === 4,
       host: i === 5, member: i < 2, joined: i < 2, needsApplication: i === 3,
+      hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
@@ -99,7 +113,7 @@ const ANSWERS = {
 };
 for (const card of cards) {
   ANSWERS[`me/members/${card.id}`] = {
-    ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "First steps", times: 2 }],
+    ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "Voice Rookie", times: 2 }, { name: "Paper Crown", times: 1 }],
   };
 }
 
@@ -124,13 +138,23 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
+function pickGames({ add, remove }) {
+  for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
+  return { saved: true };
+}
 const CHANGES = {
+  "me/games": pickGames,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
+
+const SLOW = { "me/achievements": 700, "me/events": 400 };
 
 /** Starts on a free local port and returns its address. */
 export async function startBot() {
   const server = createServer(async (request, response) => {
+    if (request.url.startsWith("/covers/")) return response.writeHead(200, { "Content-Type": "image/png" }).end(cover);
     const section = request.url.replace("/public/v1/", "");
+    // The real bot needs a moment for signed-in members, and not every answer takes as long.
+    if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
     if (request.method === "PUT") {
       let text = "";

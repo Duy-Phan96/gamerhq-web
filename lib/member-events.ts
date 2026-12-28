@@ -6,6 +6,9 @@ export type MemberSession = {
   title: string;
   game: string | null;
   languages: string[];
+  /** Names of the hosts, and of the players who show their member card. Empty while the bot does not return them. */
+  hosts: string[];
+  playerNames: string[];
   description: string;
   players: number;
   capacity: number;
@@ -24,6 +27,8 @@ export type MemberEvents = { available: boolean; reminders: boolean; sessions: M
 
 const FLAGS = ["recurring", "official", "streamer", "public", "paused", "host", "member", "joined", "needsApplication"] as const;
 
+const texts = (value: unknown): string[] => Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
 function parseSession(item: any): MemberSession | null {
   if (typeof item?.event !== "string" || typeof item.title !== "string" || Number.isNaN(Date.parse(item.startsAt))) return null;
@@ -33,7 +38,9 @@ function parseSession(item: any): MemberSession | null {
   return {
     event, start, startsAt, title, players, capacity,
     game: typeof item.game === "string" ? item.game : null,
-    languages: Array.isArray(item.languages) ? item.languages.filter((code: unknown) => typeof code === "string") : [],
+    languages: texts(item.languages),
+    hosts: texts(item.hosts),
+    playerNames: texts(item.playerNames),
     description: typeof item.description === "string" ? item.description : "",
     ...(Object.fromEntries(FLAGS.map((flag) => [flag, item[flag]])) as Record<(typeof FLAGS)[number], boolean>),
   };

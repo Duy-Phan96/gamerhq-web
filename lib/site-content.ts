@@ -1,20 +1,9 @@
 /**
  * Public copy that mirrors the GamerHQ bot. Sources in Duy-Phan96/GamerHQ:
- * ranks: services/progression_structure.py (RANKS, first level of each rank)
+ * ranks and XP: see lib/ranks.ts
  * dailies: services/progression_dailies.py (TASKS)
  * games: data/games_seed.json (a selection; the live library follows with the API)
  */
-export const ranks = [
-  { name: "Bronze", level: 1, color: "var(--rank-bronze)" },
-  { name: "Silver", level: 5, color: "var(--rank-silver)" },
-  { name: "Gold", level: 10, color: "var(--rank-gold)" },
-  { name: "Platinum", level: 20, color: "var(--rank-platinum)" },
-  { name: "Diamond", level: 35, color: "var(--rank-diamond)" },
-  { name: "Master", level: 50, color: "var(--rank-master)" },
-  { name: "Grandmaster", level: 75, color: "var(--rank-grandmaster)" },
-  { name: "Legend", level: 100, color: "var(--rank-legend)" },
-] as const;
-
 export const dailies = [
   "React to a post",
   "Write 10 messages",
@@ -22,8 +11,20 @@ export const dailies = [
   "Spend 30 minutes in voice",
 ] as const;
 
-/** Achievements that are not hidden, with a picture in components/achievement-art.tsx. */
-export const showcase = ["First Game", "First Mate", "Voice Regular", "Event Regular", "Squad Goals", "Thank You", "Community Host", "Voice Legend"] as const;
+/**
+ * Achievements that are not hidden, with a picture in components/achievement-art.tsx. Names and descriptions as in the
+ * catalogue of gamerhq-skill-xp-progression (read 2026-12-25). /achievements shows them while the bot does not send its list.
+ */
+export const showcase = [
+  { name: "First Game", description: "Add your first game to your GamerHQ profile.", category: "General" },
+  { name: "First Mate", description: "Take part in your first completed event.", category: "Events" },
+  { name: "Voice Regular", description: "Spend 25 active hours in voice with other members.", category: "Voice" },
+  { name: "Event Regular", description: "Attend 10 completed events.", category: "Events" },
+  { name: "Squad Goals", description: "Take part in 25 completed events.", category: "Events" },
+  { name: "Thank You", description: "Receive your first thanks.", category: "Appreciation" },
+  { name: "Community Host", description: "Host 10 completed events.", category: "Events" },
+  { name: "Voice Legend", description: "Spend 500 active hours in voice with other members.", category: "Voice" },
+];
 
 export const games = [
   "Minecraft", "League of Legends", "Counter-Strike 2", "Valorant", "Fortnite",

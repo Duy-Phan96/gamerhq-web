@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import type { PublicEvent } from "../lib/public-data";
+import { GamePicture } from "./game-picture";
 import { Languages } from "./languages";
 
 const never = () => () => {};
@@ -41,8 +42,9 @@ export function NextEvents({ events, now }: { events: PublicEvent[]; now: number
       <ol>
         {groupByDay(events, zone, now).flatMap((day) => day.events.map((event) => (
           <li key={`${event.startsAt} ${event.title}`}>
-            <h3>{event.title}</h3>
-            <p><time dateTime={event.startsAt}>{day.label}, {timeOf(event, zone)}</time></p>
+            <GamePicture name={event.game} />
+            <h3><Link href="/calendar">{event.title}</Link></h3>
+            <p>{event.game && `${event.game} · `}<time dateTime={event.startsAt}>{day.label}, {timeOf(event, zone)}</time></p>
             <Languages codes={event.languages} />
             <span>{event.capacity ? `${event.players} of ${event.capacity} players` : `${event.players} joined`}</span>
             {event.capacity ? <Seats taken={event.players} places={event.capacity} /> : null}

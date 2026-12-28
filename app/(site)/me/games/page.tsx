@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { GameLibrary } from "../../../../components/game-library";
-import { MemberRefusal, MemberTabs, SignIn, SignOut } from "../../../../components/member-area";
+import { GamePicker } from "../../../../components/game-picker";
+import { MemberRefusal, SignIn, SignOut } from "../../../../components/member-area";
+import { MemberTabs } from "../../../../components/member-tabs";
 import { getSession } from "../../../../lib/auth/session";
 import { getProfile } from "../../../../lib/member-profile";
 import { memberEditEnabled } from "../../../../lib/public-site";
@@ -23,8 +24,8 @@ export default async function MemberGamesPage() {
       {result.state === "ok" ? (
         <>
           <h1>Games</h1>
-          <p>Open a game to see who plays it and when the next event is. Your own games come first.</p>
-          <GameLibrary games={[...result.profile.games].sort((a, b) => Number(b.selected) - Number(a.selected))} />
+          <p>Add the games you play: you see their channels in Discord, and people find you for a match. Open a game to see its players and events.</p>
+          <GamePicker profile={result.profile} />
         </>
       ) : <MemberRefusal code={result.code} />}
       <SignOut />

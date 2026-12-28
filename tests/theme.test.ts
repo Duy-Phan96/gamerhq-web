@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parseTheme } from "../lib/theme.ts";
 
-test("only a real choice overrides the device", () => {
-  assert.equal(parseTheme("dark"), "dark");
+test("the website is dark until the visitor chooses light", () => {
   assert.equal(parseTheme("light"), "light");
-  for (const value of [undefined, "", "auto", "DARK", '"><script>']) assert.equal(parseTheme(value), undefined);
+  for (const value of ["dark", undefined, "", "auto", "LIGHT", '"><script>']) assert.equal(parseTheme(value), "dark");
 });

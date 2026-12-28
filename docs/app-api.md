@@ -66,8 +66,9 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/profile` | `{"about", "games", "platforms"}`: the member's own choices as names, and `choices`: the three texts with their limits, all games and all platforms with `selected` |
 | `PUT /api/app/v1/me/profile` | `{"section", "change"}` with `games` or `options` and `{"add", "remove"}`, or `texts` and all three texts; answers `{"saved": true}` |
 | `GET /api/app/v1/me/achievements` | The bot's `/public/v1/me/achievements` without `kind` and `unlockedAt` |
+| `GET /api/app/v1/me/leaderboard` | The bot's `/public/v1/me/leaderboard`: the 100 members with the most XP, the member's own `place`, and `visible`. Who hid is not listed; for them `visible` is `false` and `place` is `null`. Members with the same XP share a place. Hiding is done on `gamerhq.app/leaderboard` |
 | `GET /api/app/v1/me/legends` | The bot's `/public/v1/me/legends`: the Top 100 Legends and the member's own `level` and `place`. `name` is `null` for a member who hid their card |
-| `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member |
+| `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member, without `hosts` and `playerNames`: the privacy page does not cover these names in the app yet |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
 
 The bot decides every change and names the reason of a refusal as `code`, for example

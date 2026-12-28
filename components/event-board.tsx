@@ -3,11 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
+import { filterEvents, NO_FILTER, validFilter } from "../lib/event-filter";
 import { choicesFor, type MemberEvents, type MemberSession } from "../lib/member-events";
+import { EventFilter, FilterResult } from "./event-filter";
 import { Languages } from "./languages";
 
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
+const HOSTS = new Intl.ListFormat("en-GB");
 const PROBLEMS: Record<string, string> = {
   sign_in_required: "Your sign-in has ended. Reload the page and sign in again.",
   not_a_member: "You are no longer in our Discord. Join again first.",
@@ -27,6 +30,7 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
   const router = useRouter();
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
   const [mine, setMine] = useState(false);
+  const [choice, setChoice] = useState(NO_FILTER);
   const [sending, setSending] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [message, setMessage] = useState("");
@@ -60,7 +64,9 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
   const attend = (session: MemberSession, action: "join" | "leave" | "leave-event", done: string) =>
     send("events", { event: session.event, start: session.start, action }, done);
   const own = events.sessions.filter((session) => session.joined || session.member || session.host);
-  const shown = mine ? own : events.sessions;
+  const listed = mine ? own : events.sessions;
+  const filter = validFilter(listed, choice);
+  const shown = filterEvents(listed, filter);
 
   return (
     <div className="board-events" aria-busy={busy}>
@@ -92,6 +98,8 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
           Remind me by Discord message
         </label>
       </div>
+      <EventFilter events={listed} filter={filter} onChange={setChoice} />
+      {Object.values(filter).some(Boolean) && <FilterResult shown={shown.length} total={listed.length} onClear={setChoice} />}
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>
       {shown.length ? (
         <ol className="days">
@@ -106,7 +114,7 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
             </li>
           ))}
         </ol>
-      ) : (
+      ) : listed.length === 0 && (
         <div className="empty">
           <h2>{mine ? "You have not joined an event yet" : "No events planned right now"}</h2>
           <p>{mine ? "Show all events and pick one." : "New ones are added all the time. Have an idea? Suggest an event in the server."}</p>
@@ -136,6 +144,7 @@ function Session({ session, zone, busy, attend }: {
           {[game, streamer ? "Streamer event" : official ? "Official event" : null, recurring ? "Repeats" : null,
             session.public ? null : "Private", `${session.players} of ${session.capacity} players`].filter(Boolean).join(" · ")}
         </p>
+        {session.hosts.length > 0 && <p>Hosted by {HOSTS.format(session.hosts)}</p>}
         <Languages codes={session.languages} />
         {session.description && <details><summary>About this event</summary><p>{session.description}</p></details>}
       </div>
