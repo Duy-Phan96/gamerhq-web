@@ -11,7 +11,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - The home page, games, calendar and achievements no longer wait for the bot when the last answer is younger than ten minutes.
-  They show it and fetch the new one for the next visitor. Leaderboard, streamers and news still wait, because a withdrawal counts there.
+  They show it and fetch the new one for the next visitor. News do the same for five minutes.
+  Leaderboard and streamers still wait, because a withdrawal counts there.
 - The app API returns the member cards to signed-in members (`/api/app/v1/me/members`), and the privacy page says so.
 - `/achievements` shows the achievements for thanks last, in the group "Say Thanks", with the note that they give no XP.
 - An achievement that no member has says "Nobody has it yet" instead of "0% of members have it".

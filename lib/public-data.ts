@@ -128,7 +128,10 @@ export function apiLoader({ url, secret }: Settings): Loader | null {
  * to an hour by default, so a bot restart does not empty the website. A visitor waits
  * for the bot only for a first or an old answer, and always where a withdrawal counts.
  */
-export function cached<T>(load: () => Promise<T | null>, now: () => number = Date.now, staleMs = STALE_MS) {
+export function cached<T>(
+  load: () => Promise<T | null>, now: () => number = Date.now, staleMs = STALE_MS,
+  atOnceMs = staleMs <= CONSENT_STALE_MS ? 0 : AT_ONCE_MS,
+) {
   let value: T | null = null;
   let loadedAt = -Infinity;
   let checkedAt = -Infinity;
@@ -139,20 +142,20 @@ export function cached<T>(load: () => Promise<T | null>, now: () => number = Dat
         .then((next) => { value = next; loadedAt = now(); })
         .catch(() => { console.warn("Live data for the public pages is unavailable."); })
         .finally(() => { checkedAt = now(); pending = null; });
-      if (staleMs <= CONSENT_STALE_MS || value === null || now() - loadedAt >= AT_ONCE_MS) await pending;
+      if (value === null || now() - loadedAt >= atOnceMs) await pending;
     }
     return now() - loadedAt < staleMs ? value : null;
   };
 }
 
-function source<T>(path: string, parse: (body: unknown) => T | null, staleMs?: number) {
+function source<T>(path: string, parse: (body: unknown) => T | null, staleMs?: number, atOnceMs?: number) {
   return cached(async () => {
     const load = apiLoader({
       url: process.env.GAMERHQ_PUBLIC_API_URL,
       secret: process.env.GAMERHQ_PUBLIC_API_SECRET,
     });
     return load ? parse(await load(path)) : null;
-  }, undefined, staleMs);
+  }, undefined, staleMs, atOnceMs);
 }
 
 const liveGames = source("/public/v1/games", parseGames);
@@ -163,6 +166,7 @@ export const getEvents = source("/public/v1/events", parseEvents);
 export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard, CONSENT_STALE_MS);
 /** null means the list is unavailable, which is different from no cards yet. */
 export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSENT_STALE_MS);
-/** Announcements of the owner. null means they are unavailable, or the bot is older. Expires early, because a deletion counts. */
-export const getNews = source("/public/v1/news", parseNews, CONSENT_STALE_MS);
+/** Announcements of the owner. null means they are unavailable, or the bot is older. Expires early, because a deletion counts;
+ * shown at once until then, because the home page and every footer ask for them. */
+export const getNews = source("/public/v1/news", parseNews, CONSENT_STALE_MS, CONSENT_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;
