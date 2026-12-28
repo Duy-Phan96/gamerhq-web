@@ -4,6 +4,18 @@ import { apiLoader, cached } from "./public-data.ts";
 
 export type Discovery = { name: string; xp: number; percent: number };
 /** Not hidden, so its description says how to get it. */
+/** The bot's category for thanks. It has the name of the command here, like in the Discord list. */
+const THANKS = "Appreciation";
+export type OpenGroup = { title: string; honor: boolean; achievements: OpenAchievement[] };
+
+/** By category. A group that gives no XP at all says so once and comes last. */
+export function groupsOf(achievements: OpenAchievement[]): OpenGroup[] {
+  return [...new Set(achievements.map((item) => item.category))].sort().map((category) => {
+    const items = achievements.filter((item) => item.category === category);
+    return { title: category === THANKS ? "Say Thanks" : category, honor: items.every((item) => item.xp === 0), achievements: items };
+  }).sort((a, b) => Number(a.honor) - Number(b.honor));
+}
+
 export type OpenAchievement = { name: string; description: string; category: string; xp?: number; percent?: number };
 export type Discoveries = { total: number; hidden: number; discovered: number; discoveries: Discovery[]; achievements: OpenAchievement[] };
 

@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- `/achievements` shows the achievements for thanks last, in the group "Say Thanks", with the note that they give no XP.
 - An achievement that no member has says "Nobody has it yet" instead of "0% of members have it".
 - The website is dark for everyone who has not chosen light with the night mode switch. Before, it followed the device.
 - Games show their real covers on the home page, in the games list, on game pages and on events. Our server fetches them from

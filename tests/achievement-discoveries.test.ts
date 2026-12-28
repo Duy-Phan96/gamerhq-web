@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseDiscoveries } from "../lib/achievement-discoveries.ts";
+import { groupsOf, parseDiscoveries } from "../lib/achievement-discoveries.ts";
 import { anchorOf, parseCollection, rarityText, shareText } from "../lib/member-achievements.ts";
 
 const common = { name: "Lone Wolf", xp: 25, percent: 12.5 };
@@ -33,4 +33,10 @@ test("open achievements are checked before use and may be missing", () => {
 
 test("every achievement has an address of its own", () => {
   assert.deepEqual(["Voice Regular", "Hello, Anyone?", "Café 24/7"].map(anchorOf), ["achievement-voice-regular", "achievement-hello-anyone", "achievement-cafe-24-7"]);
+});
+
+test("achievements for thanks come last and say once that they give no XP", () => {
+  const item = (category: string, xp?: number) => ({ name: category, description: "", category, xp });
+  const groups = groupsOf([item("Appreciation", 0), item("Voice", 50), item("Events", 0), item("Events", 25), item("Community")]);
+  assert.deepEqual(groups.map(({ title, honor }) => [title, honor]), [["Community", false], ["Events", false], ["Voice", false], ["Say Thanks", true]]);
 });
