@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The privacy page says what the bot keeps when somebody joins through a streamer's invite link.
 - `/streamers/apply` and `/team` also take applications from people who are not in our Discord, with a contact: an email address,
   or the Discord sign-in. This form appears once the bot offers `/public/v1/applications`.
   After sending, members read where their application is: in a private channel in Discord, with a button to it. After joining, a link leads on with the application.
