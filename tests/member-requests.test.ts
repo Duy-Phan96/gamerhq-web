@@ -5,7 +5,7 @@ import { chatLink, parseOpenPositions, parseRequests, statusText } from "../lib/
 import { memberReturnPath } from "../lib/auth/return-path.ts";
 import { teamState } from "../lib/team-application.ts";
 import { LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
-import { EMAIL_LIMIT, isEmail, openApplicationBody } from "../lib/open-applications.ts";
+import { EMAIL_LIMIT, isEmail, openApplicationBody, PER_VISITOR, visitorKey, visitorLimit } from "../lib/open-applications.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
 const url = "https://discord.com/channels/1/22";
@@ -106,4 +106,22 @@ test("open positions and the way in", () => {
   assert.equal(publicSiteDecision("PUT", "/api/applications", true, true), "allow");
   assert.equal(publicSiteDecision("POST", "/api/applications", true, true), "method-not-allowed");
   assert.equal(publicSiteDecision("PUT", "/api/applications", true, false), "method-not-allowed");
+});
+
+test("one visitor cannot use up the applications of everyone", () => {
+  let time = 0;
+  const allowed = visitorLimit(() => time);
+  for (let i = 0; i < PER_VISITOR; i++) assert.ok(allowed("a"));
+  assert.ok(!allowed("a"));
+  assert.ok(allowed("b"));
+  time = 3_600_000;
+  assert.ok(allowed("a"));
+});
+
+test("a visitor is the address that our own proxy saw", () => {
+  assert.equal(visitorKey("6.6.6.6, 203.0.113.5"), "203.0.113.5");
+  assert.equal(visitorKey(null), "");
+  assert.equal(visitorKey("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2");
+  assert.equal(visitorKey("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(visitorKey("::ffff:203.0.113.5"), "::ffff:203.0.113.5");
 });

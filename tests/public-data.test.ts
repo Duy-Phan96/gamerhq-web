@@ -79,11 +79,12 @@ test("a visitor does not wait for a refresh, except where a withdrawal counts", 
   let answer = Promise.resolve("first");
   const events = cached(() => answer, () => now);
   const consent = cached(() => answer, () => now, 300_000);
-  assert.deepEqual([await events(), await consent()], ["first", "first"]);
+  const news = cached(() => answer, () => now, 300_000, 300_000);
+  assert.deepEqual([await events(), await consent(), await news()], ["first", "first", "first"]);
   let finish: (value: string) => void = () => {};
   answer = new Promise((resolve) => { finish = resolve; });
   now = 61_000;
-  assert.equal(await events(), "first", "shown at once");
+  assert.deepEqual([await events(), await news()], ["first", "first"], "shown at once");
   const waiting = consent();
   finish("second");
   assert.equal(await waiting, "second");

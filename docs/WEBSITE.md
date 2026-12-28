@@ -80,7 +80,8 @@ arrived, so it asks the member to reload.
 ## Privacy rules (owner)
 
 - Every application carries a contact: a Discord sign-in or an email address (owner 2026-12-28, replaces "no email addresses" of
-  2026-12-24). The website passes the address to the bot and neither stores nor logs it. Wording on `/privacy`: owner first.
+  2026-12-24). The website passes the address to the bot and neither stores nor logs it. It lets each visitor send five applications an hour
+  (IP address in memory only, `lib/open-applications.ts`), because the bot has one limit for everyone. Wording on `/privacy`: owner first.
 - Streamers and members appear publicly only after their own consent.
 - Member cards are visible only to signed-in members of the server. Everyone can hide their
   own (owner 2026-12-23).

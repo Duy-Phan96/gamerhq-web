@@ -21,3 +21,27 @@ export function openApplicationBody(raw: string, signedIn: boolean): { body: str
   const [position, motivation, contribution] = fields;
   return { body: JSON.stringify({ position, motivation, contribution, email: email || null }) };
 }
+
+const HOUR_MS = 3_600_000;
+export const PER_VISITOR = 5;
+
+/** One key per visitor. Caddy replaces whatever a browser sends in this header. IPv6 networks count as one, because each has countless addresses. */
+export function visitorKey(forwardedFor: string | null): string {
+  const address = forwardedFor?.split(",").at(-1)?.trim() ?? "";
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [start, end] = address.split("::");
+  const groups = start ? start.split(":") : [];
+  const rest = end ? end.split(":") : [];
+  return [...groups, ...Array(end === undefined ? 0 : Math.max(0, 8 - groups.length - rest.length)).fill("0"), ...rest].slice(0, 4).join(":");
+}
+
+/** Lets each visitor send a few applications an hour, so one script cannot use up the bot's limit for everyone. Only in memory. */
+export function visitorLimit(now: () => number = Date.now) {
+  let sent: { key: string; at: number }[] = [];
+  return (key: string): boolean => {
+    sent = sent.filter(({ at }) => at > now() - HOUR_MS);
+    if (sent.filter((entry) => entry.key === key).length >= PER_VISITOR) return false;
+    sent.push({ key, at: now() });
+    return true;
+  };
+}
