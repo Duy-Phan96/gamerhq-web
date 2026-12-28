@@ -2,6 +2,7 @@
 import library from "./game-library.json" with { type: "json" };
 import type { GameCommunity } from "./game-pages.ts";
 import { plainLabel } from "./member-progress.ts";
+import { parseOpenPositions } from "./member-requests.ts";
 
 export type PublicEvent = {
   title: string;
@@ -165,4 +166,6 @@ export const getLeaderboard = source("/public/v1/leaderboard", parseLeaderboard,
 export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSENT_STALE_MS);
 /** Announcements of the owner. null means they are unavailable, or the bot is older. Expires early, because a deletion counts. */
 export const getNews = source("/public/v1/news", parseNews, CONSENT_STALE_MS);
+/** Positions that also take applications without membership. null: the bot is older or away, then only the way over Discord is shown. */
+export const getOpenPositions = source("/public/v1/applications", parseOpenPositions, CONSENT_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

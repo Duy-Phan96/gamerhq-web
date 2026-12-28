@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
+import { getOpenPositions } from "../../../lib/public-data";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
 export const metadata = { title: "Privacy policy", robots: { index: false } };
@@ -11,6 +12,7 @@ export default async function PrivacyPage() {
   if (!operator) notFound();
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   const memberEdit = memberEditEnabled(process.env);
+  const guestApplications = memberEdit && (await getOpenPositions()) !== null;
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
@@ -52,6 +54,14 @@ export default async function PrivacyPage() {
 
           <h2>Member cards</h2>
           <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members, here and in our app, the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
+        </>
+      )}
+
+      {guestApplications && (
+        <>
+          <h2 id="applications">Applications without joining our Discord</h2>
+          <p>You can apply as a streamer or for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
+          <p>We delete your application and your contact details no later than three months after our answer, or earlier if you ask us to. If you join the team or become one of our streamers, we keep what we need for working together.</p>
         </>
       )}
 

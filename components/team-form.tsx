@@ -4,14 +4,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { MemberRequests } from "../lib/member-requests";
 import { TEAM, TEAM_LIMIT } from "../lib/team-application";
-import { sendRequest, type SendResult } from "./send-request";
+import { ContactField, NO_CONTACT } from "./contact-field";
+import { sendOpenApplication, sendRequest, type SendResult } from "./send-request";
 
 const UNCONFIRMED = "We could not confirm that your application arrived. Reload the page before you send it again.";
+const GUEST_UNCONFIRMED = "We could not confirm that your application arrived. Please try again in a few minutes.";
 
-export function TeamForm({ positions }: { positions: MemberRequests["applications"] }) {
+/** `guest`: somebody who is not in our Discord, who needs a contact instead of the private chat. */
+export function TeamForm({ positions, guest }: { positions: MemberRequests["applications"]; guest?: { signedIn: boolean } }) {
   const router = useRouter();
   const [picked, setPicked] = useState("");
   const [texts, setTexts] = useState({ motivation: "", contribution: "" });
+  const [contact, setContact] = useState(NO_CONTACT);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SendResult | null>(null);
   // After sending, that position is no longer in the list.
@@ -20,14 +24,13 @@ export function TeamForm({ positions }: { positions: MemberRequests["application
   async function send() {
     setSending(true);
     setResult(null);
-    const next = await sendRequest("application", {
-      position: role.position, motivation: texts.motivation.trim(), contribution: texts.contribution.trim(),
-    }, UNCONFIRMED);
+    const fields = { position: role.position, motivation: texts.motivation.trim(), contribution: texts.contribution.trim() };
+    const next = await (guest ? sendOpenApplication(fields, contact, GUEST_UNCONFIRMED) : sendRequest("application", fields, UNCONFIRMED));
     setSending(false);
     setResult(next);
     if (!next.sent) return;
     setTexts({ motivation: "", contribution: "" });
-    router.refresh();
+    if (!guest) router.refresh();
   }
 
   const fields = [["motivation", "Why would you like to join the team?"], ["contribution", role?.question]] as const;
@@ -55,6 +58,7 @@ export function TeamForm({ positions }: { positions: MemberRequests["application
                 <span id={`${name}-hint`}>{TEAM_LIMIT - texts[name].length} characters left</span>
               </div>
             ))}
+            {guest && <ContactField signedIn={guest.signedIn} value={contact} onChange={setContact} />}
             <button className="cta">{sending ? "Sending …" : "Send application"}</button>
           </fieldset>
         </form>

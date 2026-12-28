@@ -205,6 +205,41 @@ async function checkApplication(context, origin) {
   await page.close();
 }
 
+/** Applies without a sign-in: only with an email address, for a streamer and for the team. */
+async function checkGuestApplication(browser, origin) {
+  const context = await browser.newContext({ viewport: SCREENS.phone });
+  context.setDefaultTimeout(10_000);
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/streamers/apply`);
+    await page.getByLabel("Link to your channel").fill("twitch.tv/example");
+    await page.getByLabel("What do you play").fill("Rust, Fridays");
+    await page.getByLabel("Why would you like").fill("To play with others");
+    const send = page.getByRole("button", { name: "Send application" });
+    await send.click();
+    if (await page.getByText("Sent.").count()) report("guest application", "is sent without a contact");
+    const refused = await page.evaluate(async () => (await fetch("/api/applications", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ position: "STREAMER_APPLICATION", motivation: "a", contribution: "b", email: "", trap: "" }),
+    })).json());
+    if (refused.code !== "contact_missing") report("guest application", "the server takes it without a contact");
+    await page.getByLabel("Your email address").fill("someone@example.com");
+    if (shots) await page.screenshot({ path: `${shots}/phone-guest-application.png`, fullPage: true });
+    await send.click();
+    await page.getByText("Sent. The team answers by email.").waitFor();
+    await page.goto(`${origin}/team`);
+    await page.locator(".picks label", { hasText: "Caster" }).click();
+    await page.getByLabel("Why would you like").fill("To bring players together");
+    await page.getByLabel("Which games").fill("Rocket League");
+    await page.getByLabel("Your email address").fill("someone@example.com");
+    await send.click();
+    await page.getByText("Sent. The team answers by email.").waitFor();
+  } catch (error) {
+    report("guest application", error.message.split("\n")[0]);
+  }
+  await context.close();
+}
+
 async function checkStreamerCard(context, origin) {
   const page = await context.newPage();
   try {
@@ -397,6 +432,7 @@ try {
     }
     await context.close();
   }));
+  if (site.session) await checkGuestApplication(browser, site.origin);
   if (site.session) await checkGamePages(browser, site.origin, links);
   if (site.session) {
     const context = await browser.newContext();

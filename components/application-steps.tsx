@@ -2,31 +2,55 @@ import type { ReactNode } from "react";
 import { getSession } from "../lib/auth/session";
 import { getMemberRequests } from "../lib/member-profile";
 import { statusText, type MemberRequests } from "../lib/member-requests";
+import { getOpenPositions } from "../lib/public-data";
 import { memberEditEnabled } from "../lib/public-site";
 
 const JOIN = <a className="cta after" href="/join" target="_blank" rel="noopener">Join us on Discord</a>;
 
 /** The step a visitor of an application page is at: sign in, join, or `children` with their requests. */
-export async function ApplicationSteps({ path, button, children }: {
+export async function ApplicationSteps({ path, button, children, guest }: {
   path: "/streamers/apply" | "/team";
   /** What to press in Discord while the website cannot take applications. */
   button: string;
   children: (requests: MemberRequests) => ReactNode;
+  /** The form for people who are not in our Discord, or null while none of its positions is open. */
+  guest: (positions: MemberRequests["applications"], signedIn: boolean) => ReactNode;
 }): Promise<ReactNode> {
   const signIn = <a className="cta after" href={`/api/auth/discord/start?returnTo=${path}`}>Sign in with Discord</a>;
   if (!memberEditEnabled(process.env)) {
     return <><p>Open #applications in our Discord and press {button}.</p>{JOIN}</>;
   }
+  const guestForm = async (signedIn: boolean) => {
+    const positions = await getOpenPositions();
+    return positions && guest(positions, signedIn);
+  };
   const session = await getSession();
   if (!session) {
-    return <><p>Sign in with Discord to apply. We do not ask for an email address: the team answers in a private chat in our Discord.</p>{signIn}</>;
+    const form = await guestForm(false);
+    return (
+      <>
+        <p>Sign in with Discord and be a member of our server. The team answers there in a private chat.</p>{signIn}
+        {form && <><h3 className="how">No Discord?</h3><p>Leave your email address instead.</p>{form}</>}
+      </>
+    );
   }
   const result = await getMemberRequests(session.discord.accessToken);
   if (result.state !== "refused") return children(result.requests);
   switch (result.code) {
     case "sign_in_required": return <><p>Your sign-in has ended. Please sign in again.</p>{signIn}</>;
-    case "not_a_member": return <><p>Join our Discord with this account first, because the team answers there. Then reload this page.</p>{JOIN}</>;
-    case "rules_first": return <p>Open GamerHQ in Discord and accept the rules. Then reload this page.</p>;
+    case "not_a_member":
+    case "rules_first": {
+      const form = await guestForm(true);
+      return (
+        <>
+          {result.code === "not_a_member"
+            ? <><p>You are signed in. Now join our Discord with this account, because the team answers there.</p>{JOIN}</>
+            : <p>You are signed in. Now open GamerHQ in Discord and accept the rules.</p>}
+          <p>Done? <a className="textlink" href={path}>Continue with your application</a></p>
+          {form && <><h3 className="how">Do not want to join yet?</h3><p>You can apply anyway. The team sees your Discord name.</p>{form}</>}
+        </>
+      );
+    }
     case "timed_out": return <p>You are timed out on the server. You can apply when the timeout ends.</p>;
     default: return <p>Applications are not available right now. Try again in a few minutes, or press {button} in our Discord.</p>;
   }

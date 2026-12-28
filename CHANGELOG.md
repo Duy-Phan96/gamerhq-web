@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- `/streamers/apply` and `/team` also take applications from people who are not in our Discord, with a contact: an email address,
+  or the Discord sign-in. This form appears once the bot offers `/public/v1/applications`. After joining, a link leads on with the application.
 - The home page, games, calendar and achievements no longer wait for the bot when the last answer is younger than ten minutes.
   They show it and fetch the new one for the next visitor. Leaderboard, streamers and news still wait, because a withdrawal counts there.
 - The app API returns the member cards to signed-in members (`/api/app/v1/me/members`), and the privacy page says so.

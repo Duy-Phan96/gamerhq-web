@@ -15,14 +15,14 @@ const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
   "full", "paused", "application", "host", "events_off",
   "game_exists", "closed", "not_ready", "wait", "gone",
-  "not_streamer", "missing", "link",
+  "not_streamer", "missing", "link", "contact_missing",
 ]);
 
 const STATUS: Record<string, number> = {
   sign_in_required: 401, not_a_member: 403, rules_first: 403, timed_out: 403,
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
-  not_streamer: 403, missing: 400, link: 400, gone: 404,
+  not_streamer: 403, missing: 400, link: 400, contact_missing: 400, gone: 404,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;
@@ -33,14 +33,14 @@ const settingsOf = (environment = process.env) => ({
 });
 
 async function ask(
-  path: string, accessToken: string, init: RequestInit, timeout: number,
+  path: string, accessToken: string | null, init: RequestInit, timeout: number,
   settings: { url?: string; secret?: string }, fetchImpl: typeof fetch,
 ): Promise<{ ok: true; body: unknown } | { ok: false; code: string }> {
   if (!settings.url || !settings.secret) return { ok: false, code: "unavailable" };
   try {
-    const response = await fetchImpl(new URL(`/public/v1/me/${path}`, settings.url), {
+    const response = await fetchImpl(new URL(path.startsWith("/") ? path : `/public/v1/me/${path}`, settings.url), {
       ...init,
-      headers: { ...init.headers, Authorization: `Bearer ${settings.secret}`, "X-Discord-Access-Token": accessToken },
+      headers: { ...init.headers, Authorization: `Bearer ${settings.secret}`, ...(accessToken && { "X-Discord-Access-Token": accessToken }) },
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(timeout),
@@ -180,6 +180,16 @@ export async function saveSection(
   if (!answer.ok) return answer;
   const { pending, existing, url } = answer.body as Record<string, unknown>;
   return { ok: true, pending: pending === true, existing: existing === true, url: chatLink(url) };
+}
+
+/** An application of somebody who is not a member. `accessToken` is null without a Discord sign-in. */
+export async function sendOpenApplication(
+  body: string, accessToken: string | null, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true } | { ok: false; code: string }> {
+  const answer = await ask("/public/v1/applications", accessToken, {
+    method: "PUT", body, headers: { "Content-Type": "application/json" },
+  }, 90_000, settings, fetchImpl);
+  return answer.ok ? { ok: true } : answer;
 }
 
 const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible"];

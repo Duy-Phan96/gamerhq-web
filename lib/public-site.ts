@@ -79,6 +79,8 @@ export function publicSiteDecision(
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
   if (memberEdit && (EDIT_PAGES.has(pathname) || DETAIL_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  // Applications work without a sign-in, but only together with the rest of the forms.
+  if (memberEdit && pathname === "/api/applications") return method === "PUT" ? "allow" : "method-not-allowed";
   if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";
   if (/^\/(api\/)?me(\/|$)/i.test(pathname)) return "not-found";
   if (isDashboardPath(pathname)) return "not-found";

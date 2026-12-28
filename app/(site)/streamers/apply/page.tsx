@@ -23,7 +23,8 @@ export default async function StreamerApplicationPage() {
         <li><h3>Other streamers</h3><p>A lounge to talk about setup, tools and growth, and to plan streams together.</p></li>
       </ul>
       <h2 className="how">Apply</h2>
-      <ApplicationSteps path="/streamers/apply" button="Apply as Streamer">
+      <ApplicationSteps path="/streamers/apply" button="Apply as Streamer" guest={(positions, signedIn) =>
+        positions.some(({ position }) => position === STREAMER) && <StreamerForm guest={{ signedIn }} />}>
         {(requests) => {
           const open = openApplication(requests);
           if (open) return <RunningApplication ticket={open} what="Your application" />;

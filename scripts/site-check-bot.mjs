@@ -108,6 +108,7 @@ const ANSWERS = {
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
   "me/members": { visible: true, own: "1", games: games.slice(0, 4).map(({ id, name }) => ({ id, name })), cards },
 };
+ANSWERS.applications = { applications: ANSWERS["me/requests"].applications };
 for (const card of cards) {
   ANSWERS[`me/members/${card.id}`] = {
     ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "Voice Rookie", times: 2 }, { name: "Paper Crown", times: 1 }],
@@ -139,7 +140,13 @@ function pickGames({ add, remove }) {
   for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
   return { saved: true };
 }
+/** Like the bot: an application without membership needs a Discord sign-in or an email address. */
+function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
+  return ANSWERS.applications.applications.some((open) => open.position === position) && motivation && contribution && (email || signedIn)
+    ? { saved: true } : undefined;
+}
 const CHANGES = {
+  applications: applyAsGuest,
   "me/games": pickGames,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
@@ -156,7 +163,7 @@ export async function startBot() {
     if (request.method === "PUT") {
       let text = "";
       for await (const part of request) text += part;
-      answer = CHANGES[section]?.(JSON.parse(text));
+      answer = CHANGES[section]?.(JSON.parse(text), Boolean(request.headers["x-discord-access-token"]));
     }
     response.writeHead(answer ? 200 : 404, { "Content-Type": "application/json" });
     response.end(JSON.stringify(answer ?? { code: "gone" }));

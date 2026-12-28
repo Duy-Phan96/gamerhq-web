@@ -21,7 +21,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/games/<game>` | A game that at least 10 members play: how many, their platforms, what else they play, next events. Totals only, groups under 3 are left out. Other games have no page, because nearly empty pages help nobody and search engines rate them as spam | Bot: `players`, `platforms`, `alsoPlay` in `/public/v1/games` | `lib/game-pages.ts`, `app/(site)/games/[game]/page.tsx` |
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/achievements` | The achievements that are not hidden, with how to get them, the ones for thanks last because they give no XP (`groupsOf`); below, how many are hidden, which of those were found and the share of members who have each. No names, no dates (owner 2026-12-24), and never a hint, picture or emoji that gives a hidden one away. Every achievement on the website links to its entry here or in `/me/progress` (`anchorOf`, `components/go-to-entry.tsx`; owner 2026-12-25) | Bot, `/public/v1/achievements`; until it sends `achievements`, the ones in `lib/site-content.ts` | `lib/achievement-discoveries.ts` |
-| `/streamers/apply` | Streamer application: public link to promote, the form needs the Discord sign-in. No email address is collected; the bot opens the same private chat as *Apply as Streamer* | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
+| `/streamers/apply` | Streamer application: public link to promote, members of the server sign in with Discord and get the same private chat as *Apply as Streamer*. Others leave an email address or sign in (owner 2026-12-28), once the bot offers `/public/v1/applications` | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
@@ -79,6 +79,8 @@ arrived, so it asks the member to reload.
 
 ## Privacy rules (owner)
 
+- Every application carries a contact: a Discord sign-in or an email address (owner 2026-12-28, replaces "no email addresses" of
+  2026-12-24). The website passes the address to the bot and neither stores nor logs it. Wording on `/privacy`: owner first.
 - Streamers and members appear publicly only after their own consent.
 - Member cards are visible only to signed-in members of the server. Everyone can hide their
   own (owner 2026-12-23).
