@@ -22,8 +22,13 @@ export default async function TeamPage() {
       </ul>
       <h2 className="how">Apply</h2>
       <ApplicationSteps path="/team" button="the button of your position" guest={(open, signedIn) => {
-        const positions = open.filter(({ position }) => Object.hasOwn(TEAM, position));
-        return positions.length > 0 && <TeamForm positions={positions} guest={{ signedIn }} />;
+        const { positions, paused } = teamState({ eventRequests: false, applications: open, tickets: [], suggestions: [] });
+        return positions.length > 0 && (
+          <>
+            {paused.length > 0 && <p className="zone">Not open right now: {paused.join(", ")}.</p>}
+            <TeamForm positions={positions} guest={{ signedIn }} />
+          </>
+        );
       }}>
         {(requests) => {
           const { running, positions, paused } = teamState(requests);
