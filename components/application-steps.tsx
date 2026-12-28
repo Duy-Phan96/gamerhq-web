@@ -58,9 +58,12 @@ export async function ApplicationSteps({ path, button, children, guest }: {
 
 export function RunningApplication({ ticket, what }: { ticket: MemberRequests["tickets"][number]; what: string }) {
   return (
-    <p className="flash">
-      {what} is with the team. Status: {statusText(ticket.status)}.
-      {ticket.url && <> <a className="textlink" href={ticket.url} rel="noreferrer">Open the chat</a></>}
-    </p>
+    <>
+      <p className="flash">
+        <strong>{what} is with the team.</strong> Status: {statusText(ticket.status)}. It opened a private channel in our Discord that only you
+        and the team can see. Its name starts with “ticket-”. The team answers there.
+      </p>
+      {ticket.url && <a className="cta" href={ticket.url} target="_blank" rel="noreferrer">Open the chat</a>}
+    </>
   );
 }
