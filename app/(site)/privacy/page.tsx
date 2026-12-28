@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
+import { getOpenPositions } from "../../../lib/public-data";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
 export const metadata = { title: "Privacy policy", robots: { index: false } };
@@ -11,6 +12,7 @@ export default async function PrivacyPage() {
   if (!operator) notFound();
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   const memberEdit = memberEditEnabled(process.env);
+  const guestApplications = memberEdit && (await getOpenPositions()) !== null;
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
@@ -55,12 +57,22 @@ export default async function PrivacyPage() {
         </>
       )}
 
+      {guestApplications && (
+        <>
+          <h2 id="applications">Applications without joining our Discord</h2>
+          <p>You can apply as a streamer or for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
+          <p>To stop mass submissions, our server remembers the IP address of an application for up to one hour, only in its working memory. The legal basis is our legitimate interest in a working form (Art. 6(1)(f) GDPR).</p>
+          <p>We delete your application and your contact details no later than three months after our answer, or earlier if you ask us to. If you join the team or become one of our streamers, we keep what we need for working together.</p>
+        </>
+      )}
+
       <h2>Leaderboard and streamer cards</h2>
       <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
+      <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
 
       <h2 id="youtube">Our YouTube uploads</h2>
       <p>With our internal app “GamerHQ YouTube” we upload our own videos to our own YouTube channel. The app uses YouTube API Services. Only the operator of GamerHQ connects a Google account to it. Visitors and members never do, and we receive no Google data about them.</p>

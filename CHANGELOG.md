@@ -10,6 +10,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The privacy page says what the bot keeps when somebody joins through a streamer's invite link.
+- `/streamers/apply` and `/team` also take applications from people who are not in our Discord, with a contact: an email address,
+  or the Discord sign-in. This form appears once the bot offers `/public/v1/applications`.
+  After sending, members read where their application is: in a private channel in Discord, with a button to it. After joining, a link leads on with the application.
 - The home page, games, calendar and achievements no longer wait for the bot when the last answer is younger than ten minutes.
   They show it and fetch the new one for the next visitor. News do the same for five minutes.
   Leaderboard and streamers still wait, because a withdrawal counts there.

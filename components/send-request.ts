@@ -9,9 +9,25 @@ const PROBLEMS: Record<string, string> = {
   invalid: "Please fill in every field.",
   game_exists: "Good news: we already have this game. Pick it in your profile.",
   closed: "This position is not open anymore. Reload the page to see the current ones.",
+  contact_missing: "Please check your email address. We need it to answer you.",
   not_ready: "The team has to finish the setup first. Please tell us in Discord.",
 };
+const TOO_MANY_APPLICATIONS = "We cannot take this application right now. If you already applied, we have it. Otherwise try again tomorrow, or join our Discord and apply there.";
 export type SendResult = { sent: boolean; text: string; url?: string | null };
+
+/** Sends an application of somebody who is not in our Discord. */
+export async function sendOpenApplication(fields: Record<string, string>, contact: { email: string; trap: string }, unconfirmed: string): Promise<SendResult> {
+  try {
+    const response = await fetch("/api/applications", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, ...contact }),
+    });
+    const answer = await response.json();
+    if (!response.ok) return { sent: false, text: (answer.code === "too_many" ? TOO_MANY_APPLICATIONS : PROBLEMS[answer.code]) ?? unconfirmed };
+    return { sent: true, text: contact.email.trim() ? "Sent. The team answers by email." : "Sent. The team contacts you on Discord." };
+  } catch {
+    return { sent: false, text: unconfirmed };
+  }
+}
 
 /** Sends one request to the team. `unconfirmed` is shown while nobody knows whether it arrived. */
 export async function sendRequest(kind: string, fields: Record<string, string>, unconfirmed: string): Promise<SendResult> {

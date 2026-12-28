@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LIMITS, streamerFields } from "../lib/streamer-application";
-import { sendRequest, type SendResult } from "./send-request";
+import { ContactField, NO_CONTACT } from "./contact-field";
+import { sendOpenApplication, sendRequest, type SendResult } from "./send-request";
 
 const FIELDS = [
   { name: "channel", label: "Link to your channel", hint: "Twitch, YouTube, Kick or TikTok. For example: twitch.tv/yourname" },
@@ -11,20 +12,24 @@ const FIELDS = [
   { name: "motivation", label: "Why would you like to stream with GamerHQ?", rows: 4 },
 ] as const;
 const UNCONFIRMED = "We could not confirm that your application arrived. Reload the page before you send it again.";
+const GUEST_UNCONFIRMED = "We could not confirm that your application arrived. Please try again in a few minutes.";
 
-export function StreamerForm() {
+/** `guest`: somebody who is not in our Discord, who needs a contact instead of the private chat. */
+export function StreamerForm({ guest }: { guest?: { signedIn: boolean } }) {
   const router = useRouter();
   const [texts, setTexts] = useState({ channel: "", games: "", motivation: "" });
+  const [contact, setContact] = useState(NO_CONTACT);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SendResult | null>(null);
 
   async function send() {
     setSending(true);
     setResult(null);
-    const next = await sendRequest("application", streamerFields(texts.channel, texts.games, texts.motivation), UNCONFIRMED);
+    const fields = streamerFields(texts.channel, texts.games, texts.motivation);
+    const next = await (guest ? sendOpenApplication(fields, contact, GUEST_UNCONFIRMED) : sendRequest("application", fields, UNCONFIRMED));
     setSending(false);
     setResult(next);
-    if (next.sent) router.refresh();
+    if (next.sent && !guest) router.refresh();
   }
 
   return (
@@ -46,6 +51,7 @@ export function StreamerForm() {
                 </div>
               );
             })}
+            {guest && <ContactField signedIn={guest.signedIn} value={contact} onChange={setContact} />}
             <button className="cta">{sending ? "Sending …" : "Send application"}</button>
           </fieldset>
         </form>

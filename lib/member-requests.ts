@@ -74,6 +74,12 @@ export function parseRequests(body: unknown): MemberRequests | null {
   };
 }
 
+/** The open positions, for people without a sign-in. */
+export function parseOpenPositions(body: unknown): MemberRequests["applications"] | null {
+  const list = (body as { applications?: unknown } | null)?.applications;
+  return parseRequests({ eventRequests: false, applications: list, tickets: [], suggestions: [] })?.applications ?? null;
+}
+
 const STATUS: Record<string, string> = {
   OPEN: "Open", IN_PROGRESS: "In progress", WAITING_FOR_USER: "Waiting for you", CLOSED: "Closed",
   NEW: "New", REVIEWING: "In review", ACCEPTED: "Accepted", DECLINED: "Declined", IMPLEMENTED: "Done",
