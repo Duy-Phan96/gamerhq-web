@@ -10,8 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
-- Notifications have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one switch per
-  topic with what it means, which messages always come, and a short guide to Discord's own settings. They left the profile page.
+- Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
+  switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
 - Pictures for shared links are kept on the server for five minutes, so apps do not wait for the same picture twice.
 - The privacy page says what the bot stores for Say Hi and Follow on member cards in Discord.
 - New logo: the house with the neon edge in the header, the browser tab, the home screen icon and the pictures of shared links.

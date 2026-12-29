@@ -7,6 +7,8 @@ import { SaveBar, toggled, useDraft } from "./profile-save";
 const GROUP_TEXT: Record<string, [title: string, hint: string]> = {
   platforms: ["Platforms", "Where do you usually play?"],
   hobbies: ["Hobbies", "They show up in your Discord profile."],
+  notifications: ["Notifications", "We ping you only for what you pick."],
+  content: ["News and deals", "Get pinged when something new is posted."],
   age: ["Age group", "Optional. Other members can see it as a role."],
   gender: ["Gender", "Optional. Other members can see it as a role."],
 };
@@ -93,11 +95,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         <section className="groups">
           <h2>Your roles in Discord</h2>
           <p>These are not on your member card.</p>
-          {["hobbies", "age", "gender"].map(options)}
-          <div className="entry">
-            <h3>Notifications</h3>
-            <p>Pings and reminders have their own page. <Link className="textlink" href="/me/notifications" prefetch={false}>Choose your notifications</Link></p>
-          </div>
+          {["hobbies", "notifications", "content", "age", "gender"].map(options)}
         </section>
         <section>
           <h2>Website leaderboard</h2>

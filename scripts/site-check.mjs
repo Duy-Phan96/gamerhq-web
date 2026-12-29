@@ -423,7 +423,7 @@ async function checkNotifications(context, origin) {
   try {
     await page.goto(`${origin}/me/notifications`);
     for (const [name, section, expected] of [
-      ["Gaming Deals", "options", { add: ["gaming-deals"], remove: [] }], ["Event reminders", "reminders", { on: false }],
+      ["Gaming deals", "messages", { key: "gaming-deals", on: true }], ["Event reminders", "reminders", { on: false }],
     ]) {
       const saved = page.waitForRequest((request) => request.method() === "PUT" && request.url().endsWith(`/api/me/${section}`));
       await page.getByText(name, { exact: true }).click();
@@ -432,7 +432,7 @@ async function checkNotifications(context, origin) {
       await page.getByRole("status").filter({ hasText: name }).waitFor();
     }
     await page.reload();
-    if (!await page.getByRole("switch", { name: "Gaming Deals" }).isChecked()) report("notifications", "a switch is off again after a reload");
+    if (!await page.getByRole("switch", { name: "Gaming deals" }).isChecked()) report("notifications", "a switch is off again after a reload");
     if (await page.getByRole("switch", { name: "Event reminders" }).isChecked()) report("notifications", "the reminders are on again after a reload");
   } catch (error) {
     report("notifications", error.message.split("\n")[0]);

@@ -565,7 +565,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .alerts label::before { content: ""; position: absolute; inset: 0; }
 .site .alerts li p { grid-column: 1; align-self: start; margin: 0; font-size: 15px; }
 .site .alerts input { grid-column: 2; grid-row: 1 / span 2; appearance: none; position: relative; width: 52px; height: 32px; margin: 0; background: var(--surface-container-highest); border: 2px solid var(--outline); border-radius: var(--corner-full); cursor: pointer; }
-.site .alerts label:not(:has(+ p)) + input { grid-row: 1; }
 .site .alerts input::after { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; background: var(--outline); border-radius: 50%; translate: 0 -50%; transition: left .15s; }
 .site .alerts input:checked { background: var(--primary); border-color: var(--primary); }
 .site .alerts input:checked::after { left: 22px; width: 24px; height: 24px; background: var(--on-primary); }

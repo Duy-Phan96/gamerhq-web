@@ -4,7 +4,7 @@ import { MemberRefusal, SignIn, SignOut } from "../../../../components/member-ar
 import { MemberTabs } from "../../../../components/member-tabs";
 import { NotificationSettings } from "../../../../components/notification-settings";
 import { getSession } from "../../../../lib/auth/session";
-import { getMemberEvents, getProfile } from "../../../../lib/member-profile";
+import { getMemberEvents, getMessages } from "../../../../lib/member-profile";
 import { memberEditEnabled } from "../../../../lib/public-site";
 
 export const metadata = { title: "Notifications", robots: { index: false } };
@@ -15,7 +15,8 @@ export default async function NotificationsPage() {
   const session = await getSession();
   if (!session) return <SignIn />;
   const token = session.discord.accessToken;
-  const [result, events] = await Promise.all([getProfile(token), getMemberEvents(token)]);
+  const [result, messages] = await Promise.all([getMemberEvents(token), getMessages(token)]);
+  const reminders = result.state === "ok" && result.events.available ? [{ key: "reminders", on: result.events.reminders }] : [];
   if (result.state === "refused" && result.code === "sign_in_required") {
     return <SignIn message="Your sign-in has ended. Please sign in again." />;
   }
@@ -25,8 +26,8 @@ export default async function NotificationsPage() {
       {result.state === "ok" ? (
         <>
           <h1>Notifications</h1>
-          <p>Choose what GamerHQ tells you. Every switch is saved at once and counts in Discord too.</p>
-          <NotificationSettings groups={result.profile.groups} reminders={events.state === "ok" && events.events.available ? events.events.reminders : null}>
+          <p>Our bot writes to you privately in Discord. Choose what about. Every switch is saved at once.</p>
+          <NotificationSettings switches={[...reminders, ...messages]}>
             <Guide />
           </NotificationSettings>
         </>
@@ -42,7 +43,7 @@ function Guide() {
     <>
       <section className="alerts">
         <h2>Messages you always get</h2>
-        <p>These are only about you, so they have no switch here.</p>
+        <p>These are only about you and have no switch.</p>
         <ul className="bullets">
           <li>Someone invites you to an event or a voice room.</li>
           <li>The host answers your application for an event, or you become the host.</li>
@@ -53,20 +54,20 @@ function Guide() {
         <h2>Good to know</h2>
         <div className="faq">
           <details>
-            <summary>What is the difference between a ping and a private message?</summary>
-            <p>A ping is a post in a channel that mentions you or a role you picked. Discord marks the channel in red and can show it on your phone. A private message comes from our bot and only you can read it.</p>
+            <summary>Where do the messages arrive?</summary>
+            <p>In your direct messages in Discord, from the GamerHQ bot. Only you can read them. Discord shows them on your phone like a message from a friend.</p>
           </details>
           <details>
-            <summary>I get too many notifications</summary>
-            <p>In Discord, open the menu at our server name and choose Notification Settings, on a phone Notifications. Pick “Only @mentions”. You then hear only from pings and private messages. You can set the same for a single channel.</p>
+            <summary>How do I stop a message?</summary>
+            <p>Come back to this page and turn its switch off. It counts at once.</p>
           </details>
           <details>
-            <summary>I picked something but hear nothing</summary>
-            <p>Look in the same Discord menu: the server must not be muted, and “Suppress All Role @mentions” must be off. On a phone, “Mobile Push Notifications” must be on, and your phone must allow notifications from Discord.</p>
+            <summary>I switched something on but get nothing</summary>
+            <p>Discord must let our bot write to you. Open your user settings in Discord, then Content &amp; Social. Under the social permissions, choose our server and turn direct messages on. On a phone, it must also allow notifications from Discord.</p>
           </details>
           <details>
-            <summary>I want no private messages at all</summary>
-            <p>In Discord, open your user settings, then Content &amp; Social. Under the social permissions, choose our server and turn direct messages off. Our bot can then no longer reach you either, so reminders and invitations stop too.</p>
+            <summary>What about notifications from channels?</summary>
+            <p>Discord has its own settings for them. Open the menu at our server name and choose Notification Settings, on a phone Notifications. There you pick all messages, only @mentions or nothing.</p>
           </details>
         </div>
       </section>
