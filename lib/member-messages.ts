@@ -7,7 +7,7 @@ export const GROUPS: readonly { title: string; text: string; topics: readonly To
       { key: "new-events", label: "New events", hint: "When a new public event opens, with a button to it." },
       { key: "giveaways", label: "Giveaways", hint: "When a giveaway starts, and how to enter it." },
       { key: "gaming-news", label: "Gaming news", hint: "News about games, at most one message a day." },
-      { key: "gaming-deals", label: "Gaming deals", hint: "Discounts on games, at most one message a day." },
+      { key: "gaming-deals", label: "Gaming deals", hint: "Advertising: discounts on games, at most one message a day." },
     ],
   },
   {

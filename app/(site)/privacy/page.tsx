@@ -75,6 +75,11 @@ export default async function PrivacyPage() {
       <p>Others can follow you only if you allow it. Your followers then get a private message when you join a public event, never for a private one. The bot stores who follows whom and which of your events it has already announced. You see how many members follow you, but not who. You can turn this off at any time, which removes all your followers. A follow also ends when one of you leaves the server.</p>
       <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for Say Hi is our legitimate interest in helping members get in touch (Art. 6(1)(f) GDPR). For being followed it is your consent (Art. 6(1)(a) GDPR), and for following someone it is providing the feature you use (Art. 6(1)(b) GDPR).</p>
 
+      <h2 id="bot-messages">Private messages from our bot</h2>
+      <p>On the Notifications page in My GamerHQ you choose what our bot writes to you about in Discord: new events, giveaways, gaming news and gaming deals. Messages about deals are advertising and can contain partner links that earn us a commission. You get messages on a topic only after you switch it on.</p>
+      <p>The bot stores which topics you switched on. You can switch each one off on the same page at any time. The messages then stop and the bot deletes that choice. It deletes all of them when you leave the server. If you turn off event reminders, the bot remembers that too.</p>
+      <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for the topics you switch on is your consent (Art. 6(1)(a) GDPR). For event reminders it is providing the event you joined (Art. 6(1)(b) GDPR).</p>
+
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
