@@ -122,7 +122,7 @@ export default async function HomePage() {
           <h2>{library.length} games in the library</h2>
           <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
         </div>
-        <ul className="wall">{wall.map(({ name, tags }) => <li key={name}><Link href={gameHref(name, library)}><GamePicture name={name} tags={tags} />{name}</Link></li>)}</ul>
+        <ul className="wall">{wall.map(({ name }) => <li key={name}><Link href={gameHref(name, library)}><GamePicture name={name} />{name}</Link></li>)}</ul>
         <Link className="cta after" href="/games">Browse all games</Link>
       </section>
 

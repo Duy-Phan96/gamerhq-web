@@ -17,7 +17,7 @@ export function ChosenGames({ games, library }: { games: Pulse["games"]; library
         {games.map(({ name, players }) => (
           <li key={name}>
             <Link href={gameHref(name, library)}>
-              <GamePicture name={name} tags={library.find((game) => game.name === name)?.tags} />
+              <GamePicture name={name} />
               <strong>{name}</strong>
               <span>{number.format(players)} {players === 1 ? "member plays" : "members play"} it</span>
             </Link>

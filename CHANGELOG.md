@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Games without a cover show a plain tile with their name instead of a drawing, and say why the cover is missing, for example
+  "Cover not shown: waiting for the publisher's permission".
 - 15 games show our own drawing instead of their cover, because their publishers do not allow official pictures on fan sites
   without a written yes, for example Warhammer 40,000 and Roblox. The footer has the notices of six more publishers.
 - Nine more games show their cover, and all 15 new games have their kinds and their official website. Fallout 76 and Starfield
