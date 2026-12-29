@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { noCover } from "../lib/game-covers";
 import type { GameInfo, Kind } from "../lib/game-info";
 import { GamePicture } from "./game-picture";
 
-export type ListedGame = GameInfo & { name: string; tags: string[]; page?: string; players?: number };
+export type ListedGame = GameInfo & { name: string; page?: string; players?: number };
 
 /** The public list of games. `search` is what a link to one game already filled in. */
 export function GameBrowser({ games, kinds, search }: { games: ListedGame[]; kinds: Kind[]; search: string }) {
@@ -37,12 +38,13 @@ export function GameBrowser({ games, kinds, search }: { games: ListedGame[]; kin
       <p className="zone" aria-live="polite">{shown.length} of {games.length} games</p>
       {shown.length ? (
         <ul className="shelf-games">
-          {shown.map(({ name, tags, kinds: own, coop, link, page, players }) => (
+          {shown.map(({ name, kinds: own, coop, link, page, players }) => (
             <li key={name}>
-              <GamePicture name={name} tags={tags} />
+              <GamePicture name={name} />
               <div>
                 <h2>{page ? <Link href={page}>{name}</Link> : name}</h2>
                 <p>{[...own, coop && "Co-op"].filter(Boolean).join(" · ")}</p>
+                {noCover(name) && <p className="no-cover">{noCover(name)}</p>}
                 <p className="where">
                   {page && <Link className="textlink" href={page} aria-label={`${players} members play ${name}`}>{players} members</Link>}
                   {link && <a className="textlink" href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`${name}: ${link.label}, opens a new tab`}>{link.label}</a>}

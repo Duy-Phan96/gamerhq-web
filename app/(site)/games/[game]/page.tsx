@@ -6,6 +6,7 @@ import { EventCalendar } from "../../../../components/event-calendar";
 import { GamePicture } from "../../../../components/game-picture";
 import { Icon } from "../../../../components/icon";
 import { withPages } from "../../../../lib/event-pages";
+import { noCover } from "../../../../lib/game-covers";
 import { gameInfo } from "../../../../lib/game-info";
 import { gameHref, gamesWithPage } from "../../../../lib/game-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
@@ -44,10 +45,11 @@ export default async function PublicGamePage({ params }: Props) {
     <section className="page">
       <p className="back"><Link className="textlink" href="/games">All games</Link></p>
       <div className="game-head">
-        <GamePicture name={game.name} tags={game.tags} />
+        <GamePicture name={game.name} />
         <div>
           <h1>Find people to play {game.name} with</h1>
           <p>{[...kinds, coop && "Co-op"].filter(Boolean).join(" · ")}</p>
+          {noCover(game.name) && <p className="no-cover">{noCover(game.name)}</p>}
         </div>
       </div>
       <p>{game.players} GamerHQ members play {game.name}. Meet them on our Discord, in chat or in voice.</p>

@@ -152,12 +152,14 @@ The brand guide with logos and colours is the owner's design system
 
 ### Pictures and links of games
 
-- `<GamePicture name tags? />` (`components/game-picture.tsx`) shows the cover of a game, else our own drawing: one per kind
-  of game. `gameHref(name, games)` is where a click on a game leads.
+- `<GamePicture name? />` (`components/game-picture.tsx`) shows the cover of a game, else a plain tile with its name in our
+  font (owner 2026-12-29: drawings looked unprofessional; no logos, lettering or symbols of our own for a game). Small tiles show the
+  same sign for every game, an event without a game a calendar. `noCover(name)` says why there is no cover: on large tiles, in the
+  games list and on the page of the game. `ASKED` in `lib/game-covers.ts` holds only games whose publisher was really asked. `gameHref(name, games)` is where a click on a game leads.
 - Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
   holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
-  in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the drawing stays.
-- **No cover without a written yes of the publisher.** A test keeps these games out; they show our drawing. Requests are the
+  in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the tile stays.
+- **No cover without a written yes of the publisher.** A test keeps these games out; they show the tile. Requests are the
   owner's (Riot and Larian were asked on 2026-12-25, others on 2026-12-29). Rules read on 2026-12-25 and 2026-12-29:
 
   | Games | What the publisher says |
