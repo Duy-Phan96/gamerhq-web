@@ -31,6 +31,6 @@ export function readOperator(environment: Record<string, string | undefined>): O
 
 /** An email that already asks for what we need to delete a member's data. */
 export function deletionMail(email: string): string {
-  const body = "Please delete what GamerHQ stores about me.\n\nMy Discord username:\nEverything, or only this part:\n";
+  const body = "Please delete what GamerHQ stores about me.\n\nMy Discord username:\n";
   return `mailto:${email}?subject=${encodeURIComponent("GamerHQ: delete my data")}&body=${encodeURIComponent(body)}`;
 }

@@ -18,15 +18,15 @@ export default async function DeleteDataPage() {
 
       <h2>How it works</h2>
       <ol>
-        <li>Write to <a href={deletionMail(operator.email)}>{operator.email}</a>. Tell us your Discord username and whether we should delete everything or only a part, for example your card texts.</li>
-        <li>We write to you on Discord to make sure that the request comes from you. If that does not work, we answer your email.</li>
+        <li>Write to <a href={deletionMail(operator.email)}>{operator.email}</a>. Tell us your Discord username.</li>
+        <li>We write to you on Discord to make sure that the request comes from you. If that does not work, we answer your email. If you host an event or have an open ticket, we settle that with you first.</li>
         <li>We delete the data within one month at the latest and confirm it by email.</li>
       </ol>
       <p>You can stay on our Discord server. The bot then starts again from zero. If you want it to store nothing new about you, leave the server as well.</p>
 
       <h2>What we delete</h2>
       <ul>
-        <li>Your member card with its texts, and your games, platforms and other choices</li>
+        <li>Your member card with its texts, and your settings, for example language and reminders</li>
         <li>Your XP, level, rank, achievements and Dailies</li>
         <li>Your event sign-ups, requests, suggestions and applications</li>
         <li>Your streamer card and your place on the leaderboard, if you have them</li>
@@ -34,17 +34,22 @@ export default async function DeleteDataPage() {
 
       <h2>What stays, and for how long</h2>
       <ul>
-        <li>Backups: up to 14 days, then they are replaced.</li>
+        <li>Games, platforms and other choices that are roles in Discord: as long as you are on our server. You can remove them yourself in your profile. When you leave, they are gone.</li>
+        <li>Messages in our Discord channels, written by you or by our bot about you, for example about a new level: they stay in Discord. You can delete your own while you are on the server, or name messages in your email and we delete them.</li>
+        <li>Past events and notes of our team: they stay, but without you.</li>
+        <li>Backups: up to 14 days, then they are deleted.</li>
+        <li>Technical logs: until newer entries overwrite them. They can contain your Discord user ID.</li>
         <li>Your request and our answer: three months, so that we can show what we did.</li>
         <li>If you are banned from our server: your Discord user ID and the reason, as long as the ban lasts. Otherwise a deletion would lift the ban.</li>
       </ul>
 
       <h2>What you can do yourself</h2>
       <ul>
+        <li>Delete only your card texts: empty them in your profile.</li>
         <li>Leave our Discord server: your card texts and your choices for this website are then deleted automatically. Your XP and achievements stay until you ask us to delete them.</li>
         <li>Sign out in the app: this deletes the access key on your phone. If you uninstall the app, reminders and your list of hidden members are gone too.</li>
         <li>Remove our access: in Discord under Settings, Authorized Apps.</li>
-        <li>Messages you wrote on our server are stored by Discord. You can delete them there, or name them in your email and we do it. We cannot delete your Discord account.</li>
+        <li>Delete your Discord account: only you can do that, in Discord.</li>
       </ul>
 
       <p>More about your data and your rights is in our <Link href="/privacy" prefetch={false}>privacy policy</Link>.</p>
