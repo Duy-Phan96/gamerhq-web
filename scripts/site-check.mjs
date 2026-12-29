@@ -343,6 +343,8 @@ async function checkEventPages(browser, origin, links) {
     if (answer.headers.get("content-type") !== "image/png" || bytes.length < 10_000) report("event pages", `the picture for shared links answers ${answer.status}`);
     if (shots) writeFileSync(`${shots}/share${path.replaceAll("/", "_")}.png`, bytes);
   }
+  const file = await fetch(`${origin}${paths[0]}/event.ics`);
+  if (!file.headers.get("content-type")?.startsWith("text/calendar") || !(await file.text()).includes("RRULE:FREQ=WEEKLY;BYDAY=MO")) report("event pages", `the calendar file answers ${file.status}`);
   const old = paths[0].replace(/\d{4}-\d{2}-\d{2}$/, "2020-01-06");
   links.push(...await checkPage(context, origin, old, "phone"));
   await page.goto(origin + old);

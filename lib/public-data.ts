@@ -14,7 +14,12 @@ export type PublicEvent = {
   recurring: boolean;
   official: boolean;
   streamer: boolean;
+  /** How long it takes. Missing while the bot is older. */
+  minutes?: number;
+  repeat?: EventRepeat;
 };
+/** Every week on these days, 0 is Monday, in the time zone of the event. `lastDate` is a day such as 2027-03-29. */
+export type EventRepeat = { weekdays: number[]; timezone: string; lastDate: string | null };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
 export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[] };
 /** A public event this streamer hosts. Title and time find it in the calendar. */
@@ -38,6 +43,14 @@ export function parseLanguages(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((code) => typeof code === "string") : [];
 }
 
+/** Nothing when a part is not understood: one right date is better than a wrong series. */
+function parseRepeat(value: unknown): { repeat?: EventRepeat } {
+  const { weekdays, timezone, lastDate = null } = (value ?? {}) as Partial<EventRepeat>;
+  if (!Array.isArray(weekdays) || !weekdays.length || !weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)) return {};
+  if (typeof timezone !== "string" || (lastDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(lastDate))) return {};
+  return { repeat: { weekdays, timezone, lastDate } };
+}
+
 export function parseEvents(body: unknown): PublicEvent[] | null {
   const data = body as { available?: unknown; events?: unknown } | null;
   if (data?.available !== true || !Array.isArray(data.events)) return null;
@@ -53,6 +66,8 @@ export function parseEvents(body: unknown): PublicEvent[] | null {
       recurring: item.recurring === true,
       official: item.official === true,
       streamer: item.streamer === true,
+      ...(Number.isInteger(item.minutes) && item.minutes > 0 ? { minutes: item.minutes } : {}),
+      ...parseRepeat(item.repeat),
     }];
   });
 }

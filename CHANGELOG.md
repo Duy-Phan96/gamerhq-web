@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Visitors can add a public event to Google Calendar or, as a file, to any other calendar, a weekly one with all its dates. The
+  buttons appear once the bot returns how long an event takes.
 - Every streamer whose card is on the website has a page of their own to share, with a picture for shared links. Hiding the card
   closes the page too. It lists the streamer's next public events once the bot returns them.
 - Every public event has a page of its own with a picture for shared links and a Share button, linked from the calendar, the
