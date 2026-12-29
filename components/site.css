@@ -299,6 +299,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days span { color: var(--on-surface-variant); font-size: 15px; font-variant-numeric: tabular-nums; }
 .site .days p { overflow-wrap: anywhere; }
 .site .days h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site .own-words { white-space: pre-line; overflow-wrap: anywhere; }
 .site .event-facts { max-width: 640px; }
 .site .shared { align-self: center; color: var(--on-surface-variant); font-size: 15px; }
 .site .langs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
@@ -403,7 +404,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .cards dl div, .site .membercard dl div { padding: 6px 0; }
 .site .cards dt, .site .membercard dt { color: var(--on-surface-variant); font-size: 14px; }
 .site .cards dd, .site .membercard dd { white-space: pre-line; }
-.site .cards .more { margin-top: auto; align-self: flex-start; }
+.site .cards .more { position: relative; margin-top: auto; align-self: flex-start; } /* above the link that covers the whole card */
 .site .page .now, .site .now { width: fit-content; margin-top: 12px; padding: 6px 14px; color: var(--on-tertiary-container); background: var(--tertiary-container); font-size: 14px; font-weight: 600; border-radius: var(--corner-s); }
 .site .now a { color: inherit; }
 .site .own-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; padding: 16px 20px; background: var(--surface-container); border-radius: var(--corner-l); }

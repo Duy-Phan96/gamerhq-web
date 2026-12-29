@@ -52,7 +52,7 @@ const ANSWERS = {
     ],
     achievements: pictures.slice(0, 14).map((name, i) => ({ name, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community", "Appreciation"][i % 4], xp: i % 4 === 3 ? 0 : 50 + i * 10, percent: i * 6.3 })),
   },
-  streamers: { streamers: NAMES.map((name) => ({ name, link: "https://www.twitch.tv/example", games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
+  streamers: { streamers: NAMES.map((name, i) => ({ name, link: `https://www.twitch.tv/example${i}`, events: i ? [] : events.slice(3, 4).map(({ title, startsAt }) => ({ title, startsAt })), games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 2970, levelXp: 120, levelXpNeeded: 400, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 15 },
     sources: [{ label: "🎙️ Voice", xp: 1800 }, { label: "💬 Messages", xp: 1170 }], achievements: [{ name: "First steps", times: 1 }],

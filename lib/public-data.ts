@@ -16,7 +16,9 @@ export type PublicEvent = {
   streamer: boolean;
 };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
-export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[] };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[] };
+/** A public event this streamer hosts. Title and time find it in the calendar. */
+export type StreamerEvent = { title: string; startsAt: string };
 export type News = { id: string; title: string; text: string; publishedAt: string };
 export type Game = { name: string; tags: string[]; community?: GameCommunity };
 
@@ -90,13 +92,19 @@ export function streamPlatform(link: unknown): string | null {
   return Object.entries(PLATFORMS).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
 }
 
+function parseStreamerEvents(events: unknown[]): StreamerEvent[] {
+  return (events as Partial<StreamerEvent>[]).flatMap((item) =>
+    typeof item?.title === "string" && typeof item.startsAt === "string" ? [{ title: item.title, startsAt: item.startsAt }] : []);
+}
+
 export function parseStreamers(body: unknown): Streamer[] | null {
   const data = body as { streamers?: unknown } | null;
   if (!Array.isArray(data?.streamers)) return null;
   return data.streamers.flatMap((item) => {
     const platform = streamPlatform(item?.link);
     if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
-    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about, languages: parseLanguages(item.languages) }];
+    return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about, languages: parseLanguages(item.languages),
+      ...(Array.isArray(item.events) ? { events: parseStreamerEvents(item.events) } : {}) }];
   });
 }
 

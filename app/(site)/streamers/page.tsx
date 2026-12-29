@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Languages } from "../../../components/languages";
 import { getStreamers } from "../../../lib/public-data";
+import { streamerHref, withStreamerPages } from "../../../lib/streamer-pages";
 
 export const metadata = {
   title: "Streamers",
@@ -18,18 +19,21 @@ export default async function StreamersPage() {
       <p>They play with the community. Watch their streams, or join their slots in the event calendar.</p>
       {streamers?.length ? (
         <ul className="cards">
-          {streamers.map(({ name, link, platform, games, when, about, languages }, index) => (
-            <li key={index}>
-              <h2>{name}</h2>
-              <Languages codes={languages} />
-              <p>{about}</p>
-              <dl>
-                <div><dt>Games</dt><dd>{games}</dd></div>
-                <div><dt>Usually live</dt><dd>{when}</dd></div>
-              </dl>
-              <a className="more" href={link} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Watch on ${platform}: ${name}`}>Watch on {platform}</a>
-            </li>
-          ))}
+          {withStreamerPages(streamers).map((streamer) => {
+            const { name, link, platform, games, when, about, languages, slug } = streamer;
+            return (
+              <li key={slug}>
+                <h2><Link href={streamerHref(streamer)}>{name}</Link></h2>
+                <Languages codes={languages} />
+                <p>{about}</p>
+                <dl>
+                  <div><dt>Games</dt><dd>{games}</dd></div>
+                  <div><dt>Usually live</dt><dd>{when}</dd></div>
+                </dl>
+                <a className="more" href={link} target="_blank" rel="noopener noreferrer nofollow" aria-label={`Watch on ${platform}: ${name}`}>Watch on {platform}</a>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className="empty">
