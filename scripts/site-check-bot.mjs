@@ -63,7 +63,9 @@ const ANSWERS = {
     groups: [
       { id: "platforms", single: false, options: choices("PC", "PlayStation 5", "Xbox Series X", "Nintendo Switch", "Mobile") },
       { id: "hobbies", single: false, options: choices("Music", "Films and series", "Photography") },
-      { id: "notifications", single: false, options: choices("Events", "Free games", "Server news") },
+      { id: "notifications", single: false, options: [
+        { key: "community-events", label: "Community Events", selected: true }, { key: "public-events", label: "Public Events", selected: false }, { key: "giveaways", label: "Giveaways", selected: true }] },
+      { id: "content", single: false, options: [{ key: "gaming-news", label: "Gaming News", selected: false }, { key: "gaming-deals", label: "Gaming Deals", selected: false }] },
       { id: "age", single: true, options: choices("18-24", "25-34") },
       { id: "gender", single: true, options: choices("Female", "Male", "Other") },
     ],
@@ -140,6 +142,16 @@ function pickGames({ add, remove }) {
   for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
   return { saved: true };
 }
+function pickOptions({ add, remove }) {
+  for (const option of ANSWERS["me/profile"].groups.flatMap((group) => group.options)) {
+    option.selected = add.includes(option.key) || (option.selected && !remove.includes(option.key));
+  }
+  return { saved: true };
+}
+function remind({ on }) {
+  ANSWERS["me/events"].reminders = on;
+  return { saved: true };
+}
 /** Like the bot: an application without membership needs a Discord sign-in or an email address. */
 function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
   return ANSWERS.applications.applications.some((open) => open.position === position) && motivation && contribution && (email || signedIn)
@@ -147,7 +159,7 @@ function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
 }
 const CHANGES = {
   applications: applyAsGuest,
-  "me/games": pickGames,
+  "me/games": pickGames, "me/options": pickOptions, "me/reminders": remind,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 const SLOW = { "me/achievements": 700, "me/events": 400 };

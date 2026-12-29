@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./icon";
 
-export type Tab = "home" | "profile" | "games" | "events" | "requests" | "members" | "progress";
+export type Tab = "home" | "profile" | "games" | "events" | "requests" | "notifications" | "members" | "progress";
 export const TABS: readonly (readonly [tab: Tab, label: string, href: string])[] = [
   ["home", "Home", "/me"],
   ["events", "Events", "/me/events"],
@@ -9,6 +9,7 @@ export const TABS: readonly (readonly [tab: Tab, label: string, href: string])[]
   ["members", "Members", "/me/members"],
   ["progress", "Progress", "/me/progress"],
   ["profile", "Profile", "/me/profile"],
+  ["notifications", "Notifications", "/me/notifications"],
   ["requests", "Requests", "/me/requests"],
 ];
 /** A phone shows this many pages in its bottom bar, the others behind "More". */
