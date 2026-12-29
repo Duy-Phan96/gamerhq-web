@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { DESIGNED, OPEN_ACHIEVEMENTS, designedPicture } from "../lib/achievement-pictures.ts";
+import { DESIGNED, OPEN_ACHIEVEMENTS, designedPicture, withKeys } from "../lib/achievement-pictures.ts";
 
 const folder = new URL("../public/achievements/", import.meta.url);
 const SIZE = 384;
@@ -31,4 +31,10 @@ test("the folder holds exactly the listed pictures, in the agreed format", () =>
     assert.deepEqual(webpSize(file), [SIZE, SIZE], name);
     assert.ok(file.length <= MOST_BYTES, `${name} has ${file.length} bytes`);
   }
+});
+
+test("the app gets a key for open achievements only", () => {
+  const given = [{ name: "Voice Regular", times: 1 }, { name: "Something hidden", times: 1 }, { name: "Dailies", times: 1 }];
+  assert.deepEqual(withKeys(given), [{ ...given[0], key: "voice-regular" }, given[1], given[2]]);
+  assert.deepEqual(withKeys([{ name: "Voice Regular", secret: true }]), [{ name: "Voice Regular", secret: true }]);
 });
