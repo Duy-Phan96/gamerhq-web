@@ -67,7 +67,7 @@ export default async function PrivacyPage() {
       )}
 
       <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
+      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2>Discord</h2>

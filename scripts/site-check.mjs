@@ -355,6 +355,23 @@ async function checkEventPages(browser, origin, links) {
   await wide.close();
 }
 
+/** A streamer card on the website has a page and a picture; a channel without a card has none. */
+async function checkStreamerPages(browser, origin, links) {
+  await Promise.all(["phone", "desktop"].map(async (name) => {
+    const context = await browser.newContext({ viewport: SCREENS[name] });
+    if (name !== "phone") await chooseLight(context, origin);
+    for (const path of ["/streamers/example0", "/streamers/example1"]) links.push(...await checkPage(context, origin, path, name));
+    await context.close();
+  }));
+  const page = await (await fetch(`${origin}/streamers/example0`)).text();
+  if (!page.includes("Play with") || !page.includes("noindex")) report("streamer pages", "miss the next event or are open for search engines");
+  const picture = new URL(/property="og:image" content="([^"]+)"/.exec(page)[1].replaceAll("&amp;", "&"));
+  const answer = await fetch(origin + picture.pathname + picture.search);
+  if (answer.headers.get("content-type") !== "image/png") report("streamer pages", `the picture for shared links answers ${answer.status}`);
+  if (shots) writeFileSync(`${shots}/share_streamer.png`, Buffer.from(await answer.arrayBuffer()));
+  if ((await fetch(`${origin}/streamers/nobody`)).status !== 404) report("streamer pages", "a channel without a card is not a 404");
+}
+
 /** A click on an achievement ends at its marked entry in a list. */
 async function checkAchievementLinks(context, origin) {
   await Promise.all([
@@ -463,7 +480,7 @@ try {
   }));
   if (site.session) await checkGuestApplication(browser, site.origin);
   if (site.session) await checkGamePages(browser, site.origin, links);
-  if (site.session) await checkEventPages(browser, site.origin, links);
+  if (site.session) await Promise.all([checkEventPages(browser, site.origin, links), checkStreamerPages(browser, site.origin, links)]);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);
