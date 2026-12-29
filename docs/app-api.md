@@ -41,10 +41,14 @@ bot's `/public/v1/events`.
     "level": 13, "totalXp": 9200, "levelXp": 200, "levelXpNeeded": 1300,
     "rank": "Gold III", "nextRank": {"name": "Gold II", "level": 15},
     "sources": [{"label": "🎙️ Voice", "xp": 6000}],
-    "achievements": [{"name": "First Steps", "times": 1}]
+    "achievements": [{"name": "Voice Regular", "times": 1, "key": "voice-regular"}]
   }
 }
 ```
+
+Every public achievement has a `key` here, in `/me/achievements` and on a member card: the name of its badge.
+Hidden achievements never have one, also not once they are unlocked, and neither has a public one that is
+new or renamed until the website knows it. Then show the picture of the category or a neutral one.
 
 `member` is `false` and `progress` is `null` for people who are not in the server.
 

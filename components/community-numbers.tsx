@@ -2,7 +2,7 @@ import Link from "next/link";
 import { busyFacts, type Pulse } from "../lib/community-pulse";
 import { gameHref } from "../lib/game-pages";
 import type { Game } from "../lib/public-data";
-import { AchievementArt } from "./achievement-art";
+import { AchievementDrawing } from "./achievement-art";
 import { GamePicture } from "./game-picture";
 
 const number = new Intl.NumberFormat("en-GB");
@@ -40,7 +40,7 @@ export function Totals({ pulse }: { pulse: Pulse }) {
       <h3>What our members did in the last {pulse.days} days</h3>
       <ul>
         {facts.map(({ key, value, text }) => (
-          <li key={key}><AchievementArt name={PICTURES[key]} /><p><strong>{number.format(value)}</strong>{text}</p></li>
+          <li key={key}><AchievementDrawing name={PICTURES[key]} /><p><strong>{number.format(value)}</strong>{text}</p></li>
         ))}
       </ul>
     </section>

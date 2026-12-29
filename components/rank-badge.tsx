@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { RankName } from "../lib/ranks";
 
 // Fixed colours like the achievement pictures: a night-blue shield in the light of its rank.
-const NIGHT = "#13294d", LIT = "#f2bc5c", DARK = "#2a4c83";
+const NIGHT = "#13294d", LIT = "#f7c544", DARK = "#2a4c83";
 const COLORS: Record<RankName, [light: string, deep: string]> = {
   Bronze: ["#f0ad73", "#b8743c"], Silver: ["#dfe3ea", "#98a1ae"], Gold: ["#f9d36f", "#cf9a25"], Platinum: ["#99d2c3", "#4f9c8a"],
   Diamond: ["#95cdf7", "#4a8fca"], Master: ["#ffa765", "#d5712a"], Grandmaster: ["#ffa496", "#cf5c4c"], Legend: ["#e1aef7", "#a066c2"],

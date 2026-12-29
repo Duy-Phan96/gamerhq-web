@@ -16,6 +16,7 @@ export default async function StreamerApplicationPage() {
     <section className="page">
       <h1>Stream with GamerHQ</h1>
       <p>Do you stream? Join or organize events with us. Every streamer is welcome. Our community language is English.</p>
+      <p><a className="textlink" href="#next">See what happens after you apply</a></p>
       <h2 className="how">What you get</h2>
       <ul className="cards">
         <li><h3>Your own slot</h3><p>A recurring time to play with the community. It is in our streamer schedule, and members can join in.</p></li>
@@ -34,6 +35,13 @@ export default async function StreamerApplicationPage() {
           return <><p>The team reads your application and answers in a private chat in our Discord.</p><StreamerForm /></>;
         }}
       </ApplicationSteps>
+      <h2 className="how" id="next">What happens after you apply</h2>
+      <ol className="path four">
+        <li><h3>The team answers</h3><p>In a private chat in our Discord. If you applied without joining it, we use the contact you left.</p></li>
+        <li><h3>You get the Streamer role</h3><p>Once you are accepted and in our Discord. It opens the streamer guide and the lounge with our other streamers.</p></li>
+        <li><h3>Set up your streamer card</h3><p><Link className="textlink" href="/me/streamer" prefetch={false}>Fill it in here</Link> or in Discord. You decide if this website shows it too.</p></li>
+        <li><h3>Plan your first event</h3><p>Request a slot in the streamer guide. The event team plans it with you and creates it. Then you host it, and members find it in the <Link className="textlink" href="/calendar">event calendar</Link>.</p></li>
+      </ol>
       <p className="zone">Questions first? See <Link className="textlink" href="/streamers">our streamers</Link> or ask in our Discord.</p>
     </section>
   );

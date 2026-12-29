@@ -67,12 +67,12 @@ test("the app gets events without the names of hosts and players", () => {
   assert.ok(!/hosts|playerNames|Host name|Player name/.test(JSON.stringify(sent)));
 });
 
-test("a member card in the app names only the month of joining", () => {
+test("a member card in the app names only the month of joining and has the keys of achievements", () => {
   const card = {
     id: "7001", name: "Nova", rank: null, games: [], platforms: [], lookingFor: "", now: null, about: "", interests: "",
-    since: "2026-12-17T18:42:05Z", level: 7, achievements: [], url: "https://discord.com/channels/1/2/7001",
+    since: "2026-12-17T18:42:05Z", level: 7, achievements: [{ name: "First Mate", times: 1 }], url: "https://discord.com/channels/1/2/7001",
   };
-  assert.deepEqual(appCard(card), { ...card, since: "2026-12-01T00:00:00Z" });
+  assert.deepEqual(appCard(card), { ...card, since: "2026-12-01T00:00:00Z", achievements: [{ name: "First Mate", times: 1, key: "first-mate" }] });
 });
 
 test("only small JSON objects are read", async () => {

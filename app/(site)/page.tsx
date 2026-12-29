@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { AchievementArt } from "../../components/achievement-art";
+import { AchievementArt, AchievementDrawing } from "../../components/achievement-art";
 import { ChosenGames, Totals } from "../../components/community-numbers";
 import { Houses } from "../../components/houses";
 import { GamePicture } from "../../components/game-picture";
@@ -58,19 +58,19 @@ export default async function HomePage() {
         </div>
         <div className="ways">
           <article>
-            <AchievementArt name="First Game" />
+            <AchievementDrawing name="First Game" />
             <h3>Find people for your game</h3>
             <p>Pick your game to see its page. In our Discord you ping its players in #gaming-chat and start right away.</p>
             <Link className="cta small" href="/games">Find your game</Link>
           </article>
           <article>
-            <AchievementArt name="Voice Regular" />
+            <AchievementDrawing name="Voice Regular" />
             <h3>Open your own voice room</h3>
             <p>Click Create Voice in our Discord and a room opens just for you and your friends. It disappears when everyone leaves.</p>
             <a className="cta small" href="/join" target="_blank" rel="noopener">Open Discord</a>
           </article>
           <article>
-            <AchievementArt name="Event Regular" />
+            <AchievementDrawing name="Event Regular" />
             <h3>Join an event</h3>
             <p>Our team runs events across many games. Press Join and the bot reminds you before it starts.</p>
             <Link className="cta small" href="/calendar">See all events</Link>

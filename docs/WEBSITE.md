@@ -23,7 +23,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
 | `/streamers/<channel>` | One streamer card with a Share button, only while its streamer shows it on the website. `noindex`, because search engines keep copies longer than a consent may last. The address is the name of the channel, so it survives a new server name. The next events appear once `/public/v1/streamers` returns `events` | Bot | `lib/streamer-pages.ts`, `app/(site)/streamers/[streamer]/` |
 | `/achievements` | The achievements that are not hidden, with how to get them, the ones for thanks last because they give no XP (`groupsOf`); below, how many are hidden, which of those were found and the share of members who have each. No names, no dates (owner 2026-12-24), and never a hint, picture or emoji that gives a hidden one away. Every achievement on the website links to its entry here or in `/me/progress` (`anchorOf`, `components/go-to-entry.tsx`; owner 2026-12-25) | Bot, `/public/v1/achievements`; until it sends `achievements`, the ones in `lib/site-content.ts` | `lib/achievement-discoveries.ts` |
-| `/streamers/apply` | Streamer application: public link to promote, members of the server sign in with Discord and get the same private chat as *Apply as Streamer*. Others leave an email address or sign in (owner 2026-12-28), once the bot offers `/public/v1/applications` | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
+| `/streamers/apply` | Streamer application: public link to promote, members of the server sign in with Discord and get the same private chat as *Apply as Streamer*. Others leave an email address or sign in (owner 2026-12-28), once the bot offers `/public/v1/applications`. Below the form: the four steps after an application. They describe what the bot and the team really do (`docs/STREAMER_HUB.md` in the GamerHQ repository), so change them together | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
 | `/team` | Applications as caster, event manager or moderator, with one link to promote. Only positions that are open in Discord can be picked | Bot, changes too | `components/team-form.tsx`, `lib/team-application.ts`, `components/application-steps.tsx` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
@@ -107,7 +107,7 @@ Site text is English.
 
 ## Look
 
-The website uses the GamerHQ brand "Zuhause" (home) on [Material Design 3](https://m3.material.io):
+The website uses the GamerHQ brand (a house where someone is home) on [Material Design 3](https://m3.material.io):
 calm surfaces, blue for what can be pressed, amber only as light. It is dark for everyone, whatever the device is set to (owner 2026-12-25), until the
 visitor chooses light with the night mode switch in the top bar. The choice is kept in the cookie
 `gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
@@ -118,11 +118,14 @@ The brand guide with logos and colours is the owner's design system
   `--surface-container` …), plus the brand and rank colours. Use the roles, never a fixed colour. Text on
   `--x` is always `--on-x`. Only the evening picture on the home page and the achievement pictures have fixed colours.
 - **Amber** (`--light`) is a lit window or a taken place: never a button, a large area or text.
-- **Logo**: `components/logo.tsx`, the original drawing with colours for day and night. No glow, no frame, no gradient.
+- **Logo**: `components/logo.tsx`, the round house with the neon edge (`public/logo-96.png`, `logo-192.png`) in its own colours by day and night,
+  next to the name in the colour of the text. Never recolour it or add a glow.
+- **Turquoise and violet** exist only in the logo and as the thin roof edges of the front houses (`ROOF_EDGE` in `components/houses.tsx`):
+  never on a button, an area or text.
 - **Font**: Hanken Grotesk for everything (`app/fonts`, SIL Open Font License). Headings 700, titles and buttons 600.
 - **Icons and share picture**: `app/favicon.ico`, `icon.png`, `apple-icon.png`, `opengraph-image.png`. Pages with a picture of their own draw it with
   `components/share-picture.tsx`. It needs static TTF files (Latin letters only, made from the WOFF2 with fontTools) and leaves out
-  emojis and other scripts, which the renderer would load from other servers.
+  emojis and other scripts, which the renderer would load from other servers. Finished pictures stay in memory for five minutes (`lib/keep.ts`).
 - **Buttons**: `cta` for the one main action, `ghost` for the second, `plain` for the rest.
 - **Lists** (`days`, `own`, `stats` …) are one group with round outside corners. Choices are chips (`picks`).
 - **Navigation**: the bar on top has the public pages. The member area has a rail on the left, and on
@@ -131,6 +134,21 @@ The brand guide with logos and colours is the owner's design system
 
 *Web checks* open phone and laptop in dark, tablet and desktop in light;
 `SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
+
+### Pictures of achievements
+
+- `<AchievementArt name category? />` shows the designed picture of an achievement, else our drawing. `<AchievementDrawing>` is
+  always the drawing, for places that use it as a symbol (ways to join, XP, numbers of the week).
+- A designed picture is `public/achievements/<key>.webp`: 384 x 384 pixels, WebP, transparent around the badge, at most 60 kB.
+  The key is the name in small letters with hyphens; `OPEN_ACHIEVEMENTS` in `lib/achievement-pictures.ts` has all of them.
+  All 26 are there, drawn by GamerHQ Design (style "Medaille"). A new achievement keeps a drawing until its picture is made:
+  then add the file and its key. A test checks list, names, format, size and weight.
+- The rim shows the difficulty (bronze, silver, gold, violet only for GamerHQ Legend), not the rank of the member. Don't recolour
+  a badge and put no glow behind it.
+- The badge must be recognisable at 40 pixels (member card) and as a grey, half transparent picture (not unlocked yet).
+- Never put the name or a picture of a hidden achievement into this repository: it is open to everyone, like `public`. The website has no
+  place for those yet; members who unlocked one see the drawing of its category. They need a source that checks the
+  sign-in first, best the bot, so that the app can use it too.
 
 ### Pictures and links of games
 

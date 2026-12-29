@@ -46,7 +46,7 @@ export function rankOf(name: string | null | undefined): { rank: RankInfo; lit: 
 export const xpWays = [
   { title: "Talk in voice", xp: "5 XP", per: "every 10 minutes, with at least one other person", picture: "Voice Regular" },
   { title: "Join an event", xp: "50 XP", per: "per event with two or more players", picture: "Event Regular" },
-  { title: "Do your Dailies", xp: "up to 50 XP", per: "a day: 10 for each task, 10 more for all four", picture: "Early Bird" },
+  { title: "Do your Dailies", xp: "up to 50 XP", per: "a day: 10 for each task, 10 more for all four", picture: "Dailies" },
   { title: "Chat", xp: "3 XP", per: "at most every 10 minutes", picture: "Chatterbox" },
   { title: "Say Thanks", xp: "5 XP", per: "when you thank someone, once a day per member", picture: "Thank You" },
   { title: "Unlock achievements", xp: "Extra XP", per: "for most of the ones you unlock", picture: "" },

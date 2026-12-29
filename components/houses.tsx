@@ -7,6 +7,10 @@ const FRONT = [
   "M57 440V356L228 216 399 356V440Z", "M422 440V298L574 174 726 298V440Z", "M749 440V376L929 226 1110 376V440Z",
   "M1132 440V318L1284 194 1436 318V440Z", "M1460 440V356L1630 216 1801 356V440Z", "M1824 440V298L1976 174 2128 298V440Z",
 ];
+/** Only the roof of a front house, without its walls. */
+export const roof = (house: string) => house.replace(/^M(\S+) \S+V(\S+)L(.+)V\S+$/, "M$1 $2L$3");
+/** The only colours of the logo outside the logo, from left to right along the front roofs. */
+export const ROOF_EDGE = ["#5cc3f5", "#7e95f5", "#a884ee"];
 /** x, y, size, lit */
 const BACK_WINDOWS = [
   [289, 177, 42, 1], [388, 177, 42, 0], [916, 160, 45, 0], [1022, 160, 45, 1], [1847, 177, 42, 1], [651, 176, 40, 0],
@@ -30,8 +34,11 @@ export function Houses({ online }: { online?: number | null }) {
   ));
   return (
     <svg className="houses" viewBox="0 0 1920 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <linearGradient id="roof-edge" x1="0" x2="1920" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        {ROOF_EDGE.map((color, i) => <stop key={color} offset={i / 2} stopColor={color} />)}
+      </linearGradient>
       <g className="far">{BACK.map((d) => <path key={d} d={d} />)}{windows(BACK_WINDOWS)}</g>
-      <g className="near">{FRONT.map((d) => <path key={d} d={d} />)}{windows(FRONT_WINDOWS)}</g>
+      <g className="near">{FRONT.map((d) => <path key={d} d={d} />)}{FRONT.map((d) => <path key={d} className="edge" d={roof(d)} />)}{windows(FRONT_WINDOWS)}</g>
     </svg>
   );
 }
