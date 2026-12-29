@@ -714,3 +714,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .library .picks { flex: none; z-index: 1; margin: -6px -8px -6px 0; }
 .site .library .picks label { background-color: var(--surface); }
 .site .library .picks label:has(:checked) { background-color: var(--secondary-container); }
+
+/* A designed picture brings its own shape and colours. */
+.site .art.designed { padding: 0; background: none; object-fit: contain; }
+.site .gallery li:not(.unlocked) .art.designed { filter: grayscale(1); opacity: .5; }

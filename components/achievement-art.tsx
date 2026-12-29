@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { pictureOf } from "../lib/achievement-pictures";
+import { designedPicture, pictureOf } from "../lib/achievement-pictures";
 import type { Picture } from "../lib/achievement-pictures";
 
 // Brand colours: light blues, rank colours, and amber for light. N is the night behind the picture.
@@ -322,7 +322,14 @@ const ART: Record<Picture, ReactNode> = {
   ),
 };
 
-/** Decoration next to the name, so screen readers skip it. */
-export function AchievementArt({ name, category }: { name: string; category?: string }) {
+/** Our drawing of an achievement, also used as a symbol for voice, games and events. */
+export function AchievementDrawing({ name, category }: { name: string; category?: string }) {
   return <svg className="art" viewBox="0 0 96 96" aria-hidden="true">{ART[pictureOf(name, category)]}</svg>;
+}
+
+/** The designed picture, or our drawing until there is one. Decoration next to the name, so screen readers skip it. */
+export function AchievementArt({ name, category }: { name: string; category?: string }) {
+  const picture = designedPicture(name);
+  // eslint-disable-next-line @next/next/no-img-element -- a small file in its final size
+  return picture ? <img className="art designed" src={picture} alt="" width={96} height={96} loading="lazy" /> : <AchievementDrawing name={name} category={category} />;
 }
