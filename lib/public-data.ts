@@ -20,6 +20,11 @@ export type Streamer = { name: string; link: string; platform: string; games: st
 /** A public event this streamer hosts. Title and time find it in the calendar. */
 export type StreamerEvent = { title: string; startsAt: string };
 export type News = { id: string; title: string; text: string; publishedAt: string };
+/** Advertising: every place that shows `url` must label it. The bot's `image` is left out, because phones would load it from the shop. */
+export type Deal = {
+  id: string; title: string; category: string; partner: string; price: number | null; regularPrice: number | null;
+  currency: string; discount: number | null; note: string | null; url: string; postedAt: string; endsAt: string | null;
+};
 export type Game = { name: string; tags: string[]; community?: GameCommunity };
 
 const FRESH_MS = 60_000;
@@ -117,6 +122,33 @@ export function parseNews(body: unknown): News[] | null {
       : []);
 }
 
+function isShopLink(value: unknown): value is string {
+  if (typeof value !== "string" || !URL.canParse(value)) return false;
+  const { protocol, username, password } = new URL(value);
+  return protocol === "https:" && !username && !password;
+}
+
+export function parseDeals(body: unknown): Deal[] | null {
+  const data = body as { deals?: unknown } | null;
+  if (!Array.isArray(data?.deals)) return null;
+  const amount = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null);
+  return data.deals.flatMap((item) => {
+    const texts = [item?.id, item?.title, item?.category, item?.partner, item?.currency];
+    if (!texts.every((value) => typeof value === "string") || !isShopLink(item.url) || Number.isNaN(Date.parse(item.postedAt))) return [];
+    return [{
+      id: item.id, title: item.title, category: item.category, partner: item.partner,
+      price: amount(item.price), regularPrice: amount(item.regularPrice), currency: item.currency, discount: amount(item.discount),
+      note: typeof item.note === "string" ? item.note : null, url: item.url, postedAt: item.postedAt,
+      endsAt: Number.isNaN(Date.parse(item.endsAt)) ? null : item.endsAt,
+    }];
+  });
+}
+
+/** Deals that have not ended since the bot was asked, of one category if there is one. */
+export function runningDeals(deals: Deal[], category: string | null, now = Date.now()): Deal[] {
+  return deals.filter((deal) => (!category || deal.category === category) && (!deal.endsAt || Date.parse(deal.endsAt) > now));
+}
+
 export function apiLoader({ url, secret }: Settings): Loader | null {
   if (!url?.trim() || !secret?.trim()) return null;
   const base = url.trim();
@@ -178,6 +210,8 @@ export const getStreamers = source("/public/v1/streamers", parseStreamers, CONSE
 /** Announcements of the owner. null means they are unavailable, or the bot is older. Expires early, because a deletion counts;
  * shown at once until then, because the home page and every footer ask for them. */
 export const getNews = source("/public/v1/news", parseNews, CONSENT_STALE_MS, CONSENT_STALE_MS);
+/** Running deals for the app. null: the bot is older or away. Expires early, because a deleted deal must go. */
+export const getDeals = source("/public/v1/deals", parseDeals, CONSENT_STALE_MS);
 /** Positions that also take applications without membership. null: the bot is older or away, then only the way over Discord is shown. */
 export const getOpenPositions = source("/public/v1/applications", parseOpenPositions, CONSENT_STALE_MS);
 export const getGames = async (): Promise<Game[]> => (await liveGames()) ?? library;

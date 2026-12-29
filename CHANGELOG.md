@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
+  website itself has no page for either. The privacy page covers both.
 - The app gets a stable `key` with every public achievement, never with a hidden one.
 - Every public achievement has its own badge. The rim shows how hard it is: bronze, silver or gold, violet for GamerHQ Legend.
 - Names and drawings of hidden achievements are no longer part of the code. A member who unlocked one sees the drawing of its category.

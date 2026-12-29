@@ -57,6 +57,14 @@ export default async function PrivacyPage() {
         </>
       )}
 
+      {memberEdit && (
+        <>
+          <h2 id="app-hunt-deals">Monster Hunt and deals in our app</h2>
+          <p>Monster Hunt: a hit in the app counts as if you had made it in Discord. Our bot stores when you hit, your damage and the XP you get. Other members who can open the Monster Hunt channel see your server name and your damage in the list of last hits, in the app and in Discord. If you hide your member card, the app shows your hit without your name. The legal basis is providing the feature you use (Art. 6(1)(b) GDPR).</p>
+          <p>Deals: they are advertising and labelled as such. We do not store which deals you open. When you open one, the privacy policy of the shop applies, and the link tells the shop that you come from GamerHQ.</p>
+        </>
+      )}
+
       {guestApplications && (
         <>
           <h2 id="applications">Applications without joining our Discord</h2>

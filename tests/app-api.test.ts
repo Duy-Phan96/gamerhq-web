@@ -101,11 +101,11 @@ test("the app routes exist only while they are switched on", () => {
   assert.equal(publicSiteDecision("GET", "/me", false, false, true), "not-found");
 });
 
-test("only the member's events and profile accept a change", () => {
+test("only the member's events, profile and hunt accept a change", () => {
   const allows = (method: string, path: string) => publicSiteDecision(method, path, false, false, true) === "allow";
-  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/legends", "/api/app/v1/me/members", "/api/app/v1/me/members/7001", "/api/app/v1/me/events", "/api/app/v1/streamers", "/api/app/v1/news"]) {
+  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/legends", "/api/app/v1/me/members", "/api/app/v1/me/members/7001", "/api/app/v1/me/events", "/api/app/v1/me/hunt", "/api/app/v1/streamers", "/api/app/v1/news", "/api/app/v1/deals"]) {
     assert.ok(allows("GET", path));
-    assert.equal(allows("PUT", path), ["/me/events", "/me/profile"].some((end) => path.endsWith(end)));
+    assert.equal(allows("PUT", path), ["/me/events", "/me/profile", "/me/hunt"].some((end) => path.endsWith(end)));
     assert.equal(allows("POST", path), false);
     assert.equal(publicSiteDecision("GET", path, true, true), "not-found");
   }
@@ -121,6 +121,7 @@ test("a refusal keeps the bot's reason and hides everything else", async () => {
   assert.deepEqual(await answer("full"), [409, "full"]);
   assert.deepEqual(await answer("sign_in_required"), [401, "sign_in_required"]);
   assert.deepEqual(await answer("gone"), [404, "gone"]);
+  for (const code of ["resting", "no_monster", "away", "hunt_off"]) assert.deepEqual(await answer(code), [409, code]);
   assert.deepEqual(await answer("something_new"), [503, "unavailable"]);
 });
 

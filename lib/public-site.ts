@@ -31,10 +31,12 @@ const APP_PATHS = new Map([
   ["/api/app/v1/me/achievements", ["GET", "HEAD"]],
   ["/api/app/v1/me/legends", ["GET", "HEAD"]],
   ["/api/app/v1/me/events", ["GET", "HEAD", "PUT"]],
+  ["/api/app/v1/me/hunt", ["GET", "HEAD", "PUT"]],
   ["/api/app/v1/me/members", ["GET", "HEAD"]],
   ["/api/app/v1/events", ["GET", "HEAD"]],
   ["/api/app/v1/streamers", ["GET", "HEAD"]],
   ["/api/app/v1/news", ["GET", "HEAD"]],
+  ["/api/app/v1/deals", ["GET", "HEAD"]],
   // Discord returns every sign-in to this one registered address.
   ["/api/auth/discord/callback", ["GET", "HEAD"]],
 ]);
