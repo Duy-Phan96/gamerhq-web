@@ -72,7 +72,7 @@ export default async function PrivacyPage() {
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2 id="app">Our app “GamerHQ”</h2>
-      <p>The app shows the same data as this website and has no advertising, no analytics and no tracking. Events, streamers and news work without a sign-in. Like a browser, the app sends your IP address to our server, which needs it to answer.</p>
+      <p>The app shows the same data as this website. The app has no analytics and no tracking. The only advertising is the deals, which are labelled. Events, streamers and news work without a sign-in. Like a browser, the app sends your IP address to our server, which needs it to answer.</p>
       <ul>
         <li>Sign-in: you sign in with Discord in your phone&apos;s browser. Discord tells us your user ID, your names and your profile picture reference. The app then receives an encrypted access key. It is stored only on your phone, not in a database of ours, and works until the access from Discord expires, usually after seven days. When you sign out, the app deletes it.</li>
         <li>What you do in the app: if you change your profile or join an event, our Discord bot saves it as if you had done it in Discord.</li>
