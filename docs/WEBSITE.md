@@ -157,8 +157,35 @@ The brand guide with logos and colours is the owner's design system
 - Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
   holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
   in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the drawing stays.
-- **No cover without a written yes of the publisher**: League of Legends, Teamfight Tactics and Valorant (Riot), Baldur's
-  Gate 3 (Larian). A test keeps them out. Requests are the owner's.
+- **No cover without a written yes of the publisher.** A test keeps these games out; they show our drawing. Requests are the
+  owner's (Riot and Larian were asked on 2026-12-25, others on 2026-12-29). Rules read on 2026-12-25 and 2026-12-29:
+
+  | Games | What the publisher says |
+  | --- | --- |
+  | League of Legends, Teamfight Tactics, Valorant | Riot: written licence |
+  | Baldur's Gate 3 | Larian: written consent |
+  | Elden Ring, ARMORED CORE VI | FromSoftware site policy: pictures and logos only with prior written consent |
+  | Fallout 76, Starfield, The Elder Scrolls Online | ZeniMax brand guidelines: logos and illustrations "never without an express license" |
+  | Warframe | Digital Extremes content policy: no logo without express written consent |
+  | Formula 1 | Formula 1 guidelines: no logo for any purpose without a written licence |
+  | Wuthering Waves | Kuro's guidelines allow new fan works only, nothing original may be shared |
+  | Warhammer 40,000, Vermintide 2, Total War: Warhammer III | Games Workshop guidelines: fan sites without official artwork, imagery or logos |
+  | Roblox | Roblox: logo not for general use, no unsolicited requests |
+  | BeamNG.drive | BeamNG trademark guidelines: logo only with prior written consent |
+  | PUBG: Battlegrounds | Krafton: assets for the press only |
+  | Hunt: Showdown 1896 | Crytek video policy: no game logos or copyrighted images without written consent |
+  | Tekken 8 | Bandai Namco Europe terms: logos and pictures only with prior written authorisation |
+  | Path of Exile 2 | Grinding Gear Games terms: showing their material needs prior written approval |
+  | Star Citizen | Cloud Imperium terms: only material marked for fan sites |
+  | RuneScape, SCUM | Jagex, Gamepires: fan content policy covers in-game content, not trademarks (our reading: no covers) |
+  | Honkai: Star Rail, Zenless Zone Zero, Genshin Impact | HoYoverse: own fan works, no plain copies (Genshin Impact: rules for merchandise only, our reading) |
+
+- Some publishers allow it with a notice on every page: `components/game-notices.tsx` in the footer (Epic, Microsoft, Mojang,
+  EA, Blizzard, Wargaming, CD PROJEKT RED, Bohemia Interactive, Square Enix,
+  ArenaNet, iRacing, Pearl Abyss). A new game of theirs is added there too.
+- No rule about covers on fan sites was found for Ubisoft, NetEase (NARAKA), Hi-Rez (SMITE 2) and Warner (terms did not load).
+  The other covers of 2026-12-25 were checked on 2026-12-29. For the rest no ban was found, which is
+  not a permission, and not every small studio has rules to read. Unclear: EVE Online, Hades II (rules for merchandise only).
 - IGDB is free for non-commercial use, and the covers belong to the publishers. Before GamerHQ earns money (planned from April
   2027), check IGDB's partnership and the publishers' rules again. If a publisher objects, remove the line at once.
 - New covers: the owner runs `scripts/find-game-covers.py` with the Twitch application "GamerHQ Covers". The website itself
