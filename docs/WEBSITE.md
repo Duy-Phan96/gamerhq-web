@@ -107,7 +107,7 @@ Site text is English.
 
 ## Look
 
-The website uses the GamerHQ brand "Zuhause" (home) on [Material Design 3](https://m3.material.io):
+The website uses the GamerHQ brand (a house where someone is home) on [Material Design 3](https://m3.material.io):
 calm surfaces, blue for what can be pressed, amber only as light. It is dark for everyone, whatever the device is set to (owner 2026-12-25), until the
 visitor chooses light with the night mode switch in the top bar. The choice is kept in the cookie
 `gamerhq_theme` (`light` or `dark`, one year), which the server reads, so no page flashes in the wrong colours.
@@ -118,7 +118,10 @@ The brand guide with logos and colours is the owner's design system
   `--surface-container` …), plus the brand and rank colours. Use the roles, never a fixed colour. Text on
   `--x` is always `--on-x`. Only the evening picture on the home page and the achievement pictures have fixed colours.
 - **Amber** (`--light`) is a lit window or a taken place: never a button, a large area or text.
-- **Logo**: `components/logo.tsx`, the original drawing with colours for day and night. No glow, no frame, no gradient.
+- **Logo**: `components/logo.tsx`, the round house with the neon edge (`public/logo-96.png`, `logo-192.png`) in its own colours by day and night,
+  next to the name in the colour of the text. Never recolour it or add a glow.
+- **Turquoise and violet** exist only in the logo and as the thin roof edges of the front houses (`ROOF_EDGE` in `components/houses.tsx`):
+  never on a button, an area or text.
 - **Font**: Hanken Grotesk for everything (`app/fonts`, SIL Open Font License). Headings 700, titles and buttons 600.
 - **Icons and share picture**: `app/favicon.ico`, `icon.png`, `apple-icon.png`, `opengraph-image.png`. Pages with a picture of their own draw it with
   `components/share-picture.tsx`. It needs static TTF files (Latin letters only, made from the WOFF2 with fontTools) and leaves out
