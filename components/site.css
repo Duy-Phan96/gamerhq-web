@@ -272,6 +272,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .foot { display: grid; gap: 12px; padding: 32px var(--gutter) 40px; font-size: 14px; border-top: 1px solid var(--outline-variant); }
 .site .foot p { margin: 0; max-width: none; }
 .site .foot strong { color: var(--on-surface); margin-right: 8px; font-weight: 600; }
+.site .notices summary { width: fit-content; min-height: 32px; }
+.site .notices ul { display: grid; gap: 8px; max-width: 80ch; margin-top: 8px; }
 .site .legal-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .site .legal-links a { padding: 6px 0; color: var(--on-surface); font-weight: 500; }
 .site .legal-links a:hover { text-decoration: underline; }

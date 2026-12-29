@@ -7,6 +7,7 @@ import { readOperator } from "../lib/legal";
 import { getNews } from "../lib/public-data";
 import { memberLoginEnabled } from "../lib/public-site";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
+import { GameNotices } from "./game-notices";
 import { Logo } from "./logo";
 import { NightMode } from "./night-mode";
 import { SiteMenu } from "./site-menu";
@@ -43,6 +44,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names and covers belong to their publishers, who do not endorse GamerHQ.</p>
+        <GameNotices />
         <p className="legal-links">
           <Link href="/#play">How it works</Link>
           <Link href="/#ranks">Ranks</Link>
