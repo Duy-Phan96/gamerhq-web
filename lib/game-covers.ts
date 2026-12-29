@@ -19,8 +19,8 @@ export const ASKED = [
   "Total War: Warhammer III", "BeamNG.drive", "PUBG: Battlegrounds", "Hunt: Showdown 1896", "Tekken 8", "Path of Exile 2", "Star Citizen",
   "RuneScape", "SCUM", "Genshin Impact", "Honkai: Star Rail", "Zenless Zone Zero",
 ];
-/** Games whose publisher does not allow it and wants no requests. */
-export const NOT_ALLOWED = ["Roblox"];
+/** Games whose publisher does not allow it and wants or answers no requests. */
+export const NOT_ALLOWED = ["Roblox", "Monster Hunter Wilds"];
 
 const has = (games: string[], name: string) => games.some((game) => game.toLowerCase() === name.toLowerCase());
 

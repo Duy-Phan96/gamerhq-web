@@ -173,6 +173,7 @@ The brand guide with logos and colours is the owner's design system
   | Wuthering Waves | Kuro's guidelines allow new fan works only, nothing original may be shared |
   | Warhammer 40,000, Vermintide 2, Total War: Warhammer III | Games Workshop guidelines: fan sites without official artwork, imagery or logos |
   | Roblox | Roblox: logo not for general use, no unsolicited requests |
+  | Monster Hunter Wilds | Capcom guidelines of November 2025: no series logo, no unchanged copies (our reading: no covers); single requests are not answered |
   | BeamNG.drive | BeamNG trademark guidelines: logo only with prior written consent |
   | PUBG: Battlegrounds | Krafton: assets for the press only |
   | Hunt: Showdown 1896 | Crytek video policy: no game logos or copyrighted images without written consent |
