@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
@@ -70,6 +71,17 @@ export default async function PrivacyPage() {
       <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
+      <h2 id="app">Our app “GamerHQ”</h2>
+      <p>The app shows the same data as this website and has no advertising, no analytics and no tracking. Events, streamers and news work without a sign-in. Like a browser, the app sends your IP address to our server, which needs it to answer.</p>
+      <ul>
+        <li>Sign-in: you sign in with Discord in your phone&apos;s browser. Discord tells us your user ID, your names and your profile picture reference. The app then receives an encrypted access key. It is stored only on your phone, not in a database of ours, and works until the access from Discord expires, usually after seven days. When you sign out, the app deletes it.</li>
+        <li>What you do in the app: if you change your profile or join an event, our Discord bot saves it as if you had done it in Discord.</li>
+        <li>Your profile picture: the app loads it directly from Discord. Discord sees your IP address when it does.</li>
+        <li>Only on your phone: event reminders and the list of members you hide. We never receive them, and the hidden members do not learn about it. They are gone when you uninstall the app.</li>
+        <li>Reports: if you report a member card or a streamer, your phone opens an email to us that you send yourself. We then receive your email address and what you write, and use them only to check the report and to answer you. Our mailbox is with Microsoft (Outlook). We delete the report no later than three months after the case is closed.</li>
+      </ul>
+      <p>The legal basis is providing the features you use (Art. 6(1)(b) GDPR). For reports and the technical connection it is our legitimate interest in a safe community and a secure service (Art. 6(1)(f) GDPR). If you install the app from Google Play, the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a> applies to the store. You can <Link href="/delete-data" prefetch={false}>ask us to delete your data</Link> with or without the app.</p>
+
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
@@ -85,7 +97,7 @@ export default async function PrivacyPage() {
       <p>The access can be withdrawn at any time in the <a href="https://myaccount.google.com/permissions" rel="noreferrer">Google security settings</a>. For YouTube, the <a href="https://policies.google.com/privacy" rel="noreferrer">Google Privacy Policy</a> and the <a href="https://www.youtube.com/t/terms" rel="noreferrer">YouTube Terms of Service</a> apply. Write to the email address above with questions, complaints or a request for deletion.</p>
 
       <h2>How long we keep data</h2>
-      <p>{memberLogin ? "This website itself stores nothing about you besides the cookies in your browser. What our Discord bot stores" : "This website itself stores nothing about you besides that cookie in your browser. What our Discord bot stores about members"} is kept while you are a member. When you leave the server, your card texts and your choices for this website are deleted. Requests stay as long as we need them to handle them. You can ask us to delete the rest at any time.</p>
+      <p>{memberLogin ? "This website itself stores nothing about you besides the cookies in your browser. What our Discord bot stores" : "This website itself stores nothing about you besides that cookie in your browser. What our Discord bot stores about members"} is kept while you are a member. When you leave the server, your card texts and your choices for this website are deleted. Your XP, level and achievements stay, so that you can go on if you come back. Requests stay as long as we need them to handle them. You can ask us to delete the rest at any time: <Link href="/delete-data" prefetch={false}>Delete your data</Link>.</p>
 
       <h2>Your rights</h2>
       <p>You can ask us for access to your data, for correction, deletion, restriction or a copy of it, and you can withdraw a consent at any time for the future. <strong>You can object to any use that is based on our legitimate interest (Art. 21 GDPR).</strong> Write to the email address above. You can also complain to a data protection authority, for example the one where you live. You do not have to give us any data, but without the sign-in the member area does not work. We make no automated decisions about you.</p>

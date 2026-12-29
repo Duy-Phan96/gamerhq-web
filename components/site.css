@@ -570,9 +570,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .legal h2 { margin-top: 40px; font-size: 22px; }
 .site .legal > p, .site .legal address { max-width: 68ch; font-size: 16px; font-style: normal; overflow-wrap: anywhere; }
 .site .legal h2 + p, .site .legal h2 + address { margin-top: 8px; }
-.site .legal ul { max-width: 68ch; margin-top: 8px; padding-left: 22px; list-style: disc; color: var(--on-surface-variant); }
+.site .legal :is(ul, ol) { max-width: 68ch; margin-top: 8px; padding-left: 22px; list-style: disc; color: var(--on-surface-variant); }
+.site .legal ol { list-style: decimal; }
+.site .legal ol + p { margin-top: 12px; }
 .site .legal li + li { margin-top: 6px; }
-.site .legal a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.site .legal a:not(.cta) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Smaller screens */
 @media (max-width: 900px) {
