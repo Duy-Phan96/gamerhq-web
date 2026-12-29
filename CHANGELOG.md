@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Pictures for shared links are kept on the server for five minutes, so apps do not wait for the same picture twice.
 - The privacy page says what the bot stores for Say Hi and Follow on member cards in Discord.
 - New logo: the house with the neon edge in the header, the browser tab, the home screen icon and the pictures of shared links.
   The front row of houses has thin roof edges in the colours of the logo, and lit windows are a clearer yellow.
