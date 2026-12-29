@@ -125,7 +125,7 @@ The brand guide with logos and colours is the owner's design system
 - **Font**: Hanken Grotesk for everything (`app/fonts`, SIL Open Font License). Headings 700, titles and buttons 600.
 - **Icons and share picture**: `app/favicon.ico`, `icon.png`, `apple-icon.png`, `opengraph-image.png`. Pages with a picture of their own draw it with
   `components/share-picture.tsx`. It needs static TTF files (Latin letters only, made from the WOFF2 with fontTools) and leaves out
-  emojis and other scripts, which the renderer would load from other servers.
+  emojis and other scripts, which the renderer would load from other servers. Finished pictures stay in memory for five minutes (`lib/keep.ts`).
 - **Buttons**: `cta` for the one main action, `ghost` for the second, `plain` for the rest.
 - **Lists** (`days`, `own`, `stats` …) are one group with round outside corners. Choices are chips (`picks`).
 - **Navigation**: the bar on top has the public pages. The member area has a rail on the left, and on
