@@ -37,8 +37,8 @@ export function pictureOf(name: string, category = ""): Picture {
   return DRAWINGS.find((picture) => picture === key) ?? BY_CATEGORY.get(category) ?? "trophy";
 }
 
-/** Those whose designed picture is there. The others keep their drawing. */
-export const DESIGNED: readonly string[] = [];
+/** Those whose designed picture is there: all. A new one keeps its drawing until its picture is made. */
+export const DESIGNED: readonly string[] = OPEN_ACHIEVEMENTS;
 
 /** The address of the designed picture, or null. */
 export function designedPicture(name: string, designed = DESIGNED): string | null {
