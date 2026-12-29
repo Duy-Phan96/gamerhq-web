@@ -3,12 +3,12 @@ import test from "node:test";
 import { groupsOf, parseDiscoveries } from "../lib/achievement-discoveries.ts";
 import { anchorOf, parseCollection, rarityText, shareText } from "../lib/member-achievements.ts";
 
-const common = { name: "Lone Wolf", xp: 25, percent: 12.5 };
+const common = { name: "Paper Crown", xp: 25, percent: 12.5 };
 const rare = { name: "Example", xp: 50, percent: 0.4 };
 const list = { total: 60, hidden: 24, discovered: 2, discoveries: [rare, common], achievements: [] };
 
 test("the list of hidden achievements is checked before use, the rarest first", () => {
-  assert.deepEqual(parseDiscoveries({ ...list, discoveries: [{ ...common, emoji: "🐺", description: "How to get it", finders: [{ name: "Nova" }] }, rare] }), list);
+  assert.deepEqual(parseDiscoveries({ ...list, discoveries: [{ ...common, emoji: "🎲", description: "How to get it", finders: [{ name: "Nova" }] }, rare] }), list);
   assert.deepEqual(parseDiscoveries({ ...list, discoveries: [null, { ...common, percent: 101 }, { ...common, percent: "1" }, rare, common] }), list);
   for (const body of [null, {}, { ...list, hidden: -1 }, { ...list, discoveries: null }]) assert.equal(parseDiscoveries(body), null);
 });
@@ -32,7 +32,7 @@ test("open achievements are checked before use and may be missing", () => {
 });
 
 test("every achievement has an address of its own", () => {
-  assert.deepEqual(["Voice Regular", "Hello, Anyone?", "Café 24/7"].map(anchorOf), ["achievement-voice-regular", "achievement-hello-anyone", "achievement-cafe-24-7"]);
+  assert.deepEqual(["Voice Regular", "One, Two?", "Café 24/7"].map(anchorOf), ["achievement-voice-regular", "achievement-one-two", "achievement-cafe-24-7"]);
 });
 
 test("achievements for thanks come last and say once that they give no XP", () => {

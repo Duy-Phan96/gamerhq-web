@@ -26,7 +26,7 @@ test("the folder holds exactly the listed pictures, in the agreed format", () =>
   const files = existsSync(folder) ? readdirSync(folder) : [];
   assert.deepEqual(files.sort(), DESIGNED.map((key) => `${key}.webp`).sort());
   for (const name of files) {
-    assert.ok(OPEN_ACHIEVEMENTS.includes(name.replace(/\.webp$/, "")), `${name} does not belong to an open achievement`);
+    assert.ok(OPEN_ACHIEVEMENTS.some((open) => `${open}.webp` === name), `${name} does not belong to an open achievement`);
     const file = readFileSync(new URL(name, folder));
     assert.deepEqual(webpSize(file), [SIZE, SIZE], name);
     assert.ok(file.length <= MOST_BYTES, `${name} has ${file.length} bytes`);

@@ -143,8 +143,8 @@ The brand guide with logos and colours is the owner's design system
   The key is the name in small letters with hyphens; `OPEN_ACHIEVEMENTS` in `lib/achievement-pictures.ts` has all of them.
   To add one: put the file there and its key into `DESIGNED`. A test checks list, names, format, size and weight.
 - The badge must be recognisable at 40 pixels (member card) and as a grey, half transparent picture (not unlocked yet).
-- Never put a picture of a hidden achievement into this repository or `public`: both are open to everyone. The website has no
-  place for those yet; they keep the drawing, shown only to members who unlocked them. They need a source that checks the
+- Never put the name or a picture of a hidden achievement into this repository: it is open to everyone, like `public`. The website has no
+  place for those yet; members who unlocked one see the drawing of its category. They need a source that checks the
   sign-in first, best the bot, so that the app can use it too.
 
 ### Pictures and links of games
