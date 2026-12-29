@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The calendar looks back at past public events with game, date and number of sign-ups, once the bot offers `/public/v1/past-events`.
 - The app gets a stable `key` with every public achievement, never with a hidden one.
 - Every public achievement has its own badge. The rim shows how hard it is: bronze, silver or gold, violet for GamerHQ Legend.
 - Names and drawings of hidden achievements are no longer part of the code. A member who unlocked one sees the drawing of its category.

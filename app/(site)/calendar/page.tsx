@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { EventCalendar } from "../../../components/event-calendar";
+import { PastEvents } from "../../../components/past-events";
 import { withPages } from "../../../lib/event-pages";
+import { getPastEvents, lookBack } from "../../../lib/past-events";
 import { getEvents } from "../../../lib/public-data";
 import { memberEditEnabled } from "../../../lib/public-site";
 
@@ -14,7 +16,8 @@ export const metadata = {
 export default async function CalendarPage() {
   await connection();
   const now = new Date().getTime();
-  const events = await getEvents();
+  const [events, ended] = await Promise.all([getEvents(), getPastEvents()]);
+  const past = lookBack(ended ?? [], withPages(events ?? []), now);
   return (
     <section className="page">
       <h1>Event calendar</h1>
@@ -35,6 +38,7 @@ export default async function CalendarPage() {
       {memberEditEnabled(process.env) && (
         <p>Already a member? <Link className="textlink" href="/me/events" prefetch={false}>Join events here on the website</Link>.</p>
       )}
+      {past.length > 0 && <PastEvents events={past} />}
       <a className="cta after" href="/join">Join us on Discord</a>
     </section>
   );
