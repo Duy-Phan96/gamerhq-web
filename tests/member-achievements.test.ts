@@ -39,7 +39,7 @@ test("every locked achievement has steps, voice time in hours", () => {
 });
 
 test("an unknown achievement gets the picture of its category", () => {
-  assert.equal(pictureOf("Hello? Anyone?", "Voice"), "hello-anyone");
+  assert.equal(pictureOf("Thank  You!", "Voice"), "thank-you");
   assert.equal(pictureOf("GamerHQ Legend"), "gamerhq-legend");
   assert.equal(pictureOf("Renamed by the owner", "Events"), "event-regular");
   assert.equal(pictureOf("Renamed by the owner", "constructor"), "trophy");

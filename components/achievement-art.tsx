@@ -45,14 +45,6 @@ function Calendar({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-function Burst({ x, y, size, color }: { x: number; y: number; size: number; color: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`} {...line(color, 4)}>
-      {Array.from({ length: 8 }, (_, i) => <path key={i} transform={`rotate(${i * 45})`} d={`M0 ${-size * 0.4}V${-size}`} />)}
-    </g>
-  );
-}
-
 /** Drawn on 96 × 96 in the colours of the site. */
 const ART: Record<Picture, ReactNode> = {
   trophy: (
@@ -162,15 +154,6 @@ const ART: Record<Picture, ReactNode> = {
       <path d={HEART} transform={at(48, 50, 0.4)} fill={PINK} />
     </>
   ),
-  "unsung-hero": (
-    <>
-      <circle cx={48} cy={30} r={20} fill={ORANGE} opacity={0.35} />
-      <path d="M48 12c10 10 12 16 12 21a12 12 0 0 1-24 0c0-5 2-11 12-21Z" fill={ORANGE} />
-      <path d="M48 24c5 5 6 8 6 11a6 6 0 0 1-12 0c0-3 1-6 6-11Z" fill={Y} />
-      <path d="M36 50h24v24H36Z" fill={W} /><path d="M54 50h6v24h-6Z" fill={C} />
-      <path d="M26 74h44l-5 8H31Z" fill={V} />
-    </>
-  ),
   "helping-hand": (
     <>
       <circle cx={48} cy={48} r={24} fill="none" stroke={W} strokeWidth={16} />
@@ -201,85 +184,12 @@ const ART: Record<Picture, ReactNode> = {
       <path d="M48 38v34M48 38l-7-12M48 38l7-12" {...line(W, 4)} />
     </>
   ),
-  "night-owl": (
-    <>
-      <path d="M76 14a13 13 0 1 0 8 20 11 11 0 0 1-8-20Z" fill={Y} />
-      <path d="M22 26l12 6h22l12-6v32a23 23 0 0 1-46 0Z" fill={V} />
-      <path d="M33 58h24v8a12 12 0 0 1-24 0Z" fill={C} />
-      <circle cx={35} cy={45} r={10} fill={W} /><circle cx={55} cy={45} r={10} fill={W} />
-      <circle cx={36} cy={46} r={5} fill={N} /><circle cx={54} cy={46} r={5} fill={N} />
-      <path d="M41 53h8l-4 7Z" fill={ORANGE} />
-    </>
-  ),
-  "early-bird": (
+  dailies: (
     <>
       <path d="M48 12v9M21 23l6 6M75 23l-6 6M10 50h8M78 50h8" {...line(Y, 4)} />
       <path d="M24 56a24 24 0 0 1 48 0Z" fill={Y} />
       <path d="M28 50c6-10 24-12 30 0l12 2-10 6c-2 12-12 18-22 16L20 80l6-14c-2-6-1-11 2-16Z" fill={B} stroke={N} strokeWidth={2} />
       <circle cx={52} cy={52} r={3} fill={W} /><path d="M32 58c4 8 12 8 16 4" {...line(C, 4)} />
-    </>
-  ),
-  "leet-timing": (
-    <>
-      <path d="M28 72v6M68 72v6" {...line(V, 6)} />
-      <rect x={10} y={26} width={76} height={46} rx={8} fill={V} /><rect x={16} y={32} width={64} height={34} rx={4} fill={N} />
-      <path d="M23 40v18M31 40h9v18h-9M33 49h7M55 40h9v18h-9M57 49h7M68 40h8v18" {...line(C, 3.5)} />
-      <circle cx={47.5} cy={44} r={2} fill={Y} /><circle cx={47.5} cy={54} r={2} fill={Y} />
-    </>
-  ),
-  "blaze-it": (
-    <>
-      <path d="M48 82V28" {...line(LEAF, 5)} />
-      <path d="M48 34c-9-6-9-14 0-22 9 8 9 16 0 22Z" fill={GREEN} />
-      <path d="M46 52c-6-14-17-18-28-16 2 13 13 20 28 16ZM46 72c-6-13-16-17-26-15 2 12 12 18 26 15Z" fill={LEAF} />
-      <path d="M50 52c6-14 17-18 28-16-2 13-13 20-28 16ZM50 72c6-13 16-17 26-15-2 12-12 18-26 15Z" fill={GREEN} />
-    </>
-  ),
-  marathon: (
-    <>
-      <path d="M40 12h16M48 12v12M72 24l6 6" {...line(V, 6)} />
-      <circle cx={48} cy={52} r={29} fill={C} /><circle cx={48} cy={52} r={21} fill={N} />
-      <path d="M52 34L38 54h10l-4 16 15-21H49Z" fill={Y} />
-    </>
-  ),
-  "hello-anyone": (
-    <>
-      <path d="M30 56h12l4 20H34Z" fill={B} />
-      <path d="M62 20v46L36 56H22a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8h14Z" fill={Y} />
-      <path d="M36 30v26" {...line(ORANGE, 4)} />
-      <path d="M72 32a16 16 0 0 1 0 22M80 24a28 28 0 0 1 0 38" {...line(C, 4)} />
-    </>
-  ),
-  "happy-new-year": (
-    <>
-      <Burst x={36} y={38} size={24} color={Y} /><Burst x={68} y={30} size={15} color={C} /><Burst x={66} y={62} size={18} color={PINK} />
-      <path d="M36 66v14M48 72l-2 8" {...line(V, 4)} />
-    </>
-  ),
-  "merry-christmas": (
-    <>
-      <rect x={42} y={70} width={12} height={12} fill={ORANGE} />
-      <path d="M48 42L74 72H22Z" fill={LEAF} /><path d="M48 30L69 56H27Z" fill={GREEN} /><path d="M48 18L62 38H34Z" fill={LEAF} />
-      <path d={STAR} transform={at(48, 17, 0.3)} fill={Y} />
-      <circle cx={42} cy={48} r={3.5} fill={PINK} /><circle cx={56} cy={52} r={3.5} fill={Y} />
-      <circle cx={36} cy={65} r={3.5} fill={C} /><circle cx={52} cy={66} r={3.5} fill={PINK} />
-    </>
-  ),
-  "spooky-season": (
-    <>
-      <path d="M48 30c0-8 3-12 9-14" {...line(GREEN, 6)} />
-      <ellipse cx={30} cy={54} rx={18} ry={23} fill={ORANGE} /><ellipse cx={66} cy={54} rx={18} ry={23} fill={ORANGE} />
-      <ellipse cx={48} cy={54} rx={18} ry={25} fill="#f0ad73" />
-      <path d="M28 50l8-12 7 12ZM53 50l7-12 8 12ZM26 60l8 4 5-3 5 5 4-5 4 5 5-5 5 3 8-4c-4 12-12 16-22 16s-18-4-22-16Z" fill={N} />
-    </>
-  ),
-  "easter-egg": (
-    <>
-      <path d="M48 14c14 0 25 22 25 40a25 25 0 0 1-50 0c0-18 11-40 25-40Z" fill={C} />
-      <path d="M25 44h46a50 50 0 0 1 2 12H23a50 50 0 0 1 2-12Z" fill={V} />
-      <path d="M29 50l6-3 6 6 7-6 7 6 6-6 6 3" {...line(Y, 3)} />
-      <circle cx={40} cy={32} r={4} fill={W} /><circle cx={55} cy={34} r={4} fill={PINK} />
-      <circle cx={38} cy={66} r={4} fill={PINK} /><circle cx={56} cy={67} r={4} fill={W} />
     </>
   ),
   "gamerhq-legend": (
