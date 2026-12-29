@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupByDay, timeOf } from "../lib/event-days.ts";
+import { groupByDay, onePerTitle, timeOf } from "../lib/event-days.ts";
 import { apiLoader, cached, getEvents, getGames, parseEvents, parseGames, parseLeaderboard, parseStreamers, streamPlatform } from "../lib/public-data.ts";
 
 const event = (startsAt: string, title = "Night") => ({
@@ -101,4 +101,11 @@ test("events are grouped by the visitor's own day", () => {
   assert.match(groupByDay([late], "America/New_York", now)[0].label, /^Today, Friday/);
   assert.equal(timeOf(late, "Europe/Berlin"), "00:30");
   assert.deepEqual(groupByDay([late, event("2027-01-08T10:00:00Z", "Early")], "UTC", now)[0].events.map((e) => e.title), ["Early", "Night"]);
+});
+
+test("a short list shows a repeating event once, with its next date", () => {
+  const event = (title: string, startsAt: string) => ({ title, startsAt });
+  const list = [event("Lounge", "2027-01-11T18:00:00Z"), event("Raid", "2027-01-05T18:00:00Z"), event("Lounge", "2027-01-04T18:00:00Z")];
+  assert.deepEqual(onePerTitle(list).map(({ title, startsAt }) => [title, startsAt.slice(0, 10)]), [["Lounge", "2027-01-04"], ["Raid", "2027-01-05"]]);
+  assert.match(timeOf(list[2], "Europe/Berlin", true), /^19:00 (CET|GMT\+1)$/);
 });
