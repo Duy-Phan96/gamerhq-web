@@ -157,8 +157,23 @@ The brand guide with logos and colours is the owner's design system
 - Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
   holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
   in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the drawing stays.
-- **No cover without a written yes of the publisher**: League of Legends, Teamfight Tactics and Valorant (Riot), Baldur's
-  Gate 3 (Larian). A test keeps them out. Requests are the owner's.
+- **No cover without a written yes of the publisher.** A test keeps these games out; they show our drawing. Requests are the
+  owner's (Riot and Larian were asked on 2026-12-25). Rules read on 2026-12-25 and 2026-12-29:
+
+  | Games | What the publisher says |
+  | --- | --- |
+  | League of Legends, Teamfight Tactics, Valorant | Riot: written licence |
+  | Baldur's Gate 3 | Larian: written consent |
+  | Elden Ring, ARMORED CORE VI | FromSoftware site policy: pictures and logos only with prior written consent |
+  | Fallout 76, Starfield, The Elder Scrolls Online | ZeniMax brand guidelines: logos and illustrations "never without an express license" |
+  | Warframe | Digital Extremes content policy: no logo without express written consent |
+  | Formula 1 | Formula 1 guidelines: no logo for any purpose without a written licence |
+  | Wuthering Waves | Kuro's guidelines allow new fan works only, nothing original may be shared |
+
+- Some publishers allow it with a notice on every page: `components/game-notices.tsx` in the footer (Epic, Microsoft, Mojang,
+  EA, Blizzard, Wargaming). A new game of theirs is added there too.
+- No rule about covers on fan sites was found for Ubisoft, NetEase (NARAKA), Hi-Rez (SMITE 2) and Warner (terms did not load).
+  Of the 123 covers of 2026-12-25 only the big publishers were checked one by one.
 - IGDB is free for non-commercial use, and the covers belong to the publishers. Before GamerHQ earns money (planned from April
   2027), check IGDB's partnership and the publishers' rules again. If a publisher objects, remove the line at once.
 - New covers: the owner runs `scripts/find-game-covers.py` with the Twitch application "GamerHQ Covers". The website itself

@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Nine more games show their cover, and all 15 new games have their kinds and their official website. Fallout 76 and Starfield
+  show our own drawing again, because their publisher wants a licence first. The footer has the notices that publishers ask for.
 - The app gets a stable `key` with every public achievement, never with a hidden one.
 - Every public achievement has its own badge. The rim shows how hard it is: bronze, silver or gold, violet for GamerHQ Legend.
 - Names and drawings of hidden achievements are no longer part of the code. A member who unlocked one sees the drawing of its category.

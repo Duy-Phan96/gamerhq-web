@@ -9,7 +9,10 @@ const IDS = new Set(["co1abc"]);
 const picture = (type = "image/jpeg", status = 200, size = 3) => new Response(new Uint8Array(size), { status, headers: { "content-type": type } });
 
 test("games whose publishers want a written yes first keep our own drawing", () => {
-  for (const name of ["League of Legends", "Valorant", "Teamfight Tactics", "Baldur's Gate 3", "baldur's gate 3"]) assert.equal(coverOf(name), null, name);
+  for (const name of [
+    "League of Legends", "Valorant", "Teamfight Tactics", "Baldur's Gate 3", "baldur's gate 3", "ARMORED CORE VI: Fires of Rubicon", "Elden Ring",
+    "Fallout 76", "Formula 1", "Starfield", "The Elder Scrolls Online", "Warframe", "Wuthering Waves",
+  ]) assert.equal(coverOf(name), null, name);
   assert.equal(coverOf(undefined), null);
   assert.ok(coverIds.size > 100);
   for (const id of coverIds) assert.match(id, /^[a-z0-9]+$/);

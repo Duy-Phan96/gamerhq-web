@@ -4,8 +4,7 @@ Run it by hand when the list of games changes: python3 find-game-covers.py
 It asks for the Client ID and the Client Secret of the owner's Twitch application. The secret is typed hidden, is sent only
 to id.twitch.tv and is not stored. The output holds nothing secret: our name, the picture ID and
 IGDB's name of the game, to check the match before the ID goes into lib/game-covers.json.
-Riot (League of Legends, Teamfight Tactics, Valorant) and Larian (Baldur's Gate 3) forbid it without written consent,
-so these games are not in the lists.
+Games whose publishers want a written yes first are not in the lists (docs/WEBSITE.md).
 """
 import getpass
 import json
@@ -26,7 +25,7 @@ STEAM = {
     "Delta Force": 2507950, "Destiny 2": 1085660, "Diablo IV": 2344520,
     "Don't Starve Together": 322330, "Dota 2": 570, "Dune: Awakening": 1172710,
     "Enshrouded": 1203620, "Euro Truck Simulator 2": 227300, "EVE Online": 8500,
-    "Factorio": 427520, "Fallout 76": 1151340, "Farming Simulator 25": 2300320,
+    "Factorio": 427520, "Farming Simulator 25": 2300320,
     "Final Fantasy XIV": 39210, "Garry's Mod": 4000, "Grounded 2": 2661300,
     "GTA Online": 3240220, "Guild Wars 2": 1284210, "Hades II": 1145350,
     "Hearts of Iron IV": 394360, "Hell Let Loose": 686810, "Helldivers 2": 553850,
@@ -44,7 +43,7 @@ STEAM = {
     "S.T.A.L.K.E.R. 2: Heart of Chornobyl": 1643320, "Satisfactory": 526870, "SCUM": 513710,
     "Sea of Thieves": 1172620, "skate.": 3354750, "Slay the Spire 2": 2868840,
     "Sons of the Forest": 1326470, "Space Engineers": 244850, "Squad": 393380,
-    "Star Wars: The Old Republic": 1286830, "Stardew Valley": 413150, "Starfield": 1716740,
+    "Star Wars: The Old Republic": 1286830, "Stardew Valley": 413150, 
     "Stellaris": 281990, "Subnautica": 264710, "Supermarket Simulator": 2670630,
     "Team Fortress 2": 440, "Tekken 8": 1778820, "Terraria": 105600,
     "The Division 2": 2221490, "THE FINALS": 2073850, "The First Descendant": 2074920,
@@ -54,11 +53,12 @@ STEAM = {
     "Where Winds Meet": 3564740, "Zenless Zone Zero": 4162040, "Age of Empires": 813780,
     "Battlefield": 2807960, "EA Sports FC": 3405690, "Warhammer 40,000": 2183900,
 }
-# Games without a page on Steam, and the name IGDB gives them.
+# Games looked up by the name IGDB gives them.
 BY_NAME = {name: name for name in (
     "Fortnite", "Genshin Impact", "Hearthstone", "Honkai: Star Rail", "Hytale", "Minecraft", "osu!", "Roblox",
-    "Rocket League", "Star Citizen", "World of Warcraft",
-)} | {"Call of Duty": "Call of Duty: Modern Warfare 4", "StarCraft II": "StarCraft II: Wings of Liberty"}
+    "Rocket League", "Star Citizen", "World of Warcraft", "Brawlhalla", "Fall Guys", "Heroes of the Storm", "Mortal Kombat 1",
+    "NARAKA: BLADEPOINT", "SMITE 2", "World of Tanks", "World of Warships",
+)} | {"Forza Horizon": "Forza Horizon 6", "Call of Duty": "Call of Duty: Modern Warfare 4", "StarCraft II": "StarCraft II: Wings of Liberty"}
 
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
 API_URL = "https://api.igdb.com/v4"
