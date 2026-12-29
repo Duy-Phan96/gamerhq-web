@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { keeper } from "../lib/keep";
 import { ROOF_EDGE, roof } from "./houses";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
@@ -20,8 +21,21 @@ export const drawable = (text: string) => text.replace(/[^\u0020-\u007e\u00a0-\u
 
 const short = (text: string, most: number) => (text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text);
 
-/** The picture an app shows next to a shared link: our houses in the evening with a title and up to two lines. */
-export async function sharePicture({ title, lines }: { title: string; lines: string[] }) {
+type Content = { title: string; lines: string[] };
+const FIVE_MINUTES = 5 * 60_000;
+const keep = keeper<ArrayBuffer>(FIVE_MINUTES, 60);
+
+/**
+ * The picture an app shows next to a shared link: our houses in the evening with a title and up to two lines.
+ * Drawing takes a second or more on the server. The words are the key, so a changed event gets a new picture at once.
+ */
+export async function sharePicture(content: Content) {
+  const picture = await keep(JSON.stringify(content), async () => (await draw(content)).arrayBuffer());
+  // Short, because a time can change and a streamer can take the card back.
+  return new Response(picture, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=300" } });
+}
+
+async function draw({ title, lines }: Content) {
   files ??= Promise.all([fontFile("HankenGrotesk-Medium.ttf"), fontFile("HankenGrotesk-Bold.ttf"), logoFile()]);
   const [medium, bold, logo] = await files;
   const heading = short(drawable(title) || "GamerHQ", 60);
@@ -54,8 +68,6 @@ export async function sharePicture({ title, lines }: { title: string; lines: str
     {
       ...SHARE_SIZE,
       fonts: [{ name: "Hanken", data: medium, weight: 500 }, { name: "Hanken", data: bold, weight: 700 }],
-      // Short, because a time can change and a streamer can take the card back.
-      headers: { "Cache-Control": "public, max-age=300" },
     },
   );
 }
