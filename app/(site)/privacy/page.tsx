@@ -70,6 +70,11 @@ export default async function PrivacyPage() {
       <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
+      <h2 id="say-hi-follow">Say Hi and Follow on member cards in Discord</h2>
+      <p>With Say Hi, members can greet you once a day. Our bot then sends you a private message with their name and a link to their profile. To limit this, the bot notes who greeted whom that day. The next Say Hi on a later day replaces that list. If you do not want these messages, press Say Hi on your own card and turn them off. The bot remembers that choice.</p>
+      <p>Others can follow you only if you allow it. Your followers then get a private message when you join a public event, never for a private one. The bot stores who follows whom and which of your events it has already announced. You see how many members follow you, but not who. You can turn this off at any time, which removes all your followers. A follow also ends when one of you leaves the server.</p>
+      <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for Say Hi is our legitimate interest in helping members get in touch (Art. 6(1)(f) GDPR). For being followed it is your consent (Art. 6(1)(a) GDPR), and for following someone it is providing the feature you use (Art. 6(1)(b) GDPR).</p>
+
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
