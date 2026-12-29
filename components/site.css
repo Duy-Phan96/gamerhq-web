@@ -255,6 +255,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
 .site .path li { counter-increment: step; }
 .site .path li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; color: var(--on-primary-container); background: var(--primary-container); font-weight: 600; border-radius: 50%; }
+.site .page .path { margin-top: 24px; }
+@media (min-width: 901px) { .site .path.four { grid-template-columns: repeat(4, 1fr); } }
 .site .faq > details { padding: 0; }
 .site summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; }
 .site summary::-webkit-details-marker { display: none; }
@@ -733,3 +735,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .library .picks { flex: none; z-index: 1; margin: -6px -8px -6px 0; }
 .site .library .picks label { background-color: var(--surface); }
 .site .library .picks label:has(:checked) { background-color: var(--secondary-container); }
+
+/* A designed picture brings its own shape and colours. */
+.site .art.designed { padding: 0; background: none; object-fit: contain; }
+.site .gallery li:not(.unlocked) .art.designed { filter: grayscale(1); opacity: .5; }

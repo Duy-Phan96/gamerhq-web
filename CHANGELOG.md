@@ -12,6 +12,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
+- The app gets a stable `key` with every public achievement, never with a hidden one.
+- Every public achievement has its own badge. The rim shows how hard it is: bronze, silver or gold, violet for GamerHQ Legend.
+- Names and drawings of hidden achievements are no longer part of the code. A member who unlocked one sees the drawing of its category.
+- Every open achievement can have a designed picture of its own (`public/achievements`). Until it is there, the drawing stays.
 - Pictures for shared links are kept on the server for five minutes, so apps do not wait for the same picture twice.
 - The privacy page says what the bot stores for Say Hi and Follow on member cards in Discord.
 - New logo: the house with the neon edge in the header, the browser tab, the home screen icon and the pictures of shared links.

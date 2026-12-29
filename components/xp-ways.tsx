@@ -1,5 +1,5 @@
 import { xpWays } from "../lib/ranks";
-import { AchievementArt } from "./achievement-art";
+import { AchievementDrawing } from "./achievement-art";
 
 /** What earns XP and how much. */
 export function XpWays() {
@@ -7,7 +7,7 @@ export function XpWays() {
     <ul className="xp-ways">
       {xpWays.map(({ title, xp, per, picture }) => (
         <li key={title}>
-          <AchievementArt name={picture} />
+          <AchievementDrawing name={picture} />
           <div><b>{title}</b><p><strong>{xp}</strong> {per}</p></div>
         </li>
       ))}
