@@ -23,6 +23,14 @@ const BY_CATEGORY = new Map<string, Picture>([
 
 const keyOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** Adds the stable key to every open achievement, for the app. The others, hidden ones above all, get none. */
+export function withKeys<T extends { name: string; secret?: boolean }>(achievements: T[]): (T & { key?: string })[] {
+  return achievements.map((one) => {
+    const key = one.secret ? undefined : OPEN_ACHIEVEMENTS.find((open) => open === keyOf(one.name));
+    return key ? { ...one, key } : one;
+  });
+}
+
 /** The drawing of an achievement. One that is hidden, new or renamed gets the drawing of its category. */
 export function pictureOf(name: string, category = ""): Picture {
   const key = keyOf(name);

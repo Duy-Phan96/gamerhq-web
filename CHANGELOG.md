@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The app gets a stable `key` with every public achievement, never with a hidden one.
 - Names and drawings of hidden achievements are no longer part of the code. A member who unlocked one sees the drawing of its category.
 - Every open achievement can have a designed picture of its own (`public/achievements`). Until it is there, the drawing stays.
 - Pictures for shared links are kept on the server for five minutes, so apps do not wait for the same picture twice.
