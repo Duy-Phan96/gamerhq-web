@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Every open achievement can have a designed picture of its own (`public/achievements`). Until it is there, the drawing stays.
 - Pictures for shared links are kept on the server for five minutes, so apps do not wait for the same picture twice.
 - The privacy page says what the bot stores for Say Hi and Follow on member cards in Discord.
 - New logo: the house with the neon edge in the header, the browser tab, the home screen icon and the pictures of shared links.

@@ -135,6 +135,18 @@ The brand guide with logos and colours is the owner's design system
 *Web checks* open phone and laptop in dark, tablet and desktop in light;
 `SITE_CHECK_SCHEME=light` or `dark` checks all four in one.
 
+### Pictures of achievements
+
+- `<AchievementArt name category? />` shows the designed picture of an achievement, else our drawing. `<AchievementDrawing>` is
+  always the drawing, for places that use it as a symbol (ways to join, XP, numbers of the week).
+- A designed picture is `public/achievements/<key>.webp`: 384 x 384 pixels, WebP, transparent around the badge, at most 60 kB.
+  The key is the name in small letters with hyphens; `OPEN_ACHIEVEMENTS` in `lib/achievement-pictures.ts` has all of them.
+  To add one: put the file there and its key into `DESIGNED`. A test checks list, names, format, size and weight.
+- The badge must be recognisable at 40 pixels (member card) and as a grey, half transparent picture (not unlocked yet).
+- Never put a picture of a hidden achievement into this repository or `public`: both are open to everyone. The website has no
+  place for those yet; they keep the drawing, shown only to members who unlocked them. They need a source that checks the
+  sign-in first, best the bot, so that the app can use it too.
+
 ### Pictures and links of games
 
 - `<GamePicture name tags? />` (`components/game-picture.tsx`) shows the cover of a game, else our own drawing: one per kind
