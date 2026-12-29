@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
 import { filterEvents, NO_FILTER, validFilter } from "../lib/event-filter";
-import type { PublicEvent } from "../lib/public-data";
+import { eventHref, type EventWithPage } from "../lib/event-pages";
 import { EventFilter, FilterResult } from "./event-filter";
 import { GamePicture } from "./game-picture";
 import { Languages } from "./languages";
@@ -11,7 +12,7 @@ import { Languages } from "./languages";
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
 
-export function EventCalendar({ events, now }: { events: PublicEvent[]; now: number }) {
+export function EventCalendar({ events, now }: { events: EventWithPage[]; now: number }) {
   // The server renders Berlin time; the browser switches to the visitor's zone.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
   const [choice, setChoice] = useState(NO_FILTER);
@@ -28,11 +29,11 @@ export function EventCalendar({ events, now }: { events: PublicEvent[]; now: num
             <h2>{day.label}</h2>
             <ul>
               {day.events.map((event) => (
-                <li key={`${event.startsAt} ${event.title}`} className={event.streamer ? "streamer" : event.official ? "official" : ""}>
+                <li key={event.slug} className={event.streamer ? "streamer" : event.official ? "official" : ""}>
                   <time dateTime={event.startsAt}>{timeOf(event, zone)}</time>
                   <GamePicture name={event.game} />
                   <div>
-                    <h3>{event.title}</h3>
+                    <h3><Link href={eventHref(event)}>{event.title}</Link></h3>
                     <p>
                       {[event.game, event.streamer ? "Streamer event" : event.official ? "Official event" : null,
                         event.recurring ? "Repeats" : null].filter(Boolean).join(" · ")}

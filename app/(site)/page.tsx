@@ -13,6 +13,7 @@ import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { gameHref } from "../../lib/game-pages";
 import { publicEntry } from "../../lib/member-achievements";
 import { getOnline } from "../../lib/discord-online";
+import { withPages } from "../../lib/event-pages";
 import { getEvents, getGames, getNews } from "../../lib/public-data";
 import { dailies, faq, games, showcase, siteData } from "../../lib/site-content";
 
@@ -45,7 +46,7 @@ export default async function HomePage() {
             <a className="ghost" href="#play">See how it works</a>
           </div>
         </div>
-        <NextEvents events={(events ?? []).slice(0, 3)} now={now} />
+        <NextEvents events={withPages(events ?? []).slice(0, 3)} now={now} />
       </section>
 
       {pulse && pulse.games.length > 0 && <ChosenGames games={pulse.games} library={library} />}

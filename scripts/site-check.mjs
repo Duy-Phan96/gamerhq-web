@@ -3,7 +3,7 @@
 //   npm run check:site -- https://gamerhq.app   the public pages of a running website
 // Needs Chrome, or CHROME_PATH. SITE_CHECK_SHOTS=<folder> keeps a screenshot of every page.
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
@@ -326,6 +326,35 @@ async function checkGamePages(browser, origin, links) {
   }));
 }
 
+/** Every event of the calendar has a page and a picture for shared links; an old link still leads somewhere. */
+async function checkEventPages(browser, origin, links) {
+  const context = await browser.newContext({ viewport: SCREENS.phone });
+  const page = await context.newPage();
+  await page.goto(`${origin}/calendar`);
+  const paths = await page.locator(".days h3 a").evaluateAll((found) => found.map((link) => link.getAttribute("href")));
+  if (paths.length !== 6 || new Set(paths).size !== 6) report("event pages", `the calendar links ${new Set(paths).size} instead of 6`);
+  for (const path of paths.slice(0, 2)) {
+    links.push(...await checkPage(context, origin, path, "phone"));
+    await page.goto(origin + path);
+    if (!(await page.locator('meta[name="robots"]').getAttribute("content"))?.includes("noindex")) report("event pages", "are open for search engines");
+    const picture = new URL(await page.locator('meta[property="og:image"]').getAttribute("content"));
+    const answer = await fetch(origin + picture.pathname + picture.search);
+    const bytes = Buffer.from(await answer.arrayBuffer());
+    if (answer.headers.get("content-type") !== "image/png" || bytes.length < 10_000) report("event pages", `the picture for shared links answers ${answer.status}`);
+    if (shots) writeFileSync(`${shots}/share${path.replaceAll("/", "_")}.png`, bytes);
+  }
+  const old = paths[0].replace(/\d{4}-\d{2}-\d{2}$/, "2020-01-06");
+  links.push(...await checkPage(context, origin, old, "phone"));
+  await page.goto(origin + old);
+  if (!await page.getByText("This event is over").isVisible()) report("event pages", "an old link does not say that the event is over");
+  if ((await fetch(`${origin}/calendar/no-such-event`)).status !== 404) report("event pages", "an address without a date is not a 404");
+  await context.close();
+  const wide = await browser.newContext({ viewport: SCREENS.desktop });
+  await chooseLight(wide, origin);
+  await checkPage(wide, origin, paths[1], "desktop");
+  await wide.close();
+}
+
 /** A click on an achievement ends at its marked entry in a list. */
 async function checkAchievementLinks(context, origin) {
   await Promise.all([
@@ -434,6 +463,7 @@ try {
   }));
   if (site.session) await checkGuestApplication(browser, site.origin);
   if (site.session) await checkGamePages(browser, site.origin, links);
+  if (site.session) await checkEventPages(browser, site.origin, links);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);

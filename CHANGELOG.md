@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Every public event has a page of its own with a picture for shared links and a Share button, linked from the calendar, the
+  home page and the game pages. An old link says that the event is over and leads to the next one with the same title.
 - The privacy page says what the bot keeps when somebody joins through a streamer's invite link.
 - `/streamers/apply` and `/team` also take applications from people who are not in our Discord, with a contact: an email address,
   or the Discord sign-in. This form appears once the bot offers `/public/v1/applications`.
