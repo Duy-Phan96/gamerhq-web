@@ -17,7 +17,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   const pages = new Map(gamesWithPage(games).map((page) => [page.name, page]));
   const listed = games.map(({ name, tags }) => {
     const page = pages.get(name);
-    return { name, tags, ...gameInfo(name, tags), ...(page && { page: `/games/${page.slug}`, players: page.players }) };
+    return { name, ...gameInfo(name, tags), ...(page && { page: `/games/${page.slug}`, players: page.players }) };
   }).sort((a, b) => (b.players ?? 0) - (a.players ?? 0));
   const search = typeof q === "string" ? q.slice(0, 80) : "";
   return (
