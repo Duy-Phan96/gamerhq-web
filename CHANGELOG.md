@@ -10,6 +10,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch
+  it off in their profile.
 - The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.
 - The home page speaks to players instead of explaining the server, shows the games once, folds up the details of ranks and XP and leaves out the vote links. The Dailies there name the monster hunt instead of a post in #hobbies.
 - Monster Hunter Wilds shows the plain tile, because Capcom does not allow unchanged official pictures.
