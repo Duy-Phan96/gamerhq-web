@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Monster Hunter Wilds shows the plain tile, because Capcom does not allow unchanged official pictures.
 - Games without a cover show a plain tile with their name instead of a drawing, and say why the cover is missing, for example
   "Cover not shown: waiting for the publisher's permission".
 - 15 games show our own drawing instead of their cover, because their publishers do not allow official pictures on fan sites

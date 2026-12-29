@@ -14,6 +14,7 @@ test("games whose publishers want a written yes first have no cover", () => {
     "Fallout 76", "Formula 1", "Starfield", "The Elder Scrolls Online", "Warframe", "Wuthering Waves",
     "Warhammer 40,000", "Vermintide 2", "Total War: Warhammer III", "Roblox", "BeamNG.drive", "PUBG: Battlegrounds", "Hunt: Showdown 1896", "Tekken 8",
     "Genshin Impact", "Honkai: Star Rail", "Zenless Zone Zero", "Star Citizen", "RuneScape", "SCUM", "Path of Exile 2",
+    "Monster Hunter Wilds",
   ]) assert.equal(coverOf(name), null, name);
   assert.equal(coverOf(undefined), null);
   assert.ok(coverIds.size > 100);
