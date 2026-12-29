@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { EventCalendar } from "../../../../components/event-calendar";
 import { GamePicture } from "../../../../components/game-picture";
 import { Icon } from "../../../../components/icon";
+import { withPages } from "../../../../lib/event-pages";
 import { gameInfo } from "../../../../lib/game-info";
 import { gameHref, gamesWithPage } from "../../../../lib/game-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
@@ -35,8 +36,9 @@ export default async function PublicGamePage({ params }: Props) {
   const now = new Date().getTime();
   const [{ library, game }, events] = await Promise.all([find(params), getEvents()]);
   if (!game) notFound();
-  const own = (events ?? []).filter((event) => event.game === game.name);
-  const open = (events ?? []).filter((event) => !event.game).slice(0, OPEN_EVENTS);
+  const pages = withPages(events ?? []);
+  const own = pages.filter((event) => event.game === game.name);
+  const open = pages.filter((event) => !event.game).slice(0, OPEN_EVENTS);
   const { kinds, coop, link } = gameInfo(game.name, game.tags);
   return (
     <section className="page">

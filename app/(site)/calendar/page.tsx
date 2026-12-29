@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { EventCalendar } from "../../../components/event-calendar";
+import { withPages } from "../../../lib/event-pages";
 import { getEvents } from "../../../lib/public-data";
 import { memberEditEnabled } from "../../../lib/public-site";
 
@@ -24,7 +25,7 @@ export default async function CalendarPage() {
           <p>You find all current dates in #event-calendar in our Discord.</p>
         </div>
       ) : events.length ? (
-        <EventCalendar events={events} now={now} />
+        <EventCalendar events={withPages(events)} now={now} />
       ) : (
         <div className="empty">
           <h2>No events planned right now</h2>

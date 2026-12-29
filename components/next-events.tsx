@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
-import type { PublicEvent } from "../lib/public-data";
+import { eventHref, type EventWithPage } from "../lib/event-pages";
 import { GamePicture } from "./game-picture";
 import { Languages } from "./languages";
 
@@ -18,7 +18,7 @@ function Seats({ taken, places }: { taken: number; places: number }) {
 }
 
 /** The next public events on the home page, or an example while there are none. */
-export function NextEvents({ events, now }: { events: PublicEvent[]; now: number }) {
+export function NextEvents({ events, now }: { events: EventWithPage[]; now: number }) {
   // The server renders Berlin time; the browser switches to the visitor's zone.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "Europe/Berlin");
   if (!events.length) {
@@ -41,9 +41,9 @@ export function NextEvents({ events, now }: { events: PublicEvent[]; now: number
       <h2>Next events</h2>
       <ol>
         {groupByDay(events, zone, now).flatMap((day) => day.events.map((event) => (
-          <li key={`${event.startsAt} ${event.title}`}>
+          <li key={event.slug}>
             <GamePicture name={event.game} />
-            <h3><Link href="/calendar">{event.title}</Link></h3>
+            <h3><Link href={eventHref(event)}>{event.title}</Link></h3>
             <p>{event.game && `${event.game} · `}<time dateTime={event.startsAt}>{day.label}, {timeOf(event, zone)}</time></p>
             <Languages codes={event.languages} />
             <span>{event.capacity ? `${event.players} of ${event.capacity} players` : `${event.players} joined`}</span>

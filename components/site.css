@@ -298,6 +298,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days ul p { margin: 2px 0 0; font-size: 15px; }
 .site .days span { color: var(--on-surface-variant); font-size: 15px; font-variant-numeric: tabular-nums; }
 .site .days p { overflow-wrap: anywhere; }
+.site .days h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site .event-facts { max-width: 640px; }
+.site .shared { align-self: center; color: var(--on-surface-variant); font-size: 15px; }
 .site .langs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .site .langs b { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
 .site .langs img { border-radius: 2px; box-shadow: 0 0 0 1px var(--outline-variant); }
@@ -619,7 +622,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .board th, .site .board td { padding-right: 10px; }
   .site .board td:nth-child(4), .site .board thead th:nth-child(4) { display: none; }
   .site .board tbody td:first-child { width: 32px; }
-  .site .buttons > a { flex: 1 1 100%; }
+  .site .buttons > :is(a, button) { flex: 1 1 100%; }
   .site .filters .finder { flex: 1 1 100%; }
   .site .filters .switches { flex: 1 1 100%; }
   .site .switches label { flex: 1 1 0; }
