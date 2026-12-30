@@ -32,7 +32,7 @@ async function Dailies({ of }: Later<Awaited<ReturnType<typeof getDailies>>>) {
 
 async function Achievements({ of, progress }: Later<Awaited<ReturnType<typeof getCollection>>> & { progress: Progress }) {
   const collection = await of;
-  return collection.state === "ok" ? <Gallery collection={collection.collection} /> : <div className="stats"><EarnedList progress={progress} /></div>;
+  return collection.state === "ok" ? <Gallery collection={collection.collection} standing={[progress.rank, `Level ${progress.level}`].filter(Boolean).join(" · ")} /> : <div className="stats"><EarnedList progress={progress} /></div>;
 }
 
 async function History({ of }: Later<Awaited<ReturnType<typeof getXpHistory>>>) {

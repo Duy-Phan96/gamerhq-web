@@ -400,6 +400,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .library > li:has(a):hover { background: var(--surface-container-high); }
 
 /* News */
+.site .news h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site .news-item { max-width: 760px; margin-top: 8px; overflow-wrap: anywhere; }
+.site .news-item .date { color: var(--on-surface-variant); font-size: 15px; }
+.site .news-item h3 { margin: 24px 0 4px; font-size: 20px; }
+.site .news-item p { margin: 0 0 12px; }
+.site .news-item ul { margin: 0 0 12px; padding-left: 20px; list-style: disc; }
 .site .news .date { color: var(--on-surface-variant); font-size: 15px; }
 .site .news { display: grid; gap: 16px; max-width: 760px; margin-top: 32px; }
 .site .news article { padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; scroll-margin-top: 88px; }
@@ -715,6 +721,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery li .rarity { margin: 2px 0 0; font-size: 14px; }
 .site .gallery li > p:last-child { margin-bottom: 0; }
 .site .gallery .secret { align-self: flex-start; margin: 0 0 8px; padding: 2px 10px; color: var(--on-tertiary-container); background: var(--tertiary-container); border-radius: var(--corner-s); font-size: 13px; font-weight: 600; }
+.site .gallery li > .share-achievement { align-self: flex-start; margin-top: 14px; min-height: 40px; padding: 8px 18px; font-size: 15px; }
+.site .share-sheet { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 20px; overflow: auto; color: var(--on-surface); background: var(--surface-container-high); border: 0; border-radius: var(--corner-l); }
+.site .share-sheet::backdrop { background: rgb(0 0 0 / .6); }
+.site .share-sheet h2 { margin-bottom: 12px; font-size: 20px; }
+.site .share-sheet canvas { display: block; width: 100%; height: auto; border-radius: var(--corner-m); }
+.site .share-sheet .buttons { margin-top: 16px; }
 .site .gallery .lights { margin-top: 48px; }
 
 /* Every achievement leads to its entry in a list, which is marked on arrival. */
