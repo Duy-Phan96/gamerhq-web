@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /** What publishers ask for on every page that shows their games. The wording is theirs, see docs/WEBSITE.md. */
 export function GameNotices() {
   return (
@@ -5,6 +7,10 @@ export function GameNotices() {
       <summary>About the game covers</summary>
       <ul>
         <li>GamerHQ is a non-commercial fan community. No publisher runs, sponsors or endorses this website.</li>
+        <li>
+          No cover? We are waiting for the publisher&apos;s permission, its rules do not allow it, or we have not added one yet.{" "}
+          <Link className="textlink" href="/games">The games list</Link> says which.
+        </li>
         <li>Epic Games: Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</li>
         <li>
           Microsoft: Age of Empires, Forza Horizon, Grounded 2, Microsoft Flight Simulator and Sea of Thieves © Microsoft Corporation. This website was created under Microsoft&apos;s{" "}
