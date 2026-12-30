@@ -44,7 +44,7 @@ export function NextEvents({ events, now }: { events: EventWithPage[]; now: numb
           <li key={event.slug}>
             <GamePicture name={event.game} />
             <h3><Link href={eventHref(event)}>{event.title}</Link></h3>
-            <p>{event.game && `${event.game} · `}<time dateTime={event.startsAt}>{day.label}, {timeOf(event, zone)}</time></p>
+            <p>{event.game && event.game !== "Other Games" && `${event.game} · `}<time dateTime={event.startsAt}>{day.label}, {timeOf(event, zone, true)}</time></p>
             <Languages codes={event.languages} />
             <span>{event.capacity ? `${event.players} of ${event.capacity} players` : `${event.players} joined`}</span>
             {event.capacity ? <Seats taken={event.players} places={event.capacity} /> : null}
