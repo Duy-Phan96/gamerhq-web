@@ -15,7 +15,6 @@ import { SiteMenu } from "./site-menu";
 const links = [
   ["Events", "/calendar"],
   ["Games", "/games"],
-  ["Leaderboard", "/leaderboard"],
   ["Streamers", "/streamers"],
   ["Vote", "/vote"],
 ] as const;

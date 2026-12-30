@@ -53,7 +53,7 @@ export default async function PrivacyPage() {
           </ul>
 
           <h2>Member cards</h2>
-          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members, here and in our app, the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
+          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members here the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
         </>
       )}
 
@@ -67,7 +67,7 @@ export default async function PrivacyPage() {
       )}
 
       <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, links to their other channels, games, languages, usual times, planned streams and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
+      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. We have taken the leaderboard off the website for now. We keep the choice of members who switched it on, but nobody sees an entry. A streamer card shows their server name, stream link, links to their other channels, games, languages, usual times, planned streams and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2 id="say-hi-follow">Say Hi and Follow on member cards in Discord</h2>

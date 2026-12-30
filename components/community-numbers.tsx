@@ -2,8 +2,8 @@ import Link from "next/link";
 import { busyFacts, type Pulse } from "../lib/community-pulse";
 import { gameHref } from "../lib/game-pages";
 import type { Game } from "../lib/public-data";
-import { AchievementDrawing } from "./achievement-art";
 import { GamePicture } from "./game-picture";
+import { Symbol } from "./symbol";
 
 const number = new Intl.NumberFormat("en-GB");
 
@@ -19,7 +19,7 @@ export function ChosenGames({ games, library }: { games: Pulse["games"]; library
             <Link href={gameHref(name, library)}>
               <GamePicture name={name} />
               <strong>{name}</strong>
-              <span>{number.format(players)} {players === 1 ? "member" : "members"} picked it</span>
+              <span>{number.format(players)} {players === 1 ? "member" : "members"}</span>
             </Link>
           </li>
         ))}
@@ -28,7 +28,7 @@ export function ChosenGames({ games, library }: { games: Pulse["games"]; library
   );
 }
 
-const PICTURES = { voice: "Voice Regular", achievements: "GamerHQ Legend", events: "Event Regular" } as const;
+const SYMBOLS = { voice: "voice", achievements: "trophy", events: "events" } as const;
 
 /** What members did in the last days. Left out while there is little to tell. */
 export function Totals({ pulse }: { pulse: Pulse }) {
@@ -39,7 +39,7 @@ export function Totals({ pulse }: { pulse: Pulse }) {
       <h3>What our members did in the last {pulse.days} days</h3>
       <ul>
         {facts.map(({ key, value, text }) => (
-          <li key={key}><AchievementDrawing name={PICTURES[key]} /><p><strong>{number.format(value)}</strong>{text}</p></li>
+          <li key={key}><Symbol name={SYMBOLS[key]} /><p><strong>{number.format(value)}</strong>{text}</p></li>
         ))}
       </ul>
     </section>

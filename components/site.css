@@ -193,7 +193,14 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .questions { display: grid; grid-template-columns: .8fr 1.2fr; gap: 32px 64px; align-items: start; }
 .site .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .site .ways > article { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
-.site .ways .art { width: 96px; height: 96px; margin-bottom: 20px; padding: 10px; }
+.site .scene { display: block; width: 100%; height: auto; border-radius: var(--corner-l); }
+.site .ways .scene { margin-bottom: 20px; }
+/* Streamers: the big picture, next to it the three steps with a picture each */
+.site .studio { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px 48px; align-items: center; }
+.site .studio > .scene { border-radius: var(--corner-xl); }
+.site .studio ol { display: grid; gap: 24px; }
+.site .studio li { display: grid; grid-template-columns: 152px 1fr; gap: 20px; align-items: center; }
+.site .studio p { margin-top: 4px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
 .site .hero-text .free { margin-top: 16px; font-size: 16px; }
@@ -479,7 +486,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .gallery ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
 .site .gallery li { display: flex; flex-direction: column; padding: 20px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; }
 .site .gallery .unlocked { background: var(--surface-container-high); }
-.site .art { background: var(--night); border-radius: var(--corner-l); }
+.site .art { background: var(--dusk); border-radius: var(--corner-l); }
 .site .gallery .art { width: 72px; height: 72px; margin-bottom: 14px; padding: 8px; }
 /* Not unlocked yet: a pale tile with a grey drawing, by day the picture is turned to light */
 .site .gallery li:not(.unlocked) .art { filter: grayscale(1) invert(1); opacity: .45; }
@@ -604,7 +611,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (max-width: 900px) {
   .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
   .site .days .acts:empty { display: none; }
-  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path { grid-template-columns: 1fr; }
+  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio { grid-template-columns: 1fr; }
   .site .hero-band { gap: 40px; }
   .site .chosen { grid-template-columns: repeat(3, 1fr); }
   .site .totals ul { grid-template-columns: 1fr; }
@@ -678,6 +685,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* On a phone the most chosen games are a list with a picture at the side. */
 @media (max-width: 600px) {
+  .site .studio li { grid-template-columns: 112px 1fr; gap: 16px; }
   .site .chosen { grid-template-columns: 1fr; gap: 8px; }
   .site .chosen a { display: grid; grid-template-columns: 72px 1fr; column-gap: 12px; align-content: center; padding: 10px; }
   .site .chosen .game-picture { grid-row: 1 / span 2; }

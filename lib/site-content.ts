@@ -11,7 +11,7 @@ export const dailies = [
 ] as const;
 
 /**
- * Achievements that are not hidden, with a picture in components/achievement-art.tsx. Names and descriptions as in the
+ * Achievements that are not hidden, with a picture in public/achievements. Names and descriptions as in the
  * catalogue of gamerhq-skill-xp-progression (read 2026-12-25). /achievements shows them while the bot does not send its list.
  */
 export const showcase = [

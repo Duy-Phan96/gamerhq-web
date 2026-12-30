@@ -97,7 +97,8 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
           <p>These are not on your member card.</p>
           {["hobbies", "notifications", "content", "age", "gender"].map(options)}
         </section>
-        <section>
+        {/* The leaderboard is off the website for now. Who agreed to it can still withdraw. */}
+        {profile.leaderboard && <section>
           <h2>Website leaderboard</h2>
           <div className="picks">
             <label>
@@ -105,8 +106,8 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
               Show me on the public leaderboard
             </label>
           </div>
-          <p>Everyone on the internet can then see your server name, rank, level and total XP. You can hide yourself here at any time.</p>
-        </section>
+          <p>The leaderboard is off the website for now, so nobody sees your entry. Switch this off if you no longer want to be listed.</p>
+        </section>}
       </fieldset>
       <SaveBar {...form} />
     </form>
