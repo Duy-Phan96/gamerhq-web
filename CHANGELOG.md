@@ -15,6 +15,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   it off in their profile.
 - The tile of Warframe says that we wait for the permission of its publisher, who has been asked now.
 - Members can save or share a picture of an achievement they unlocked, with its badge and their rank. It is drawn in their browser, holds no name and is never offered for hidden achievements.
+- `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
 - Every announcement has a page of its own with a picture for shared links and a Share button, listed in the sitemap. Old links to
   the news page still work. The pages of games have a picture and a Share button too, with our own drawing and never a cover.
 - The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.
