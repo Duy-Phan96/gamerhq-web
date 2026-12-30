@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { LocalTime } from "../../../components/local-time";
 import { NewsText } from "../../../components/news-text";
+import { newsHref } from "../../../lib/news-pages";
 import { getNews } from "../../../lib/public-data";
 
 export const metadata = {
@@ -18,13 +20,14 @@ export default async function NewsPage() {
       <p>What is new at GamerHQ.</p>
       {news?.length ? (
         <div className="news">
-          {news.map(({ id, title, text, publishedAt }) => (
-            <article key={id} id={id}>
+          {news.map((item) => {
+            const { id, title, text, publishedAt } = item;
+            return <article key={id} id={id}>
               <p className="date"><LocalTime at={publishedAt} format="day" /></p>
-              <h2>{title}</h2>
+              <h2><Link href={newsHref(item)}>{title}</Link></h2>
               <NewsText text={text} />
-            </article>
-          ))}
+            </article>;
+          })}
         </div>
       ) : (
         <div className="empty">

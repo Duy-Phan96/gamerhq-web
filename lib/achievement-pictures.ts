@@ -45,3 +45,7 @@ export function designedPicture(name: string, designed = DESIGNED): string | nul
   const key = keyOf(name);
   return designed.includes(key) && OPEN_ACHIEVEMENTS.some((open) => open === key) ? `/achievements/${key}.webp` : null;
 }
+
+/** The picture of an achievement its owner may share, or null. Never a hidden one, not even as a hint. */
+export const shareable = ({ name, unlocked, secret }: { name: string; unlocked: boolean; secret: boolean }) =>
+  (unlocked && !secret ? designedPicture(name) : null);
