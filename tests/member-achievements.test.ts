@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pictureOf } from "../lib/achievement-pictures.ts";
+import { symbolOf } from "../lib/achievement-pictures.ts";
 import { closestFirst, lastUnlocked, nearlyDone, parseCollection, stepsOf } from "../lib/member-achievements.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
@@ -38,11 +38,10 @@ test("every locked achievement has steps, voice time in hours", () => {
   assert.deepEqual(stepsOf(item("Changed goal", { ...voice, progress: { current: 60, target: 600 } })), { current: 60, target: 600, unit: "" });
 });
 
-test("an unknown achievement gets the picture of its category", () => {
-  assert.equal(pictureOf("Thank  You!", "Voice"), "thank-you");
-  assert.equal(pictureOf("GamerHQ Legend"), "gamerhq-legend");
-  assert.equal(pictureOf("Renamed by the owner", "Events"), "event-regular");
-  assert.equal(pictureOf("Renamed by the owner", "constructor"), "trophy");
+test("an unknown achievement gets the symbol of its category", () => {
+  assert.equal(symbolOf("Events"), "events");
+  assert.equal(symbolOf("constructor"), "trophy");
+  assert.equal(symbolOf(), "trophy");
 });
 
 test("the new pages need the member features", () => {

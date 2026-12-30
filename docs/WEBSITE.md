@@ -20,7 +20,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/calendar/<title>-<day>` | One public event: time, game, languages, number of players, Share button. No names, like the calendar. The address is made from title and day in Berlin, because the bot names no public IDs. An address that is not in the calendar never says whether such an event exists. Not in the sitemap and `noindex` | Bot | `lib/event-pages.ts`, `app/(site)/calendar/[event]/`, `components/share-picture.tsx` |
 | `/games` | Game library with search and filters (kind, co-op), pictures and a link to the official website. `?q=<name>` opens it with one game | Bot, otherwise `lib/game-library.json`; kinds, co-op and links from `lib/game-info.ts` | `lib/public-data.ts`, `components/game-browser.tsx` |
 | `/games/<game>` | A game that at least 10 members play: how many, their platforms, what else they play, next events. Totals only, groups under 3 are left out. Other games have no page, because nearly empty pages help nobody and search engines rate them as spam | Bot: `players`, `platforms`, `alsoPlay` in `/public/v1/games` | `lib/game-pages.ts`, `app/(site)/games/[game]/page.tsx` |
-| `/leaderboard`, `/streamers` | Members and streamers who agreed to appear | Bot | `lib/public-data.ts` |
+| `/streamers` | Streamers who agreed to appear. `/leaderboard` is off for now; to bring it back, revert the change that removed it | Bot | `lib/public-data.ts` |
 | `/streamers/<channel>` | One streamer card with a Share button, only while its streamer shows it on the website. `noindex`, because search engines keep copies longer than a consent may last. The address is the name of the channel, so it survives a new server name. The next events appear once `/public/v1/streamers` returns `events`. Other channels (known networks only) and the next planned streams come from `links` and `nextStreams` | Bot | `lib/streamer-pages.ts`, `app/(site)/streamers/[streamer]/` |
 | `/achievements` | The achievements that are not hidden, with how to get them, the ones for thanks last because they give no XP (`groupsOf`); below, how many are hidden, which of those were found and the share of members who have each. No names, no dates (owner 2026-12-24), and never a hint, picture or emoji that gives a hidden one away. Every achievement on the website links to its entry here or in `/me/progress` (`anchorOf`, `components/go-to-entry.tsx`; owner 2026-12-25) | Bot, `/public/v1/achievements`; until it sends `achievements`, the ones in `lib/site-content.ts` | `lib/achievement-discoveries.ts` |
 | `/streamers/apply` | Streamer application: public link to promote, members of the server sign in with Discord and get the same private chat as *Apply as Streamer*. Others leave an email address or sign in (owner 2026-12-28), once the bot offers `/public/v1/applications`. Below the form: the four steps after an application. They describe what the bot and the team really do (`docs/STREAMER_HUB.md` in the GamerHQ repository), so change them together | Bot, changes too | `components/streamer-form.tsx`, `lib/streamer-application.ts` |
@@ -137,18 +137,24 @@ The brand guide with logos and colours is the owner's design system
 
 ### Pictures of achievements
 
-- `<AchievementArt name category? />` shows the designed picture of an achievement, else our drawing. `<AchievementDrawing>` is
-  always the drawing, for places that use it as a symbol (ways to join, XP, numbers of the week).
+- `<AchievementArt name category? />` shows the designed picture of an achievement, else the symbol of its
+  category. `<Symbol name>` (`components/symbol.tsx`) is for XP and numbers of the week: white with one yellow detail, like the badges.
 - A designed picture is `public/achievements/<key>.webp`: 384 x 384 pixels, WebP, transparent around the badge, at most 60 kB.
   The key is the name in small letters with hyphens; `OPEN_ACHIEVEMENTS` in `lib/achievement-pictures.ts` has all of them.
-  All 26 are there, drawn by GamerHQ Design (style "Medaille"). A new achievement keeps a drawing until its picture is made:
+  All 26 are there, drawn by GamerHQ Design (style "Medaille"). A new achievement shows a symbol until its picture is made:
   then add the file and its key. A test checks list, names, format, size and weight.
 - The rim shows the difficulty (bronze, silver, gold, violet only for GamerHQ Legend), not the rank of the member. Don't recolour
   a badge and put no glow behind it.
 - The badge must be recognisable at 40 pixels (member card) and as a grey, half transparent picture (not unlocked yet).
 - Never put the name or a picture of a hidden achievement into this repository: it is open to everyone, like `public`. The website has no
-  place for those yet; members who unlocked one see the drawing of its category. They need a source that checks the
+  place for those yet; members who unlocked one see the symbol of its category. They need a source that checks the
   sign-in first, best the bot, so that the app can use it too.
+
+### Our own pictures
+
+`<Scene name>` (`components/scene.tsx`) shows a picture from `public/pictures`: the three cards and the streamers on the home page.
+Evening blue, houses, white shapes, yellow only as light or as the taken place, no logos of games or platforms. A new one keeps
+these colours, is an SVG file and stands in the list with its size.
 
 ### Pictures and links of games
 

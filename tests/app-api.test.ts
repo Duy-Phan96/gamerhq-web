@@ -103,7 +103,7 @@ test("the app routes exist only while they are switched on", () => {
 
 test("only the member's events, profile and hunt accept a change", () => {
   const allows = (method: string, path: string) => publicSiteDecision(method, path, false, false, true) === "allow";
-  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/legends", "/api/app/v1/me/members", "/api/app/v1/me/members/7001", "/api/app/v1/me/events", "/api/app/v1/me/hunt", "/api/app/v1/streamers", "/api/app/v1/news", "/api/app/v1/deals"]) {
+  for (const path of ["/api/app/v1/me/profile", "/api/app/v1/me/achievements", "/api/app/v1/me/members", "/api/app/v1/me/members/7001", "/api/app/v1/me/events", "/api/app/v1/me/hunt", "/api/app/v1/streamers", "/api/app/v1/news", "/api/app/v1/deals"]) {
     assert.ok(allows("GET", path));
     assert.equal(allows("PUT", path), ["/me/events", "/me/profile", "/me/hunt"].some((end) => path.endsWith(end)));
     assert.equal(allows("POST", path), false);
