@@ -309,6 +309,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .own-words { white-space: pre-line; overflow-wrap: anywhere; }
 .site .event-facts { max-width: 640px; }
+.site .stats.planned, .site .channels { margin-top: 16px; }
+.site .stats.planned dt { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.site .stats.planned dd { flex: none; }
+.site .channels { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
 .site .shared { align-self: center; color: var(--on-surface-variant); font-size: 15px; }
 .site .langs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .site .langs b { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
