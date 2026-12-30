@@ -19,6 +19,9 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
 - `/week` shows the public events of this week, to share as a link or as a picture for social media.
 - The privacy page describes Follow for streamers only and names events they host. Say Hi is gone from it, because it was never switched on.
+- Members can look back at a month under My GamerHQ, Progress: voice time, events, new achievements and XP, also as a picture without their name.
+- Achievements nobody has say “Be the first”. Members can open an event in Discord from their event list, once the bot sends the link.
+- `/vision` says what GamerHQ wants to be and what money is used for. `/support` exists only while a donation address is set, which it is not.
 - Every announcement has a page of its own with a picture for shared links and a Share button, listed in the sitemap. Old links to
   the news page still work. The pages of games have a picture and a Share button too, with our own drawing and never a cover.
 - The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.

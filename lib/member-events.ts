@@ -1,3 +1,5 @@
+import { chatLink } from "./member-requests.ts";
+
 /** Shared by server and browser: the events a signed-in member can see. */
 export type MemberSession = {
   event: string;
@@ -10,6 +12,8 @@ export type MemberSession = {
   hosts: string[];
   playerNames: string[];
   description: string;
+  /** The event card in Discord. null for older bots and events without a card. */
+  url: string | null;
   players: number;
   capacity: number;
   recurring: boolean;
@@ -42,6 +46,7 @@ function parseSession(item: any): MemberSession | null {
     hosts: texts(item.hosts),
     playerNames: texts(item.playerNames),
     description: typeof item.description === "string" ? item.description : "",
+    url: chatLink(item.url),
     ...(Object.fromEntries(FLAGS.map((flag) => [flag, item[flag]])) as Record<(typeof FLAGS)[number], boolean>),
   };
 }
