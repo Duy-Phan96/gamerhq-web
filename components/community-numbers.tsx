@@ -14,12 +14,11 @@ export function ChosenGames({ games, library }: { games: Pulse["games"]; library
       <h2>What our members love to play</h2>
       <p>See your game? Your group might already be here.</p>
       <ol className="chosen">
-        {games.map(({ name, players }) => (
+        {games.map(({ name }) => (
           <li key={name}>
             <Link href={gameHref(name, library)}>
               <GamePicture name={name} />
               <strong>{name}</strong>
-              <span>{number.format(players)} {players === 1 ? "member" : "members"}</span>
             </Link>
           </li>
         ))}

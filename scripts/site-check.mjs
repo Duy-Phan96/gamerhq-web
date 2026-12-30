@@ -300,11 +300,18 @@ async function checkHistory(context, origin) {
   await page.close();
 }
 
-/** The mock bot has three games with enough members for a page, a fourth without. */
+/** Every game of the bot has a page. Those with a text of their own are in the sitemap, the others stay out of search engines. */
 async function checkGamePages(browser, origin, links) {
   const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
-  const paths = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
-  if (paths.length !== 3) report("game pages", `the sitemap names ${paths.length} instead of 3`);
+  const listed = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
+  if (listed.length < 100) report("game pages", `the sitemap names only ${listed.length}`);
+  const paths = ["/games/7-days-to-die", "/games/s-t-a-l-k-e-r-2-heart-of-chornobyl", "/games/league-of-legends", "/games/abiotic-factor"];
+  await Promise.all([...listed, "/games", "/"].map(async (path) => {
+    const page = await fetch(origin + path);
+    if (!page.ok) report(path, `answers ${page.status}`);
+    if (/\b90\d\d\b/.test((await page.text()).replace(/<script[\s\S]*?<\/script>/g, ""))) report(path, "shows how many members play a game");
+  }));
+  if (!(await (await fetch(`${origin}/games/abiotic-factor`)).text()).includes('content="noindex"')) report("game pages", "a page without a text of its own is open to search engines");
   if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
   await Promise.all(["phone", "desktop"].map(async (name) => {
     const context = await browser.newContext({ viewport: SCREENS[name] });

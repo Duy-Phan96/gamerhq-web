@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { describedGames, gameInfo, KINDS } from "../lib/game-info.ts";
-import { gameHref } from "../lib/game-pages.ts";
 
 test("every described game has known kinds and a safe link", () => {
   for (const name of describedGames) {
@@ -18,10 +17,4 @@ test("every kind in the filter finds a game", () => {
 
 test("a game the website does not know shows the kinds of the bot's tags and no link", () => {
   assert.deepEqual(gameInfo("Brand New Game", ["RTS", "Co-op", "Indie"]), { kinds: ["Strategy"], coop: true, link: null });
-});
-
-test("a click on a game leads to its page, or to the list with only this game", () => {
-  const games = [{ name: "Minecraft", tags: [], community: { players: 18, platforms: [], alsoPlay: [] } }, { name: "Baldur's Gate 3", tags: [] }];
-  assert.equal(gameHref("Minecraft", games), "/games/minecraft");
-  assert.equal(gameHref("Baldur's Gate 3", games), "/games?q=Baldur's%20Gate%203");
 });

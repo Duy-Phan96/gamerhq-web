@@ -11,6 +11,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 ### Public GamerHQ website
 
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
+- Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
+  games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.
 - The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch
   it off in their profile.
 - The tile of Warframe says that we wait for the permission of its publisher, who has been asked now.

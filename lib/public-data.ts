@@ -1,6 +1,5 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
-import type { GameCommunity } from "./game-pages.ts";
 import { plainLabel } from "./member-progress.ts";
 import { parseOpenPositions } from "./member-requests.ts";
 
@@ -25,7 +24,7 @@ export type PlannedStream = { title: string | null; startsAt: string };
 /** A public event this streamer hosts. Title and time find it in the calendar. */
 export type StreamerEvent = { title: string; startsAt: string };
 export type News = { id: string; title: string; text: string; publishedAt: string };
-export type Game = { name: string; tags: string[]; community?: GameCommunity };
+export type Game = { name: string; tags: string[]; /** Only for the order of the list, never shown. */ players?: number };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
@@ -64,16 +63,12 @@ export function parseEvents(body: unknown): PublicEvent[] | null {
 
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-function parseGroups(value: unknown): { name: string; players: number }[] {
-  return Array.isArray(value) ? value.filter((item) => typeof item?.name === "string" && isCount(item.players)) : [];
-}
-
 export function parseGames(body: unknown): Game[] | null {
   const data = body as { games?: unknown } | null;
   if (!Array.isArray(data?.games)) return null;
   const games = data.games.flatMap((item) => typeof item?.name === "string"
     ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [],
-        ...(isCount(item.players) ? { community: { players: item.players, platforms: parseGroups(item.platforms), alsoPlay: parseGroups(item.alsoPlay) } } : {}) }]
+        ...(isCount(item.players) ? { players: item.players } : {}) }]
     : []);
   return games.length ? games : null;
 }
