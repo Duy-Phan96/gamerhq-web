@@ -110,8 +110,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .top nav a:hover { color: var(--on-surface); background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
 .site .top nav [aria-current] { color: var(--on-secondary-container); background: var(--secondary-container); }
 .site:has(.rail) .top > .cta { display: none; }
-/* The first screen of the home page has its own join button, one filled button is enough */
-.site:has(.hero-band) .top > .cta { --face: var(--secondary-container); --text: var(--on-secondary-container); }
 
 /* Night mode switch: shows the moon by day and the sun by night */
 .site .night { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; color: var(--on-surface-variant); background: none; border: 0; border-radius: 50%; cursor: pointer; }
@@ -173,8 +171,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .houses .lit { fill: #f7c544; }
 .site .hero-text p { margin-top: 20px; font-size: 18px; max-width: 48ch; color: #d6e3ff; }
 .site .band { padding: clamp(48px, 6vw, 88px) var(--gutter); }
-.site .most + .play { padding-top: 0; }
-.site .now-on + .votes { margin-top: clamp(48px, 6vw, 88px); }
 .site .lead { max-width: 720px; margin-bottom: 32px; }
 .site .lead p { font-size: 18px; }
 .site .tonight { padding: 24px; color: var(--on-surface); background: var(--surface-container); border-radius: var(--corner-xl); }
@@ -200,7 +196,20 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .ways .art { width: 96px; height: 96px; margin-bottom: 20px; padding: 10px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
-.site .ranks, .site .streamers { background: var(--surface-container-low); }
+.site .hero-text .free { margin-top: 16px; font-size: 16px; }
+.site .play + .most { padding-top: 0; }
+.site .count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+.site .chosen + .count { margin-top: 48px; }
+.site .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
+.site .onward .more { margin: 0; }
+.site .fold { margin-top: 24px; background: var(--surface); border-radius: var(--corner-l); }
+.site .fold > summary { justify-content: space-between; padding: 18px 20px; font-size: 18px; font-weight: 600; border-radius: inherit; }
+.site .fold > summary:hover { background: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+.site .fold > :not(summary) { margin-inline: 20px; padding-bottom: 20px; }
+.site .fold .xp-ways li { background: var(--surface-container-low); }
+.site .now-on .fresh { max-width: 900px; margin-top: 12px; }
+.site .now-on .totals { margin-top: 40px; }
+.site .now-on, .site .ranks { background: var(--surface-container-low); }
 /* Ranks: what earns XP, the stairs, and the details of the chosen rank */
 .site .ranks h3 { font-size: 22px; }
 .site .xp-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
@@ -214,7 +223,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .today-tasks h3 { font-size: 17px; }
 .site .today-tasks ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .site .today-tasks li { padding: 7px 16px; color: var(--on-surface-variant); font-size: 15px; font-weight: 500; border: 1px solid var(--outline-variant); border-radius: var(--corner-s); }
-.site .ladder-title { margin-top: 56px; }
 .site .rank-badge { display: block; flex: none; width: auto; height: 48px; }
 .site .climb { margin-top: 48px; }
 .site .climb h2 { font-size: 24px; }
@@ -248,10 +256,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .rank-details ol span { color: var(--on-surface-variant); font-size: 15px; text-align: right; }
 .site .rank-details [aria-current] { background: var(--secondary-container); }
 .site .rank-details [aria-current]::after { content: "You are here"; grid-column: 2 / -1; justify-self: start; margin: 2px 0 6px; }
-.site .wall { display: flex; flex-wrap: wrap; gap: 8px; }
-.site .wall a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 16px 5px 6px; font-size: 15px; font-weight: 500; color: var(--on-surface-variant); border: 1px solid var(--outline-variant); border-radius: var(--corner-m); }
-.site .wall a:hover { background: color-mix(in srgb, var(--on-surface) 8%, transparent); }
-.site .wall .game-picture { width: 30px; border-radius: 4px; }
 .site .path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; }
 .site .path li { counter-increment: step; }
 .site .path li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; color: var(--on-primary-container); background: var(--primary-container); font-weight: 600; border-radius: 50%; }
@@ -305,6 +309,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .days h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .site .own-words { white-space: pre-line; overflow-wrap: anywhere; }
 .site .event-facts { max-width: 640px; }
+.site .stats.planned, .site .channels { margin-top: 16px; }
+.site .stats.planned dt { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.site .stats.planned dd { flex: none; }
+.site .channels { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
 .site .shared { align-self: center; color: var(--on-surface-variant); font-size: 15px; }
 .site .langs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .site .langs b { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; }
@@ -481,10 +489,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* How many are online, and the news on the home page and the start page of a member */
 .site .hero-text .online { display: flex; align-items: center; gap: 12px; margin-top: 28px; color: #fff; font-weight: 600; }
 .site .online i { flex: none; width: 16px; height: 16px; background: #f7c544; border-radius: 4px; }
-.site .now-on { background: var(--surface-container-low); }
-.site .now-grid { margin-top: 28px; display: grid; gap: 40px; }
-.site .now-grid > section { max-width: 900px; }
-.site .now-grid h3 { font-size: 20px; }
 .site .chosen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 28px 0 12px; }
 .site .chosen a { display: flex; flex-direction: column; height: 100%; padding: 12px 12px 18px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
 .site .chosen a:hover { background: var(--surface-container-high); }

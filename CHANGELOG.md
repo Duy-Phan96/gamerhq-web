@@ -12,6 +12,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 - The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
   website itself has no page for either. The privacy page covers both.
+- The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.
+- The home page speaks to players instead of explaining the server, shows the games once, folds up the details of ranks and XP and leaves out the vote links. The Dailies there name the monster hunt instead of a post in #hobbies.
 - Monster Hunter Wilds shows the plain tile, because Capcom does not allow unchanged official pictures.
 - Games without a cover show a plain tile with their name instead of a drawing, and say why the cover is missing, for example
   "Cover not shown: waiting for the publisher's permission".
