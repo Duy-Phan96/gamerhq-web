@@ -17,6 +17,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Members can save or share a picture of an achievement they unlocked, with its badge and their rank. It is drawn in their browser, holds no name and is never offered for hidden achievements.
 - `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
 - `/week` shows the public events of this week, to share as a link or as a picture for social media.
+- The privacy page describes Follow for streamers only and names events they host. Say Hi is gone from it, because it was never switched on.
 - Every announcement has a page of its own with a picture for shared links and a Share button, listed in the sitemap. Old links to
   the news page still work. The pages of games have a picture and a Share button too, with our own drawing and never a cover.
 - The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.
