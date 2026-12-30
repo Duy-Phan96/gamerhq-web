@@ -758,3 +758,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* A designed picture brings its own shape and colours. */
 .site .art.designed { padding: 0; background: none; object-fit: contain; }
 .site .gallery li:not(.unlocked) .art.designed { filter: grayscale(1); opacity: .5; }
+
+/* Event box for other websites: preview next to its code */
+.site .box-code { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 480px)); gap: 32px; margin-top: 32px; }
+.site .box-code iframe { display: block; width: 100%; border: 0; border-radius: var(--corner-l); }
+.site .box-code .picks { margin: 0 0 20px; }
+.site .box-code legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+.site .box-code textarea { font: 14px/1.5 ui-monospace, monospace; }
+.site .box-code .buttons { margin-top: 16px; }

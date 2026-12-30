@@ -16,6 +16,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The tile of Warframe says that we wait for the permission of its publisher, who has been asked now.
 - Members can save or share a picture of an achievement they unlocked, with its badge and their rank. It is drawn in their browser, holds no name and is never offered for hidden achievements.
 - `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
+- `/event-box` gives streamers a small box with our next public events for their own website. It is the only page other websites may embed.
 - `/week` shows the public events of this week, to share as a link or as a picture for social media.
 - The privacy page describes Follow for streamers only and names events they host. Say Hi is gone from it, because it was never switched on.
 - Every announcement has a page of its own with a picture for shared links and a Share button, listed in the sitemap. Old links to
