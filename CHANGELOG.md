@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
 - The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch
   it off in their profile.
