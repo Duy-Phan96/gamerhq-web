@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AchievementArt, AchievementDrawing } from "../../components/achievement-art";
+import { AchievementArt } from "../../components/achievement-art";
 import { ChosenGames, Totals } from "../../components/community-numbers";
 import { Houses } from "../../components/houses";
 import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
 import { RankLadder } from "../../components/rank-ladder";
+import { Scene } from "../../components/scene";
 import { XpWays } from "../../components/xp-ways";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { publicEntry } from "../../lib/member-achievements";
@@ -57,19 +58,19 @@ export default async function HomePage() {
         </div>
         <div className="ways">
           <article>
-            <AchievementDrawing name="First Game" />
+            <Scene name="find-people" />
             <h3>Find your people</h3>
             <p>Tell us what you play and meet others who love it too. Your next favorite teammate might be one message away.</p>
             <Link className="cta small" href="/games">Find your game</Link>
           </article>
           <article>
-            <AchievementDrawing name="Voice Regular" />
+            <Scene name="voice-room" />
             <h3>Get a room for your crew</h3>
             <p>Your own voice room, ready when you are. Bring your friends, get comfy and stay for “one last round”.</p>
             <a className="cta small" href="/join" target="_blank" rel="noopener">Hop into voice</a>
           </article>
           <article>
-            <AchievementDrawing name="Event Regular" />
+            <Scene name="game-night" />
             <h3>Come to game night</h3>
             <p>Easy evenings, new faces and maybe your next favorite game. Save your spot and we’ll remind you when it’s time.</p>
             <Link className="cta small" href="/calendar">See what’s coming up</Link>
@@ -115,11 +116,14 @@ export default async function HomePage() {
           <h2>Stream with us, not alone</h2>
           <p>Get your own slot, bring your games and play with the community.</p>
         </div>
-        <ol className="path">
-          <li><h3>Apply</h3><p>Send your application. Every streamer is welcome.</p></li>
-          <li><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></li>
-          <li><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></li>
-        </ol>
+        <div className="studio">
+          <Scene name="streaming" />
+          <ol>
+            <li><Scene name="streamer-apply" /><div><h3>Apply</h3><p>Send your application. Every streamer is welcome.</p></div></li>
+            <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
+            <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
+          </ol>
+        </div>
         <div className="onward">
           <Link className="cta" href="/streamers/apply">Apply as a streamer</Link>
           <Suspense fallback={null}><MeetStreamers /></Suspense>
