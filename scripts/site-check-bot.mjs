@@ -109,7 +109,7 @@ const ANSWERS = {
   },
   "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
-  "me/members": { visible: true, own: "1", games: games.slice(0, 4).map(({ id, name }) => ({ id, name })), cards },
+  "me/members": { visible: true, own: "1", alerts: true, games: games.slice(0, 4).map(({ id, name }, i) => ({ id, name, discord: i < 2 })), cards },
 };
 ANSWERS.applications = { applications: ANSWERS["me/requests"].applications };
 for (const card of cards) {
@@ -148,7 +148,18 @@ function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
   return ANSWERS.applications.applications.some((open) => open.position === position) && motivation && contribution && (email || signedIn)
     ? { saved: true } : undefined;
 }
+/** Starts or ends the own player search, with exactly the fields that the bot expects. */
+function look({ game, hours, discord, informed, ...rest }) {
+  const { games: own, cards: all } = ANSWERS["me/members"];
+  const picked = own.find(({ id }) => id === game);
+  if (Object.keys(rest).length || (game !== null && !picked) || (discord && !picked?.discord) || ![undefined, true].includes(informed)) return undefined;
+  all[0].now = picked ? { game: picked.name, until: at(hours) } : null;
+  return { saved: true };
+}
+const setAlerts = ({ token, on, language }) => (token && typeof on === "boolean" && language ? { saved: true } : undefined);
+
 const CHANGES = {
+  "me/looking": look, "me/looking-alerts": setAlerts,
   applications: applyAsGuest,
   "me/games": pickGames,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };

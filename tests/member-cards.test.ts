@@ -6,7 +6,7 @@ import { publicSiteDecision } from "../lib/public-site.ts";
 
 const summary = { id: "7001", name: "Nova", rank: "Gold", games: ["Arena", "Minecraft"], platforms: ["PC"], lookingFor: "Mates", now: null };
 const luna = { id: "7002", name: "Luna", rank: null, games: ["Minecraft"], platforms: [], lookingFor: "", now: { game: "Minecraft", until: "2026-12-23T20:00:00Z" } };
-const list = { visible: true, own: "7001", games: [{ id: "1", name: "Arena" }], cards: [summary, luna] };
+const list = { visible: true, own: "7001", alerts: false, games: [{ id: "1", name: "Arena", discord: false }], cards: [summary, luna] };
 const card: Card = {
   ...summary, about: "Hi", interests: "", since: "2026-12-01T00:00:00Z", level: 7,
   achievements: [{ name: "First Steps", times: 1 }], url: "https://discord.com/channels/1/2/7001",
@@ -16,7 +16,7 @@ const answer = (status: number, json: unknown) => (async () => new Response(JSON
 
 test("the bot's cards are checked before use", async () => {
   assert.deepEqual(parseCards(list), list);
-  assert.deepEqual(parseCards({ ...list, own: 7, cards: [{ ...luna, id: "../x" }, null, luna] }), { visible: true, own: null, games: list.games, cards: [luna] });
+  assert.deepEqual(parseCards({ ...list, own: 7, cards: [{ ...luna, id: "../x" }, null, luna] }), { visible: true, own: null, alerts: false, games: list.games, cards: [luna] });
   assert.equal(parseCards({ cards: [] }), null);
   assert.deepEqual(parseCard(card), card);
   assert.equal(parseCard({ ...card, url: "https://evil.example/channels/1/2/3" }), null);

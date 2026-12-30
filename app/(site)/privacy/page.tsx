@@ -50,7 +50,7 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
-            <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
+            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. Members who asked for it can get a message on their phone, which names the game but not you. The search ends at the time you chose, or when you stop it.</li>
           </ul>
 
           <h2>Member cards</h2>
@@ -63,6 +63,15 @@ export default async function PrivacyPage() {
           <h2 id="app-hunt-deals">Monster Hunt and deals in our app</h2>
           <p>Monster Hunt: a hit in the app counts as if you had made it in Discord. Our bot stores when you hit, your damage and the XP you get. Other members who can open the Monster Hunt channel see your server name and your damage in the list of last hits, in the app and in Discord. If you hide your member card, the app shows your hit without your name. The legal basis is providing the feature you use (Art. 6(1)(b) GDPR).</p>
           <p>Deals: they are advertising and labelled as such. We do not store which deals you open. When you open one, the privacy policy of the shop applies, and the link tells the shop that you come from GamerHQ.</p>
+        </>
+      )}
+
+      {memberEdit && (
+        <>
+          <h2 id="app-player-messages">Messages about player searches in our app</h2>
+          <p>In our app you can ask for a message when somebody looks for players in one of your games. This is voluntary and off until you turn it on. You get at most one message in 30 minutes and five a day. You can turn them off in the app at any time. The legal basis is your consent (Art. 6(1)(a) GDPR and § 25(1) TDDDG).</p>
+          <p>For this, our bot stores your Discord user ID, the address of your phone for messages (push token), the language of the app and the time of its last contact. We delete them when you turn the messages off, when you leave our Discord server, when you ask us to, and when the app has not contacted us for 60 days. To keep to the limits and to notice phones that no longer take part, the bot also remembers for a while who started a search for which game, who got a message and when. This is only in its working memory, not in our database.</p>
+          <p>The messages reach your phone through Expo (650 Industries, Inc.) and Firebase Cloud Messaging from Google. Both receive the push token and the text of the message and process them on our behalf (Art. 28 GDPR), also in the USA. Both take part in the EU-U.S. Data Privacy Framework (Art. 45 GDPR). To deliver messages, Firebase also gives the app on your phone an ID of its own. The text names the game, never the member who is looking.</p>
         </>
       )}
 

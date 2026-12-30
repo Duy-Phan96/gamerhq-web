@@ -9,8 +9,10 @@ export type CardSummary = {
   /** Set while the member is looking for players right now. */
   now: { game: string; until: string } | null;
 };
-export type OwnGame = { id: string; name: string };
-export type CardList = { visible: boolean; own: string | null; games: OwnGame[]; cards: CardSummary[] };
+/** `discord` is true when a search for this game also appears in its Discord channel. */
+export type OwnGame = { id: string; name: string; discord: boolean };
+/** `alerts` is true when the bot can send messages about a search to the phones of other members. */
+export type CardList = { visible: boolean; own: string | null; alerts: boolean; games: OwnGame[]; cards: CardSummary[] };
 export type Card = CardSummary & {
   about: string;
   interests: string;
@@ -43,8 +45,9 @@ export function parseCards(body: unknown): CardList | null {
   return {
     visible: data.visible,
     own: isCardId(data.own) ? data.own : null,
+    alerts: data.alerts === true,
     games: (Array.isArray(data.games) ? data.games : []).filter((game: OwnGame | null) => text(game?.id) && text(game?.name))
-      .map(({ id, name }: OwnGame) => ({ id, name })),
+      .map(({ id, name, discord }: OwnGame) => ({ id, name, discord: discord === true })),
     cards: data.cards.map(parseSummary).filter((card: CardSummary | null) => card !== null),
   };
 }
