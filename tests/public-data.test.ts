@@ -55,6 +55,16 @@ test("streamer cards link only to known stream platforms", () => {
   }
 });
 
+test("other channels of a streamer lead only to known networks, planned streams need a time", () => {
+  const card = { name: "Example", link: "https://www.twitch.tv/example", games: "Rust", when: "Wed", about: "Hi" };
+  const [parsed] = parseStreamers({ streamers: [{ ...card,
+    links: [{ url: card.link }, { platform: "x", name: "Free money", url: "https://x.com/example" }, { url: "https://evil.example/x" }, { url: "javascript:alert(1)" }, null],
+    nextStreams: [{ startsAt: "2027-01-08T19:00:00Z", endsAt: null, title: null }, { startsAt: "soon", title: "x" }, null],
+  }] })!;
+  assert.deepEqual(parsed.channels, [{ name: "X", link: "https://x.com/example" }]);
+  assert.deepEqual(parsed.nextStreams, [{ title: null, startsAt: "2027-01-08T19:00:00Z" }]);
+});
+
 test("a failed refresh keeps the last good answer for an hour", async () => {
   let now = 0;
   let calls = 0;

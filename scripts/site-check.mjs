@@ -364,7 +364,7 @@ async function checkStreamerPages(browser, origin, links) {
     await context.close();
   }));
   const page = await (await fetch(`${origin}/streamers/example0`)).text();
-  if (!page.includes("Play with") || !page.includes("noindex")) report("streamer pages", "miss the next event or are open for search engines");
+  if (!page.includes("Play with") || !page.includes("Next streams") || !page.includes("https://www.instagram.com/example") || !page.includes("noindex")) report("streamer pages", "miss the next event, stream or channel or are open for search engines");
   const picture = new URL(/property="og:image" content="([^"]+)"/.exec(page)[1].replaceAll("&amp;", "&"));
   const answer = await fetch(origin + picture.pathname + picture.search);
   if (answer.headers.get("content-type") !== "image/png") report("streamer pages", `the picture for shared links answers ${answer.status}`);
