@@ -2,15 +2,18 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { discordInviteUrl, isLinkPreview } from "../../../lib/public-site";
+import { channelInvite } from "../../../lib/join-links";
 
 export const metadata = { title: { absolute: "Join GamerHQ on Discord" }, robots: { index: false } };
 
-export default async function JoinPage() {
+/** next.config.ts sends /join/<channel> here as ?channel=, so that Discord counts how many people each channel brings. */
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ channel?: string | string[] }> }) {
+  const { channel } = await searchParams;
   const visitor = (await headers()).get("user-agent");
-  const invite = discordInviteUrl(process.env.GAMERHQ_DISCORD_INVITE_URL);
+  const invite = channelInvite(channel) ?? discordInviteUrl(process.env.GAMERHQ_DISCORD_INVITE_URL);
   if (invite && !isLinkPreview(visitor)) redirect(invite);
   if (invite) {
-    // A shared gamerhq.app/join shows our own picture and text instead of Discord's.
+    // A shared link shows our own picture and text instead of Discord's.
     return (
       <section className="notice">
         <h1>Join GamerHQ on Discord</h1>

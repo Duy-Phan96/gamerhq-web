@@ -6,6 +6,7 @@ import { GamePicture } from "../../../../components/game-picture";
 import { Languages } from "../../../../components/languages";
 import { LocalTime } from "../../../../components/local-time";
 import { ShareLink } from "../../../../components/share-link";
+import { googleCalendarLink, isSeries } from "../../../../lib/event-file";
 import { eventHref, findEvent, serverTime } from "../../../../lib/event-pages";
 import { gameHref } from "../../../../lib/game-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
@@ -58,6 +59,7 @@ export default async function EventPage({ params }: Props) {
     );
   }
   const { title, game, languages, startsAt, players, capacity, recurring, official, streamer } = event;
+  const google = googleCalendarLink(event);
   const kind = streamer ? "Streamer event" : official ? "Official event" : null;
   return (
     <section className="page">
@@ -82,6 +84,16 @@ export default async function EventPage({ params }: Props) {
         <a className="cta" href="/join">Join us on Discord</a>
         <ShareLink title={title} />
       </div>
+      {google && (
+        <>
+          <h2 className="how">Add it to your calendar</h2>
+          <p>{isSeries(event) ? "Your calendar gets all its dates. " : ""}If we move the event, your calendar does not change by itself.</p>
+          <div className="buttons">
+            <a className="ghost" href={google} target="_blank" rel="noopener noreferrer">Google Calendar</a>
+            <a className="ghost" href={`${eventHref(event)}/event.ics`}>Apple, Outlook and others</a>
+          </div>
+        </>
+      )}
     </section>
   );
 }

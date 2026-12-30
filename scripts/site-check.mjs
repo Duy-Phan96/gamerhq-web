@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/achievements", "/calendar", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/achievements", "/calendar", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/week", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
@@ -343,6 +343,8 @@ async function checkEventPages(browser, origin, links) {
     if (answer.headers.get("content-type") !== "image/png" || bytes.length < 10_000) report("event pages", `the picture for shared links answers ${answer.status}`);
     if (shots) writeFileSync(`${shots}/share${path.replaceAll("/", "_")}.png`, bytes);
   }
+  const file = await fetch(`${origin}${paths[0]}/event.ics`);
+  if (!file.headers.get("content-type")?.startsWith("text/calendar") || !(await file.text()).includes("RRULE:FREQ=WEEKLY;BYDAY=MO")) report("event pages", `the calendar file answers ${file.status}`);
   const old = paths[0].replace(/\d{4}-\d{2}-\d{2}$/, "2020-01-06");
   links.push(...await checkPage(context, origin, old, "phone"));
   await page.goto(origin + old);
@@ -375,6 +377,12 @@ async function checkSharedPages(browser, origin, links) {
     if (!picture.pathname.startsWith(path) || answer.headers.get("content-type") !== "image/png" || bytes.length < 10_000) report(path, `the picture for shared links answers ${answer.status}`);
     if (shots) writeFileSync(`${shots}/share${path.replaceAll("/", "_")}.png`, bytes);
   }));
+  // Late on a Sunday the made-up bot has no event left in the week.
+  const week = await (await fetch(`${origin}/week`)).text();
+  const poster = await fetch(`${origin}/week/picture`);
+  const drawn = Buffer.from(await poster.arrayBuffer());
+  if (week.includes("No more public events this week") ? poster.status !== 404 : poster.headers.get("content-type") !== "image/png" || drawn.length < 10_000) report("/week", `the picture of the week answers ${poster.status}`);
+  if (shots && poster.ok) writeFileSync(`${shots}/week.png`, drawn);
   const gone = await fetch(`${origin}/news/no-such-news`);
   if (gone.status !== 404 || !(await gone.text()).includes("This news is no longer here")) report("news pages", "a deleted announcement is not explained");
   if (!(await (await fetch(`${origin}/news`)).text()).includes(`id="${news[0].slice(6)}"`)) report("news pages", "old links to the list do not work");
