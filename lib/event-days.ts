@@ -18,6 +18,13 @@ export function groupByDay<Event extends Dated>(events: Event[], timeZone: strin
   return [...days.values()];
 }
 
-export function timeOf(event: Dated, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" }).format(Date.parse(event.startsAt));
+/** `named` adds the time zone, for a list that does not name it elsewhere. */
+export function timeOf(event: Dated, timeZone: string, named = false): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", timeZoneName: named ? "short" : undefined }).format(Date.parse(event.startsAt));
+}
+
+/** Only the next date of an event that repeats, so that a short list does not show it twice. */
+export function onePerTitle<Event extends Dated & { title: string }>(events: Event[]): Event[] {
+  const sorted = [...events].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  return sorted.filter(({ title }, i) => sorted.findIndex((other) => other.title === title) === i);
 }

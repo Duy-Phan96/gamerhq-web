@@ -16,7 +16,12 @@ export type PublicEvent = {
   streamer: boolean;
 };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
-export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[] };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[];
+  /** Their other channels, without `link`. */
+  channels?: StreamerChannel[]; nextStreams?: PlannedStream[] };
+export type StreamerChannel = { name: string; link: string };
+/** Entered by the streamer, not an event in our calendar. */
+export type PlannedStream = { title: string | null; startsAt: string };
 /** A public event this streamer hosts. Title and time find it in the calendar. */
 export type StreamerEvent = { title: string; startsAt: string };
 export type News = { id: string; title: string; text: string; publishedAt: string };
@@ -84,17 +89,34 @@ export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
 
 const PLATFORMS = { "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "kick.com": "Kick", "tiktok.com": "TikTok" };
 
+const NETWORKS = { ...PLATFORMS, "instagram.com": "Instagram", "x.com": "X", "twitter.com": "X", "facebook.com": "Facebook", "fb.gg": "Facebook",
+  "threads.net": "Threads", "threads.com": "Threads", "bsky.app": "Bluesky", "snapchat.com": "Snapchat", "reddit.com": "Reddit", "discord.gg": "Discord", "discord.com": "Discord" };
+
 /** The stream platform of a safe https link, or null for any other address. */
-export function streamPlatform(link: unknown): string | null {
+export const streamPlatform = (link: unknown) => platformOf(link, PLATFORMS);
+
+function platformOf(link: unknown, known: Record<string, string>): string | null {
   if (typeof link !== "string" || !URL.canParse(link)) return null;
   const { protocol, hostname, username, password, port } = new URL(link);
   if (protocol !== "https:" || username || password || port) return null;
-  return Object.entries(PLATFORMS).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
+  return Object.entries(known).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
 }
 
 function parseStreamerEvents(events: unknown[]): StreamerEvent[] {
   return (events as Partial<StreamerEvent>[]).flatMap((item) =>
     typeof item?.title === "string" && typeof item.startsAt === "string" ? [{ title: item.title, startsAt: item.startsAt }] : []);
+}
+
+function parseChannels(links: unknown[], main: string): StreamerChannel[] {
+  return (links as { url?: unknown }[]).flatMap((item) => {
+    const name = platformOf(item?.url, NETWORKS);
+    return name && item.url !== main ? [{ name, link: item.url as string }] : [];
+  });
+}
+
+function parsePlanned(streams: unknown[]): PlannedStream[] {
+  return (streams as Partial<PlannedStream>[]).flatMap((item) => typeof item?.startsAt === "string" && !Number.isNaN(Date.parse(item.startsAt))
+    ? [{ title: typeof item.title === "string" ? item.title : null, startsAt: item.startsAt }] : []);
 }
 
 export function parseStreamers(body: unknown): Streamer[] | null {
@@ -104,7 +126,9 @@ export function parseStreamers(body: unknown): Streamer[] | null {
     const platform = streamPlatform(item?.link);
     if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
     return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about, languages: parseLanguages(item.languages),
-      ...(Array.isArray(item.events) ? { events: parseStreamerEvents(item.events) } : {}) }];
+      ...(Array.isArray(item.events) ? { events: parseStreamerEvents(item.events) } : {}),
+      ...(Array.isArray(item.links) ? { channels: parseChannels(item.links, item.link) } : {}),
+      ...(Array.isArray(item.nextStreams) ? { nextStreams: parsePlanned(item.nextStreams) } : {}) }];
   });
 }
 

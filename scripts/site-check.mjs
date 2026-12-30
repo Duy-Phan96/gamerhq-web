@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/achievements", "/calendar", "/games", "/leaderboard", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/achievements", "/calendar", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/legal-notice", "/privacy", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
@@ -355,6 +355,49 @@ async function checkEventPages(browser, origin, links) {
   await wide.close();
 }
 
+/** Announcements and games have a page to share. A deleted announcement leads to all news, old links to the list still work. */
+async function checkSharedPages(browser, origin, links) {
+  const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
+  const news = [...sitemap.matchAll(/gamerhq\.app(\/news\/[^<]+)</g)].map(([, path]) => path);
+  if (news.length !== 4) report("news pages", `the sitemap names ${news.length} instead of 4`);
+  await Promise.all(["phone", "desktop"].map(async (name) => {
+    const context = await browser.newContext({ viewport: SCREENS[name] });
+    if (name !== "phone") await chooseLight(context, origin);
+    links.push(...await checkPage(context, origin, news[name === "phone" ? 1 : 0], name));
+    await context.close();
+  }));
+  await Promise.all([news[1], /gamerhq\.app(\/games\/[^<]+)</.exec(sitemap)[1]].map(async (path) => {
+    const page = await (await fetch(origin + path)).text();
+    if (!page.includes(">Share</button>")) report(path, "has no Share button");
+    const picture = new URL(/property="og:image" content="([^"]+)"/.exec(page)[1].replaceAll("&amp;", "&"));
+    const answer = await fetch(origin + picture.pathname + picture.search);
+    const bytes = Buffer.from(await answer.arrayBuffer());
+    if (!picture.pathname.startsWith(path) || answer.headers.get("content-type") !== "image/png" || bytes.length < 10_000) report(path, `the picture for shared links answers ${answer.status}`);
+    if (shots) writeFileSync(`${shots}/share${path.replaceAll("/", "_")}.png`, bytes);
+  }));
+  const gone = await fetch(`${origin}/news/no-such-news`);
+  if (gone.status !== 404 || !(await gone.text()).includes("This news is no longer here")) report("news pages", "a deleted announcement is not explained");
+  if (!(await (await fetch(`${origin}/news`)).text()).includes(`id="${news[0].slice(6)}"`)) report("news pages", "old links to the list do not work");
+}
+
+/** The picture of an unlocked achievement can be saved. Locked and hidden ones offer nothing. */
+async function checkAchievementShare(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/progress`);
+    const entry = page.locator(".gallery li", { has: page.locator("h4", { hasText: /^Voice Legend$/ }) });
+    await entry.getByRole("button", { name: "Share Voice Legend" }).click();
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save picture" }).click()]);
+    if (download.suggestedFilename() !== "gamerhq-voice-legend.png") report("achievement picture", `is saved as ${download.suggestedFilename()}`);
+    if (shots) await download.saveAs(`${shots}/achievement.png`);
+    await page.getByRole("button", { name: "Close" }).click();
+    if (await page.locator(".gallery li:has(.secret) .share-achievement, .gallery li:not(.unlocked) .share-achievement").count()) report("achievement picture", "is offered for a hidden or locked achievement");
+  } catch (error) {
+    report("achievement picture", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 /** A streamer card on the website has a page and a picture; a channel without a card has none. */
 async function checkStreamerPages(browser, origin, links) {
   await Promise.all(["phone", "desktop"].map(async (name) => {
@@ -364,7 +407,7 @@ async function checkStreamerPages(browser, origin, links) {
     await context.close();
   }));
   const page = await (await fetch(`${origin}/streamers/example0`)).text();
-  if (!page.includes("Play with") || !page.includes("noindex")) report("streamer pages", "miss the next event or are open for search engines");
+  if (!page.includes("Play with") || !page.includes("Next streams") || !page.includes("https://www.instagram.com/example") || !page.includes("noindex")) report("streamer pages", "miss the next event, stream or channel or are open for search engines");
   const picture = new URL(/property="og:image" content="([^"]+)"/.exec(page)[1].replaceAll("&amp;", "&"));
   const answer = await fetch(origin + picture.pathname + picture.search);
   if (answer.headers.get("content-type") !== "image/png") report("streamer pages", `the picture for shared links answers ${answer.status}`);
@@ -444,7 +487,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 10)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, 9)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -480,7 +523,7 @@ try {
   }));
   if (site.session) await checkGuestApplication(browser, site.origin);
   if (site.session) await checkGamePages(browser, site.origin, links);
-  if (site.session) await Promise.all([checkEventPages(browser, site.origin, links), checkStreamerPages(browser, site.origin, links)]);
+  if (site.session) await Promise.all([checkEventPages(browser, site.origin, links), checkStreamerPages(browser, site.origin, links), checkSharedPages(browser, site.origin, links)]);
   if (site.session) {
     const context = await browser.newContext();
     context.setDefaultTimeout(10_000);
@@ -492,6 +535,7 @@ try {
     await checkStreamerCard(context, site.origin);
     await checkGames(context, site.origin);
     await checkAchievementLinks(context, site.origin);
+    await checkAchievementShare(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { EventCalendar } from "../../../../components/event-calendar";
 import { GamePicture } from "../../../../components/game-picture";
 import { Icon } from "../../../../components/icon";
+import { ShareLink } from "../../../../components/share-link";
 import { withPages } from "../../../../lib/event-pages";
 import { noCover } from "../../../../lib/game-covers";
 import { gameInfo } from "../../../../lib/game-info";
@@ -55,6 +56,7 @@ export default async function PublicGamePage({ params }: Props) {
       <p>{game.players} GamerHQ members play {game.name}. Meet them on our Discord, in chat or in voice.</p>
       <div className="buttons"><a className="cta" href="/join">Join us on Discord</a>
         {link && <a className="ghost" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>}
+        <ShareLink title={`${game.name} at GamerHQ`} />
       </div>
 
       <div className="stats">
