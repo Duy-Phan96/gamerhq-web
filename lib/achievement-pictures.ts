@@ -1,7 +1,7 @@
 /**
  * The achievements that everyone may see, by their key: the name of the catalogue in small letters with
- * hyphens; the bot does not send a stable key. Each has a drawing in components/achievement-art.tsx and may
- * get a designed picture at public/achievements/<key>.webp.
+ * hyphens; the bot does not send a stable key. Each has a
+ * designed picture at public/achievements/<key>.webp.
  *
  * Hidden achievements must not stand here or anywhere else in this public repository, neither by name
  * nor as a picture (owner 2026-12-29).
@@ -13,13 +13,10 @@ export const OPEN_ACHIEVEMENTS = [
   "party-starter", "squad-goals", "event-legend", "host-legend", "chatterbox", "collector", "gamerhq-legend",
   "human-calculator", "monster-hunter", "the-last-word",
 ] as const;
-/** "dailies" is only a symbol, not an achievement. */
-const DRAWINGS = [...OPEN_ACHIEVEMENTS, "dailies"] as const;
-export type Picture = (typeof DRAWINGS)[number] | "trophy";
+/** The symbols in components/symbol.tsx. */
+export type SymbolName = "voice" | "events" | "dailies" | "chat" | "thanks" | "trophy";
 
-const BY_CATEGORY = new Map<string, Picture>([
-  ["Voice", "voice-rookie"], ["Events", "event-regular"], ["Community", "chatterbox"], ["Appreciation", "thank-you"],
-]);
+const BY_CATEGORY = new Map<string, SymbolName>([["Voice", "voice"], ["Events", "events"], ["Community", "chat"], ["Appreciation", "thanks"]]);
 
 const keyOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -31,13 +28,10 @@ export function withKeys<T extends { name: string; secret?: boolean }>(achieveme
   });
 }
 
-/** The drawing of an achievement. One that is hidden, new or renamed gets the drawing of its category. */
-export function pictureOf(name: string, category = ""): Picture {
-  const key = keyOf(name);
-  return DRAWINGS.find((picture) => picture === key) ?? BY_CATEGORY.get(category) ?? "trophy";
-}
+/** The symbol of a category, for an achievement without a picture: hidden, new or renamed. */
+export const symbolOf = (category = ""): SymbolName => BY_CATEGORY.get(category) ?? "trophy";
 
-/** Those whose designed picture is there: all. A new one keeps its drawing until its picture is made. */
+/** Those whose designed picture is there: all. A new one shows the symbol of its category until its picture is made. */
 export const DESIGNED: readonly string[] = OPEN_ACHIEVEMENTS;
 
 /** The address of the designed picture, or null. */

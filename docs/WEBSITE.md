@@ -137,18 +137,24 @@ The brand guide with logos and colours is the owner's design system
 
 ### Pictures of achievements
 
-- `<AchievementArt name category? />` shows the designed picture of an achievement, else our drawing. `<AchievementDrawing>` is
-  always the drawing, for places that use it as a symbol (ways to join, XP, numbers of the week).
+- `<AchievementArt name category? />` shows the designed picture of an achievement, else the symbol of its
+  category. `<Symbol name>` (`components/symbol.tsx`) is for XP and numbers of the week: white with one yellow detail, like the badges.
 - A designed picture is `public/achievements/<key>.webp`: 384 x 384 pixels, WebP, transparent around the badge, at most 60 kB.
   The key is the name in small letters with hyphens; `OPEN_ACHIEVEMENTS` in `lib/achievement-pictures.ts` has all of them.
-  All 26 are there, drawn by GamerHQ Design (style "Medaille"). A new achievement keeps a drawing until its picture is made:
+  All 26 are there, drawn by GamerHQ Design (style "Medaille"). A new achievement shows a symbol until its picture is made:
   then add the file and its key. A test checks list, names, format, size and weight.
 - The rim shows the difficulty (bronze, silver, gold, violet only for GamerHQ Legend), not the rank of the member. Don't recolour
   a badge and put no glow behind it.
 - The badge must be recognisable at 40 pixels (member card) and as a grey, half transparent picture (not unlocked yet).
 - Never put the name or a picture of a hidden achievement into this repository: it is open to everyone, like `public`. The website has no
-  place for those yet; members who unlocked one see the drawing of its category. They need a source that checks the
+  place for those yet; members who unlocked one see the symbol of its category. They need a source that checks the
   sign-in first, best the bot, so that the app can use it too.
+
+### Our own pictures
+
+`<Scene name>` (`components/scene.tsx`) shows a picture from `public/pictures`: the three cards and the streamers on the home page.
+Evening blue, houses, white shapes, yellow only as light or as the taken place, no logos of games or platforms. A new one keeps
+these colours, is an SVG file and stands in the list with its size.
 
 ### Pictures and links of games
 
