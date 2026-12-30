@@ -37,11 +37,12 @@ test("a search from the app is checked, and without `informed` it stays silent",
   assert.equal(change({ game: "9", hours: 1 }), "changed");
 });
 
-test("only a real phone address reaches the bot", () => {
+test("a phone address reaches the bot whatever service it belongs to", () => {
   const phone = { token: "ExponentPushToken[abc-_123]", on: true, language: "de" };
   assert.deepEqual(JSON.parse(alertsChange({ ...phone, extra: 1 })!), phone);
+  assert.equal(JSON.parse(alertsChange({ ...phone, token: "dQw4:APA91b_x-y" })!).token, "dQw4:APA91b_x-y");
   assert.equal(JSON.parse(alertsChange({ ...phone, language: "xx" })!).language, "en");
-  for (const part of [{ token: "abc" }, { token: "ExponentPushToken[a b]" }, { on: "true" }, { language: null }]) assert.equal(alertsChange({ ...phone, ...part }), null);
+  for (const part of [{ token: "" }, { token: "a b" }, { token: "a".repeat(2001) }, { on: "true" }, { language: null }]) assert.equal(alertsChange({ ...phone, ...part }), null);
 });
 
 test("the routes exist only for the app", () => {

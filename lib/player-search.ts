@@ -44,7 +44,8 @@ export function searchChange(list: CardList, body: Record<string, unknown> | nul
 /** One phone that wants messages or no longer wants them, as the bot expects it, or null. */
 export function alertsChange(body: Record<string, unknown> | null): string | null {
   const { token, on, language } = body ?? {};
-  if (typeof token !== "string" || !/^Expo(nent)?PushToken\[[\w-]{1,200}\]$/.test(token)) return null;
+  // The delivery service decides what an address looks like, so only its size and characters are checked here.
+  if (typeof token !== "string" || !/^[\x21-\x7e]{1,2000}$/.test(token)) return null;
   if (typeof on !== "boolean" || typeof language !== "string") return null;
   return JSON.stringify({ token, on, language: LANGUAGES.includes(language) ? language : "en" });
 }
