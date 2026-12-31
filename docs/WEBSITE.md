@@ -43,6 +43,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/recap` | Look back at one of the last twelve months, also as a picture drawn in the browser. Without the bot's numbers it shows the achievements only | Bot | `lib/member-month.ts`, `components/recap-share.tsx` |
 | `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
 | `/me/profile` | Member card with its parts in the order of the card in Discord, then hobbies, notifications, age, gender and the leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `components/profile-save.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
+| `/me/notifications` | Which private messages the bot sends: one switch per topic, saved at once, and a guide. No pings, because Discord has its own settings for them; new topics are off until the member switches them on (owner 2026-12-29). Shows only the switches that `/public/v1/me/messages` lists; the reminders come from `me/events` | Bot, changes too | `components/notification-settings.tsx`, `lib/member-messages.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
 | `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
@@ -65,7 +66,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | --- | --- | --- |
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
-| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer` |
+| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/notifications`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer` |
 | `GAMERHQ_APP_API_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | `/api/app/v1` for the mobile app, see [app API](app-api.md) |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both

@@ -5,13 +5,14 @@ import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./memb
 import { parseHit, parseHunt, type Hit, type Hunt } from "./member-hunt.ts";
 import { parseMonth, type MonthNumbers } from "./member-month.ts";
 import { parseLegends, type Legends } from "./member-legends.ts";
+import { parseMessages, type MessageSwitch } from "./member-messages.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
 import { parseStreamerCard, type StreamerCard } from "./member-streamer.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
-type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "streamer-card" | "streamer-card-visible";
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "streamer-card" | "streamer-card-visible" | "messages";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
@@ -101,6 +102,12 @@ export async function getMemberEvents(
   if (!answer.ok) return { state: "refused", code: answer.code };
   const events = parseEvents(answer.body);
   return events ? { state: "ok", events } : { state: "refused", code: "unavailable" };
+}
+
+/** The switches for private messages; none while the bot is older or does not answer. */
+export async function getMessages(accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<MessageSwitch[]> {
+  const answer = await ask("messages", accessToken, {}, 8_000, settings, fetchImpl);
+  return (answer.ok && parseMessages(answer.body)) || [];
 }
 
 export async function getMemberRequests(
@@ -223,7 +230,7 @@ export async function sendOpenApplication(
   return answer.ok ? { ok: true } : answer;
 }
 
-const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible"];
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages"];
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */

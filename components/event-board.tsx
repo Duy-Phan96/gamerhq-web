@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { groupByDay, timeOf } from "../lib/event-days";
@@ -98,6 +99,7 @@ export function EventBoard({ events, now }: { events: MemberEvents; now: number 
           Remind me by Discord message
         </label>
       </div>
+      <p><Link className="textlink" href="/me/notifications" prefetch={false}>All notification settings</Link></p>
       <EventFilter events={listed} filter={filter} onChange={setChoice} />
       {Object.values(filter).some(Boolean) && <FilterResult shown={shown.length} total={listed.length} onClear={setChoice} />}
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>

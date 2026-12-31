@@ -95,6 +95,11 @@ export default async function PrivacyPage() {
       <p>Members can follow a streamer only if the streamer allows it. Followers then get a private message when the streamer joins or hosts a public event, never for a private one. The bot stores who follows whom and since when, and which of the streamer&apos;s events it has already announced. Streamers see how many members follow them, but not who. They can turn this off at any time, which removes all their followers. A follow also ends when the member or the streamer leaves the server.</p>
       <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for being followed is the streamer&apos;s consent (Art. 6(1)(a) GDPR). For following someone it is providing the feature you use (Art. 6(1)(b) GDPR).</p>
 
+      <h2 id="bot-messages">Private messages from our bot</h2>
+      <p>On the Notifications page in My GamerHQ you choose what our bot writes to you about in Discord: new events, giveaways, gaming news and gaming deals. Messages about deals are advertising and can contain partner links that earn us a commission. You get messages on a topic only after you switch it on.</p>
+      <p>The bot stores which topics you switched on. You can switch each one off on the same page at any time. The messages then stop and the bot deletes that choice. It deletes all of them when you leave the server. If you turn off event reminders, the bot remembers that too.</p>
+      <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for the topics you switch on is your consent (Art. 6(1)(a) GDPR). For event reminders it is providing the event you joined (Art. 6(1)(b) GDPR).</p>
+
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>

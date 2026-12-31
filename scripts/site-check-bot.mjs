@@ -80,6 +80,7 @@ const ANSWERS = {
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
+  "me/messages": { messages: ["new-events", "giveaways", "gaming-news", "gaming-deals", "let-follow"].map((key) => ({ key, on: false })) },
   "me/requests": {
     eventRequests: true, applications: [
       { position: "MODERATOR_APPLICATION", label: "Moderator", question: "How would you help or resolve a conflict?" },
@@ -143,6 +144,16 @@ function pickGames({ add, remove }) {
   for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
   return { saved: true };
 }
+function switchMessage({ key, on }) {
+  const found = ANSWERS["me/messages"].messages.find((item) => item.key === key);
+  if (!found || typeof on !== "boolean") return undefined;
+  found.on = on;
+  return { saved: true };
+}
+function remind({ on }) {
+  ANSWERS["me/events"].reminders = on;
+  return { saved: true };
+}
 /** Like the bot: an application without membership needs a Discord sign-in or an email address. */
 function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
   return ANSWERS.applications.applications.some((open) => open.position === position) && motivation && contribution && (email || signedIn)
@@ -150,7 +161,7 @@ function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
 }
 const CHANGES = {
   applications: applyAsGuest,
-  "me/games": pickGames,
+  "me/games": pickGames, "me/messages": switchMessage, "me/reminders": remind,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 const SLOW = { "me/achievements": 700, "me/events": 400 };
