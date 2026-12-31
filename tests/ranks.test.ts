@@ -18,3 +18,14 @@ test("a step lights its windows, an unknown rank has no badge", () => {
   assert.equal(rankOf("Member"), null);
   assert.equal(rankOf(null), null);
 });
+
+test("each rank shows what it adds, like services/rank_perks.py in the bot", () => {
+  const of = (name: string) => ranks.find((rank) => rank.name === name)?.benefits.join("\n") ?? "";
+  assert.match(of("Silver"), /one at a time/);
+  assert.match(of("Gold"), /Host 2 events[^]*twice an hour/);
+  assert.match(of("Platinum"), /Host 3 events[^]*boss/);
+  assert.match(of("Diamond"), /own monster/);
+  assert.match(of("Master"), /colour and title/);
+  assert.doesNotMatch(of("Bronze"), /event|ranks below/);
+  assert.doesNotMatch(of("Legend"), /Top 100/); // the list is frozen (owner 2026-12-30)
+});
