@@ -48,12 +48,12 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
           </dl>
           <p>Your rank today: {standing}</p>
           {unlocked.length > 0 && (
-            <>
+            <div className="stats"><section>
               <h2>Unlocked this month</h2>
               <ul className="earned">
                 {unlocked.map(({ name, category }) => <li key={name}><AchievementArt name={name} category={category} /><Link href={ownEntry(name)} prefetch={false}>{name}</Link></li>)}
               </ul>
-            </>
+            </section></div>
           )}
           <div className="buttons">
             <RecapShare month={monthLabel(month)} standing={standing} facts={facts} file={`gamerhq-${month}.png`} />
