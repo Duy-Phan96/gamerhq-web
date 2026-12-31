@@ -35,7 +35,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/news/<ID>` | One announcement with a Share button, in the sitemap. The address is the ID of the bot, which survives an edit. An announcement that was deleted or is older than the last 20 is a 404 that leads to all news | Bot | `lib/news-pages.ts`, `app/(site)/news/[news]/` |
 | `/news` | The owner's announcements that the bot sent to `#announcements` (owner 2026-12-24); the latest three are on the home page. Links to it appear only while there are news | Bot | `lib/public-data.ts`, `lib/news-text.ts`, `components/news-text.tsx` |
 | `/vote` | Links to vote for the server on Discord server lists. Keep them equal to `data/support/links.json` in the bot repository | Built in | `lib/site-content.ts` |
-| `/legal-notice`, `/privacy` | Operator details; 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
+| `/legal-notice`, `/privacy`, `/delete-data` | Operator details, and how to have your data deleted (the store entry of the app links there, so keep the address and the name of the app); 404 until all are set on the server | `GAMERHQ_LEGAL_*` | `lib/legal.ts` |
 | `/me` | Home: rank, Dailies, last unlocked and nearly finished achievements, next events, invitations, players looking for a game, news, links to vote. Only level, rank, XP and achievements while the member features are off | Bot | `app/(site)/me/page.tsx`, `components/dashboard.tsx` |
 | `/me/progress` | Level, rank, today's Dailies, XP sources, XP history (left out while the bot does not return them), achievement gallery with a picture, a progress bar, the date and time the member unlocked it and the share of members who have it (left out while the bot does not return `percent`) | Bot | `components/progress-view.tsx`, `components/xp-details.tsx`, `lib/member-dailies.ts`, `lib/member-achievements.ts`, `components/achievement-art.tsx`. Pictures are matched by name in `lib/achievement-pictures.ts`; a renamed or new achievement gets the picture of its category |
 | `/me/games`, `/me/games/<id>` | Game library where members pick their own games; one page per game with events, players and its Discord channel | Bot, changes too | `app/(site)/me/games/`, `components/game-picker.tsx` |
@@ -43,6 +43,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/recap` | Look back at one of the last twelve months, also as a picture drawn in the browser. Without the bot's numbers it shows the achievements only | Bot | `lib/member-month.ts`, `components/recap-share.tsx` |
 | `/me/legends` | Top 100 Legends, linked from the progress page once the bot returns them. Members who hid their card have no name | Bot | `lib/member-legends.ts` |
 | `/me/profile` | Member card with its parts in the order of the card in Discord, then hobbies, notifications, age, gender and the leaderboard choice | Bot, changes too | `components/profile-editor.tsx`, `components/profile-save.tsx`, `lib/member-profile.ts`, `lib/profile-changes.ts` |
+| `/me/notifications` | Which private messages the bot sends: one switch per topic, saved at once, and a guide. No pings, because Discord has its own settings for them; new topics are off until the member switches them on (owner 2026-12-29). Shows only the switches that `/public/v1/me/messages` lists; the reminders come from `me/events` | Bot, changes too | `components/notification-settings.tsx`, `lib/member-messages.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
 | `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
@@ -65,7 +66,7 @@ Everything is off by default; [.env.example](../.env.example) explains each valu
 | --- | --- | --- |
 | `GAMERHQ_PUBLIC_API_URL`, `GAMERHQ_PUBLIC_API_SECRET` | `GAMERHQ_PUBLIC_API_ENABLED` | Live data on the public pages |
 | `GAMERHQ_MEMBER_LOGIN_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | Sign-in and `/me` |
-| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer` |
+| `GAMERHQ_MEMBER_EDIT_ENABLED` | `GAMERHQ_PUBLIC_API_MEMBER_WRITES` | `/me/profile`, `/me/notifications`, `/me/events`, `/me/requests`, `/me/members`, `/me/games`, `/me/progress`, `/me/legends`, `/me/streamer` |
 | `GAMERHQ_APP_API_ENABLED` | `GAMERHQ_PUBLIC_API_CLIENT_ID` | `/api/app/v1` for the mobile app, see [app API](app-api.md) |
 
 On the server nobody edits these by hand. The scripts in the GamerHQ repository set both
@@ -167,6 +168,9 @@ The brand guide with logos and colours is the owner's design system
 `<Scene name>` (`components/scene.tsx`) shows a picture from `public/pictures`: the three cards and the streamers on the home page.
 Evening blue, houses, white shapes, yellow only as light or as the taken place, no logos of games or platforms. A new one keeps
 these colours, is an SVG file and stands in the list with its size.
+
+The benefits for streamers (`lib/streamer-benefits.ts`) use the same texts as the Discord server, approved by the owner on 2026-12-31.
+Change both together, and promise only what exists.
 
 ### Pictures and links of games
 

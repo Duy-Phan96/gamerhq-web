@@ -10,13 +10,17 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
+  switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
 - "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.
+- The benefits for streamers stand out: four with pictures on the home page, all six on "Join as a streamer". Clips, ideas, streamers to team up with and people to play with come first.
 - On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
 - The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
   website itself has no page for either. The privacy page covers both.
 - Before a player search starts, the Members page says who hears about it: the Discord channel of the game and members who asked for a
   message on their phone. The app can start a search and turn these messages on (`/api/app/v1/me/looking`, `/api/app/v1/me/looking-alerts`).
-  Both parts stay hidden until the bot offers them. The privacy page covers both.
+  Both parts stay hidden until the bot offers them. The privacy page and `/delete-data` cover them.
+- The app learns how often a member can hit the monster per hour, and an event idea beyond the limit of a rank gets a clear answer.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
 - Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
   games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.

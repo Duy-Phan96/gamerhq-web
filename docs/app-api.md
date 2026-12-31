@@ -82,7 +82,7 @@ that switch they answer `503`:
 | `PUT /api/app/v1/me/looking-alerts` | `{"token", "on", "language", "platform"}` turns messages about player searches on or off for one phone; answers `{"saved": true}`. This server passes the token on and stores nothing |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member, without `hosts` and `playerNames`: the privacy page does not cover these names in the app yet |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
-| `GET /api/app/v1/me/hunt` | The bot's `/public/v1/me/hunt`: the monster of `#monster-hunt`, `nextAt`, `readyAt`, `awayUntil` and `url`. All times are Unix seconds |
+| `GET /api/app/v1/me/hunt` | The bot's `/public/v1/me/hunt`: the monster of `#monster-hunt`, `nextAt`, `readyAt`, `hitsPerHour`, `awayUntil` and `url`. All times are Unix seconds. `hitsPerHour` is `null` with an older bot; follow `readyAt` for the next hit |
 | `PUT /api/app/v1/me/hunt` | Always `{}`: hits once and answers `{"hunt", "damage", "xp", "defeated"}`. After a lost answer send it again: a hit that already counted answers `409 resting` |
 
 `/me/looking` answers `404 not_found` until the bot can send messages (`"alerts": true` in `/public/v1/me/members`). `/me/looking-alerts` does so

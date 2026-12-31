@@ -199,9 +199,18 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* Streamers: the big picture, next to it the three steps with a picture each */
 .site .studio { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px 48px; align-items: center; }
 .site .studio > .scene { border-radius: var(--corner-xl); }
-.site .studio ol { display: grid; gap: 24px; }
-.site .studio li { display: grid; grid-template-columns: 152px 1fr; gap: 20px; align-items: center; }
-.site .studio p { margin-top: 4px; }
+.site .studio p { margin-top: 12px; font-size: 18px; }
+.site .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; margin-top: 24px; }
+.site .benefits li { padding: 16px 16px 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
+.site .benefits h3 { margin: 20px 8px 0; }
+.site .benefits p { margin: 6px 8px 0; }
+.site .streamers .benefits { grid-template-columns: repeat(4, 1fr); margin-top: 48px; }
+.site .streamers .benefits li { background: var(--surface); }
+.site .start { margin-top: 48px; }
+.site .starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 32px; margin-top: 20px; }
+.site .starts li { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; }
+.site .starts h3 { font-size: 17px; }
+.site .starts p { margin-top: 2px; font-size: 15px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
 .site .hero-text .free { margin-top: 16px; font-size: 16px; }
@@ -616,6 +625,25 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .own p { margin: 2px 0 0; }
 .site .own span { padding: 4px 12px; font-size: 14px; font-weight: 600; color: var(--on-secondary-container); background: var(--secondary-container); border-radius: var(--corner-s); }
 
+/* Notifications: one row per switch, the whole row reacts */
+.site .greeting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.site .alerts { max-width: 760px; margin-top: 44px; }
+.site .alerts h2 { font-size: 24px; }
+.site .alerts > ul { display: grid; gap: 4px; margin-top: 16px; }
+.site .alerts li:has(input) { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; align-items: center; min-height: 72px; padding: 14px 20px; background: var(--surface-container-low); border-radius: var(--corner-s); }
+.site .alerts li:has(input):first-child { border-top-left-radius: var(--corner-l); border-top-right-radius: var(--corner-l); }
+.site .alerts li:has(input):last-child { border-bottom-left-radius: var(--corner-l); border-bottom-right-radius: var(--corner-l); }
+.site .alerts li:has(input):hover { background: var(--surface-container); }
+.site .alerts label { align-self: end; font-size: 17px; font-weight: 600; cursor: pointer; }
+.site .alerts label::before { content: ""; position: absolute; inset: 0; }
+.site .alerts li p { grid-column: 1; align-self: start; margin: 0; font-size: 15px; }
+.site .alerts input { grid-column: 2; grid-row: 1 / span 2; appearance: none; position: relative; width: 52px; height: 32px; margin: 0; background: var(--surface-container-highest); border: 2px solid var(--outline); border-radius: var(--corner-full); cursor: pointer; }
+.site .alerts input::after { content: ""; position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; background: var(--outline); border-radius: 50%; translate: 0 -50%; transition: left .15s; }
+.site .alerts input:checked { background: var(--primary); border-color: var(--primary); }
+.site .alerts input:checked::after { left: 22px; width: 24px; height: 24px; background: var(--on-primary); }
+.site .alerts .bullets { gap: 8px; padding-left: 20px; list-style: disc; color: var(--on-surface-variant); }
+.site .alerts .faq { margin-top: 16px; }
+
 /* Snackbars */
 .site .savebar, .site .toast { position: sticky; bottom: calc(var(--bar) + 12px); z-index: 4; padding: 12px 16px 12px 20px; color: var(--inverse-on-surface); background: var(--inverse-surface); border-radius: var(--corner-m); box-shadow: 0 4px 12px rgb(0 0 0 / .25); }
 .site .savebar { display: none; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 48px; overflow: hidden; }
@@ -634,12 +662,17 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .legal h2 { margin-top: 40px; font-size: 22px; }
 .site .legal > p, .site .legal address { max-width: 68ch; font-size: 16px; font-style: normal; overflow-wrap: anywhere; }
 .site .legal h2 + p, .site .legal h2 + address { margin-top: 8px; }
-.site .legal ul { max-width: 68ch; margin-top: 8px; padding-left: 22px; list-style: disc; color: var(--on-surface-variant); }
+.site .legal :is(ul, ol) { max-width: 68ch; margin-top: 8px; padding-left: 22px; list-style: disc; color: var(--on-surface-variant); }
+.site .legal ol { list-style: decimal; }
+.site .legal ol + p { margin-top: 12px; }
 .site .legal li + li { margin-top: 6px; }
-.site .legal a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.site .legal a:not(.cta) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Smaller screens */
+@media (max-width: 1200px) { .site .streamers .benefits { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .site .streamers .benefits { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
+  .site .starts { grid-template-columns: 1fr; }
   .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
   .site .days .acts:empty { display: none; }
   .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio, .site .invite { grid-template-columns: 1fr; }
@@ -721,7 +754,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* On a phone the most chosen games are a list with a picture at the side. */
 @media (max-width: 600px) {
-  .site .studio li { grid-template-columns: 112px 1fr; gap: 16px; }
   .site .chosen { grid-template-columns: 1fr; gap: 8px; }
   .site .chosen a { display: grid; grid-template-columns: 72px 1fr; column-gap: 12px; align-content: center; padding: 10px; }
   .site .chosen .game-picture { grid-row: 1 / span 2; }

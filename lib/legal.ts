@@ -28,3 +28,9 @@ export function readOperator(environment: Record<string, string | undefined>): O
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(operator.email)) return null;
   return { ...operator, phone: read("PHONE") || null, vatId: read("VAT_ID") || null };
 }
+
+/** An email that already asks for what we need to delete a member's data. */
+export function deletionMail(email: string): string {
+  const body = "Please delete what GamerHQ stores about me.\n\nMy Discord username:\n";
+  return `mailto:${email}?subject=${encodeURIComponent("GamerHQ: delete my data")}&body=${encodeURIComponent(body)}`;
+}

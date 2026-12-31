@@ -10,6 +10,7 @@ import { NextEvents } from "../../components/next-events";
 import { RankLadder } from "../../components/rank-ladder";
 import { Scene } from "../../components/scene";
 import { SocialLinks } from "../../components/social-links";
+import { StreamerBenefits } from "../../components/streamer-benefits";
 import { XpWays } from "../../components/xp-ways";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { publicEntry } from "../../lib/member-achievements";
@@ -18,6 +19,7 @@ import { onePerTitle } from "../../lib/event-days";
 import { withPages } from "../../lib/event-pages";
 import { getEvents, getGames, getNews, getStreamers } from "../../lib/public-data";
 import { dailies, faq, showcase, siteData } from "../../lib/site-content";
+import { homeBenefits, streamerPromise } from "../../lib/streamer-benefits";
 
 export const metadata = {
   title: { absolute: "GamerHQ · Find people to play with on Discord" },
@@ -88,22 +90,25 @@ export default async function HomePage() {
       </section>
 
       <section className="band streamers" id="streamers">
-        <div className="lead">
-          <h2>Stream with us, not alone</h2>
-          <p>Get your own slot, bring your games and play with the community.</p>
-        </div>
         <div className="studio">
           <Scene name="streaming" />
-          <ol>
-            <li><Scene name="streamer-apply" /><div><h3>Tell us about you</h3><p>A short form is enough. Every streamer is welcome.</p></div></li>
-            <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
-            <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
-          </ol>
+          <div>
+            <h2>Stream with us, not alone</h2>
+            <p>{streamerPromise}</p>
+            <p>Your channel stays yours. You never have to mention GamerHQ on stream.</p>
+            <div className="onward">
+              <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
+              <Suspense fallback={null}><MeetStreamers /></Suspense>
+            </div>
+          </div>
         </div>
-        <div className="onward">
-          <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
-          <Suspense fallback={null}><MeetStreamers /></Suspense>
-        </div>
+        <StreamerBenefits benefits={homeBenefits} />
+        <h3 className="start">How you start</h3>
+        <ol className="starts">
+          <li><Scene name="streamer-apply" /><div><h3>Tell us about you</h3><p>A short form is enough. Every streamer is welcome.</p></div></li>
+          <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
+          <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
+        </ol>
       </section>
 
       <section className="band most" id="games">

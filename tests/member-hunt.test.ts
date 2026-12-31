@@ -9,13 +9,14 @@ const hunt = {
     key: "lag-snail", name: "Lag Snail", rank: "F", line: "It moved.", health: 9, maxHealth: 15, reward: 10, hunters: 2,
     lastHits: [{ name: "Nova", damage: 4, isMe: false }, { name: null, damage: 2, isMe: true }], leavesAt: 1798405200,
   },
-  nextAt: null, readyAt: 1798401600, awayUntil: null, url: "https://discord.com/channels/1/2",
+  nextAt: null, readyAt: 1798401600, hitsPerHour: 2, awayUntil: null, url: "https://discord.com/channels/1/2",
 };
 
 test("the hunt reaches the app as the bot sends it, without unknown fields", () => {
   assert.deepEqual(parseHunt(hunt), hunt);
   assert.deepEqual(parseHunt({ ...hunt, memberId: "7", monster: { ...hunt.monster, memberId: "7" } }), hunt);
   assert.deepEqual(parseHunt({ ...hunt, monster: null }), { ...hunt, monster: null });
+  assert.equal(parseHunt({ ...hunt, hitsPerHour: undefined })?.hitsPerHour, null);
   assert.equal(parseHunt({ ...hunt, url: "https://example.com" })?.url, null);
   for (const body of [null, {}, { ...hunt, monster: {} }, { ...hunt, monster: { ...hunt.monster, key: "../x" } }]) assert.equal(parseHunt(body), null);
 });

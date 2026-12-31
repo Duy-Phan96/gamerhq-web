@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AchievementShelf, DailyWindows } from "../../../components/dashboard";
 import { EventList } from "../../../components/event-list";
+import { Icon } from "../../../components/icon";
 import { MemberRefusal, SignIn, SignOut } from "../../../components/member-area";
 import { MemberTabs } from "../../../components/member-tabs";
 import { NewsList } from "../../../components/news-list";
@@ -49,7 +50,10 @@ function Frame({ name, children }: { name: string; children: ReactNode }) {
   return (
     <section className="page">
       <MemberTabs current="home" />
-      <h1>Hi {name}</h1>
+      <div className="greeting">
+        <h1>Hi {name}</h1>
+        {memberEditEnabled(process.env) && <Link className="plain" href="/me/notifications" prefetch={false}><Icon name="notifications" />Notifications</Link>}
+      </div>
       {children}
       <SignOut />
     </section>

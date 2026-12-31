@@ -4,6 +4,7 @@ import { Languages } from "../../../components/languages";
 import { Scene } from "../../../components/scene";
 import { getStreamers } from "../../../lib/public-data";
 import { streamerHref, withStreamerPages } from "../../../lib/streamer-pages";
+import { streamerPromise } from "../../../lib/streamer-benefits";
 
 export const metadata = {
   title: "Streamers",
@@ -22,7 +23,7 @@ export default async function StreamersPage() {
         <Scene name="streaming" />
         <div>
           <h2>Do you stream?</h2>
-          <p>Join or organize events with us, and get your own slot. Every streamer is welcome.</p>
+          <p>{streamerPromise} Every streamer is welcome.</p>
           <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
         </div>
       </div>
