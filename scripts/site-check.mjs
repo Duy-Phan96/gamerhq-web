@@ -9,7 +9,7 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/achievements", "/calendar", "/event-box", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vision", "/vote", "/week", "/support", "/legal-notice", "/privacy", "/me"];
+const PUBLIC = ["/", "/achievements", "/calendar", "/event-box", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vision", "/vote", "/week", "/support", "/legal-notice", "/privacy", "/delete-data", "/me"];
 const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/recap", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
