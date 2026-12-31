@@ -58,7 +58,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         <>
           <h1>Your progress</h1>
           <Standing progress={result.progress} />
-          <p><Suspense><LegendsLine of={legends} /></Suspense><Link className="textlink" href="/me/legends" prefetch={false}>See the Top 100 Legends</Link></p>
+          <p><Suspense><LegendsLine of={legends} /></Suspense><Link className="textlink" href="/me/legends" prefetch={false}>See the Top 100 Legends</Link> · <Link className="textlink" href="/me/recap" prefetch={false}>Look back at your month</Link></p>
           <div className="stats">
             <Suspense fallback={<Waiting />}><Dailies of={dailies} /></Suspense>
             <XpSources progress={result.progress} />

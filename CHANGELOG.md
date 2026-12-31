@@ -10,11 +10,22 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.
+- On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
+- Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
+  games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.
 - The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch
   it off in their profile.
 - The tile of Warframe says that we wait for the permission of its publisher, who has been asked now.
 - Members can save or share a picture of an achievement they unlocked, with its badge and their rank. It is drawn in their browser, holds no name and is never offered for hidden achievements.
+- `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
+- `/event-box` gives streamers a small box with our next public events for their own website. It is the only page other websites may embed.
+- `/week` shows the public events of this week, to share as a link or as a picture for social media.
+- The privacy page describes Follow for streamers only and names events they host. Say Hi is gone from it, because it was never switched on.
+- Members can look back at a month under My GamerHQ, Progress: voice time, events, new achievements and XP, also as a picture without their name.
+- Achievements nobody has say “Be the first”. Members can open an event in Discord from their event list, once the bot sends the link.
+- `/vision` says what GamerHQ wants to be and what money is used for. `/support` exists only while a donation address is set, which it is not.
 - Every announcement has a page of its own with a picture for shared links and a Share button, listed in the sitemap. Old links to
   the news page still work. The pages of games have a picture and a Share button too, with our own drawing and never a cover.
 - The page of a streamer links to all their channels and lists their next planned streams. The privacy page and the consent text say so.
@@ -35,6 +46,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The privacy page says what the bot stores for Say Hi and Follow on member cards in Discord.
 - New logo: the house with the neon edge in the header, the browser tab, the home screen icon and the pictures of shared links.
   The front row of houses has thin roof edges in the colours of the logo, and lit windows are a clearer yellow.
+- Visitors can add a public event to Google Calendar or, as a file, to any other calendar, a weekly one with all its dates. The
+  buttons appear once the bot returns how long an event takes.
 - Every streamer whose card is on the website has a page of their own to share, with a picture for shared links. Hiding the card
   closes the page too. It lists the streamer's next public events once the bot returns them.
   The privacy page says so.

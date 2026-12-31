@@ -12,7 +12,7 @@ const LONG = "Looking for relaxed people who like co-op games in the evening and
 
 const events = Array.from({ length: 6 }, (_, i) => ({
   title: i % 2 ? "Friday Night Rocket League Championship Qualifier" : "Monday Chill Lounge",
-  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
+  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, minutes: 120, repeat: i % 2 === 0 ? { weekdays: [0], timezone: "Europe/Berlin", lastDate: null } : null, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
 }));
 const pastEvents = [["Monday Chill Lounge", 0, -20, 9], ["Friday Night Rocket League Championship Qualifier", 1, -90, 12], ["Co-op Evening", 2, -140, 5],
   ["Monday Chill Lounge", 0, -188, 7], ["Community Game Night", null, -260, 14], ["Monday Chill Lounge", 0, -356, 8]].map(([title, game, hours, players]) => ({
@@ -36,10 +36,8 @@ achievements.push(...pictures.map((name, i) => ({
 })));
 
 const ANSWERS = {
-  games: { games: library.map((game, i) => i > 3 ? game : {
-    ...game, players: 40 - i * 12, platforms: [{ name: "PC", players: 20 }, { name: "Xbox", players: 2 }],
-    alsoPlay: library.slice(0, 6).filter(({ name }) => name !== game.name).map(({ name }, n) => ({ name, players: 9 - n })),
-  }) },
+  // Numbers for the order of the list. No page may show them.
+  games: { games: library.map((game, i) => i > 3 ? game : { ...game, players: 9040 - i * 12 }) },
   events: { available: true, events },
   "past-events": { available: true, days: 60, events: pastEvents },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
@@ -78,7 +76,7 @@ const ANSWERS = {
     sessions: events.map((event, i) => ({
       ...event, event: `e${i}`, start: Math.floor(Date.parse(event.startsAt) / 1000), description: LONG, public: true, paused: i === 4,
       host: i === 5, member: i < 2, joined: i < 2, needsApplication: i === 3,
-      hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
+      url: i % 2 ? null : "https://discord.com/channels/1/2/3", hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
@@ -165,6 +163,8 @@ export async function startBot() {
     // The real bot needs a moment for signed-in members, and not every answer takes as long.
     if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
+    const month = /^me\/month\?month=(\d{4}-\d{2})$/.exec(section)?.[1];
+    if (month) answer = { month, voiceMinutes: 1240, events: 3, xp: 4200 };
     if (request.method === "PUT") {
       let text = "";
       for await (const part of request) text += part;

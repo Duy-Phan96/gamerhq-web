@@ -1,6 +1,6 @@
 /** The pictures in public/pictures with their size. */
 const SCENES = {
-  "find-people": [400, 220], "voice-room": [400, 220], "game-night": [400, 220],
+  "find-people": [400, 220], "pick-game": [400, 220], "voice-room": [400, 220], "game-night": [400, 220],
   streaming: [640, 420], "streamer-apply": [240, 180], "streamer-card": [240, 180], "streamer-slot": [240, 180],
 } as const;
 

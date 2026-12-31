@@ -13,10 +13,10 @@ export default async function MemberGamesPage() {
   await connection();
   if (!memberEditEnabled(process.env)) notFound();
   const session = await getSession();
-  if (!session) return <SignIn />;
+  if (!session) return <SignIn returnTo="/me/games" />;
   const result = await getProfile(session.discord.accessToken);
   if (result.state === "refused" && result.code === "sign_in_required") {
-    return <SignIn message="Your sign-in has ended. Please sign in again." />;
+    return <SignIn message="Your sign-in has ended. Please sign in again." returnTo="/me/games" />;
   }
   return (
     <section className="page">

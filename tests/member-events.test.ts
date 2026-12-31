@@ -5,7 +5,7 @@ import { getMemberEvents, saveSection } from "../lib/member-profile.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
 const session: MemberSession = {
-  event: "1c", start: 1798398000, startsAt: "2026-12-27T19:00:00Z", title: "Friday Raid", game: "Arena", languages: ["en", "de"], hosts: ["Nova"], playerNames: ["Kim"], description: "",
+  event: "1c", start: 1798398000, startsAt: "2026-12-27T19:00:00Z", title: "Friday Raid", game: "Arena", languages: ["en", "de"], hosts: ["Nova"], playerNames: ["Kim"], description: "", url: "https://discord.com/channels/1/2/3",
   players: 3, capacity: 6, recurring: false, official: false, streamer: false, public: true, paused: false,
   host: false, member: false, joined: false, needsApplication: false,
 };
@@ -19,6 +19,7 @@ test("the bot's events are checked before use", async () => {
   assert.deepEqual(parseEvents({ ...body, sessions: [{ ...session, joined: "yes" }, { ...session, startsAt: "soon" }, null] })?.sessions, []);
   assert.deepEqual(parseEvents({ ...body, sessions: [{ ...session, languages: undefined }] })?.sessions[0].languages, []);
   assert.deepEqual(parseEvents({ ...body, sessions: [{ ...session, hosts: undefined }] })?.sessions[0].hosts, []);
+  for (const url of [undefined, null, "https://example.com/channels/1/2/3"]) assert.equal(parseEvents({ ...body, sessions: [{ ...session, url }] })?.sessions[0].url, null);
   assert.equal(parseEvents({ ...body, invitations: undefined }), null);
   assert.equal(parseEvents(null), null);
   assert.deepEqual(await getMemberEvents("t", settings, answer(200, body)), { state: "ok", events: body });

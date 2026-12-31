@@ -1,5 +1,7 @@
 /** Members come back to their own area, or to a public page with an application form. */
-export const memberReturnPath = (candidate: string | null) => (candidate === "/streamers/apply" || candidate === "/team" ? candidate : "/me");
+const MEMBER_PATHS = ["/streamers/apply", "/team", "/me/games", "/me/members", "/me/requests"];
+export const memberReturnPath = (candidate: string | null) =>
+  candidate && (MEMBER_PATHS.includes(candidate) || /^\/me\/members\?game=[\w%.!'()*-]{1,200}$/.test(candidate) ? candidate : null) || "/me";
 
 const FALLBACK_RETURN_PATH = "/dashboard";
 const RETURN_PATH_BASE = new URL("https://gamerhq.invalid");

@@ -35,6 +35,7 @@ export default async function CalendarPage() {
           <p>New ones are added all the time. Have an idea? Suggest an event in the server.</p>
         </div>
       )}
+      {!!events?.length && <p>Want to tell your friends? <Link className="textlink" href="/week">Share the events of this week</Link>.</p>}
       {memberEditEnabled(process.env) && (
         <p>Already a member? <Link className="textlink" href="/me/events" prefetch={false}>Join events here on the website</Link>.</p>
       )}

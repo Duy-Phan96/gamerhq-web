@@ -28,8 +28,8 @@ export const percentOf = (value: unknown) => (typeof value === "number" && value
 const oneDecimal = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
 export const shareText = (percent: number) => (percent > 0 && percent < 0.1 ? "Less than 0.1%" : `${oneDecimal.format(percent)}%`);
 
-/** "0% of members have it" reads like nobody wants it; an open place is an invitation. */
-export const rarityText = (percent: number) => (percent === 0 ? "Nobody has it yet" : `${shareText(percent)} of members have it`);
+/** "0% of members have it" reads like nobody wants it; an open place is an invitation (owner 2026-12-30). */
+export const rarityText = (percent: number) => (percent === 0 ? "Be the first" : `${shareText(percent)} of members have it`);
 
 export function parseCollection(body: unknown): Collection | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field

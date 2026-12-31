@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { GameBrowser } from "../../../components/game-browser";
 import { gameInfo, KINDS } from "../../../lib/game-info";
-import { gamesWithPage } from "../../../lib/game-pages";
+import { slugOf } from "../../../lib/game-pages";
 import { getGames } from "../../../lib/public-data";
 
 export const metadata = {
@@ -14,11 +14,8 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   await connection();
   const { q } = await searchParams;
   const games = await getGames();
-  const pages = new Map(gamesWithPage(games).map((page) => [page.name, page]));
-  const listed = games.map(({ name, tags }) => {
-    const page = pages.get(name);
-    return { name, ...gameInfo(name, tags), ...(page && { page: `/games/${page.slug}`, players: page.players }) };
-  }).sort((a, b) => (b.players ?? 0) - (a.players ?? 0));
+  const listed = [...games].sort((a, b) => (b.players ?? 0) - (a.players ?? 0))
+    .map(({ name, tags }) => ({ name, ...gameInfo(name, tags), page: `/games/${slugOf(name)}` }));
   const search = typeof q === "string" ? q.slice(0, 80) : "";
   return (
     <section className="page">

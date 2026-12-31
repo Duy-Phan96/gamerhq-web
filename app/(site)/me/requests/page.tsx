@@ -13,10 +13,10 @@ export default async function RequestsPage() {
   await connection();
   if (!memberEditEnabled(process.env)) notFound();
   const session = await getSession();
-  if (!session) return <SignIn />;
+  if (!session) return <SignIn returnTo="/me/requests" />;
   const result = await getMemberRequests(session.discord.accessToken);
   if (result.state === "refused" && result.code === "sign_in_required") {
-    return <SignIn message="Your sign-in has ended. Please sign in again." />;
+    return <SignIn message="Your sign-in has ended. Please sign in again." returnTo="/me/requests" />;
   }
   return (
     <section className="page">

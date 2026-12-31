@@ -1,6 +1,6 @@
 import { memberEditEnabled } from "../lib/public-site";
 
-export function SignIn({ message }: { message?: string }) {
+export function SignIn({ message, returnTo }: { message?: string; returnTo?: string }) {
   return (
     <section className="page">
       <h1>Your GamerHQ</h1>
@@ -11,7 +11,7 @@ export function SignIn({ message }: { message?: string }) {
           : "Sign in with Discord to see your level, rank, XP and achievements. Only you can see this page."}
       </p>
       {/* A plain link: this leaves the site for Discord. */}
-      <a className="cta after" href="/api/auth/discord/start">Sign in with Discord</a>
+      <a className="cta after" href={`/api/auth/discord/start${returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : ""}`}>Sign in with Discord</a>
       <p className="zone">We ask Discord only who you are. Your sign-in stays in an encrypted cookie in your browser.</p>
     </section>
   );

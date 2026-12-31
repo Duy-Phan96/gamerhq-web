@@ -157,7 +157,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* Landing page */
 /* It is always evening here, so the buttons keep their dark values by day too. */
-.site .hero-band { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 64px; padding: clamp(40px, 6vw, 80px) var(--gutter) clamp(150px, 17vw, 260px); color: #fff; background: var(--dusk); }
+/* The space below is as high as the houses, so no text or button lies on them */
+.site .hero-band { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 64px; padding: clamp(40px, 6vw, 80px) var(--gutter) max(236px, 21.5vw); color: #fff; background: var(--dusk); }
 .site .hero-band h1 { font-size: clamp(40px, 5.2vw, 64px); line-height: 1.06; letter-spacing: -.025em; }
 .site .hero-band h1 span { display: block; }
 .site .hero-band .cta { --face: #a9c7ff; --text: #063061; }
@@ -204,7 +205,23 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
 .site .hero-text .free { margin-top: 16px; font-size: 16px; }
-.site .play + .most { padding-top: 0; }
+.site .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.site .jump a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px 6px 12px; color: #d6e3ff; font-size: 15px; font-weight: 600; border: 1px solid #6f83ad; border-radius: var(--corner-s); }
+.site .jump a:hover { background: rgb(214 227 255 / .1); }
+.site .jump .icon { width: 20px; height: 20px; }
+@media (pointer: coarse) { .site .jump a { min-height: 48px; } }
+/* Our channels */
+.site .socials { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.site .socials ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.site .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; font-size: 15px; font-weight: 600; border: 1px solid currentColor; border-radius: var(--corner-s); }
+.site .socials a:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+@media (pointer: coarse) { .site .socials a { min-height: 48px; } }
+.site .foot .socials a { color: var(--on-surface); border-color: var(--outline); }
+.site .last :is(.socials, .socials ul) { justify-content: center; }
+.site .last .socials { margin-top: 32px; }
+/* Invites streamers above our streamers */
+.site .invite { display: grid; grid-template-columns: 320px 1fr; gap: 24px 32px; align-items: center; margin-top: 28px; padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
+.site .invite .cta { margin-top: 20px; }
 .site .count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
 .site .chosen + .count { margin-top: 48px; }
 .site .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
@@ -216,7 +233,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .fold .xp-ways li { background: var(--surface-container-low); }
 .site .now-on .fresh { max-width: 900px; margin-top: 12px; }
 .site .now-on .totals { margin-top: 40px; }
-.site .now-on, .site .ranks { background: var(--surface-container-low); }
+.site .streamers, .site .ranks { background: var(--surface-container-low); }
 /* Ranks: what earns XP, the stairs, and the details of the chosen rank */
 .site .ranks h3 { font-size: 22px; }
 .site .xp-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
@@ -398,7 +415,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .no-cover { color: var(--on-surface-variant); font-size: 14px; }
 .site .shelf-games .where { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .site .shelf-games .where a { padding: 8px 0; font-size: 15px; }
-.site .game-head { display: grid; grid-template-columns: 112px 1fr; gap: 24px; align-items: center; margin-bottom: 20px; }
+.site .game-head { display: grid; grid-template-columns: 180px 1fr; grid-template-rows: auto 1fr; gap: 12px 32px; margin-bottom: 20px; }
+.site .game-head .game-picture { grid-row: 1 / span 2; }
+.site .game-head .game-picture small { display: none; } /* the reason stands next to it */
+.site .game-head .about > p { max-width: 62ch; margin: 0 0 12px; font-size: 18px; }
+.site .game-head .buttons { margin-top: 20px; }
 .site .library { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 8px; margin-top: 16px; }
 .site .library > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; background: var(--surface-container-low); font-weight: 500; border-radius: var(--corner-m); overflow-wrap: anywhere; }
 .site .library a::after { content: ""; position: absolute; inset: 0; }
@@ -438,7 +459,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .lists { max-width: 800px; margin: 32px 0; }
 .site .cards li, .site .lists li { position: relative; display: flex; flex-direction: column; padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; }
 .site .cards li:has(h2 a):hover { background: var(--surface-container-high); }
-.site .cards h2, .site .lists h2 { font-size: 20px; }
+.site .cards h2, .site .lists :is(h2, h3) { font-size: 20px; }
+.site .order { counter-reset: order; }
+.site .order h3::before { content: counter(order) ". "; counter-increment: order; }
 .site .lists .cta { align-self: flex-start; margin-top: 16px; }
 .site .cards h2 a::after { content: ""; position: absolute; inset: 0; }
 .site .cards p { margin: 8px 0 0; }
@@ -512,6 +535,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .chosen a { display: flex; flex-direction: column; height: 100%; padding: 12px 12px 18px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
 .site .chosen a:hover { background: var(--surface-container-high); }
 .site .chosen .game-picture { border-radius: var(--corner-l); }
+/* The home page shows only the name; the footer says why a cover is missing */
+.site .chosen .game-picture small { display: none; }
 .site .chosen strong { margin: 14px 6px 0; font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .site .chosen span { margin: 2px 6px 0; color: var(--on-surface-variant); font-size: 15px; }
 .site .totals { grid-column: 1 / -1; }
@@ -617,8 +642,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (max-width: 900px) {
   .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
   .site .days .acts:empty { display: none; }
-  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio { grid-template-columns: 1fr; }
-  .site .hero-band { gap: 40px; }
+  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio, .site .invite { grid-template-columns: 1fr; }
+  .site .hero-band { gap: 40px; padding-bottom: 150px; }
   .site .chosen { grid-template-columns: repeat(3, 1fr); }
   .site .totals ul { grid-template-columns: 1fr; }
   .site .path { gap: 28px; }
@@ -669,7 +694,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .filters .finder { flex: 1 1 100%; }
   .site .filters .switches { flex: 1 1 100%; }
   .site .switches label { flex: 1 1 0; }
-  .site .game-head { grid-template-columns: 72px 1fr; gap: 16px; }
+  .site .game-head { grid-template-columns: 96px 1fr; gap: 16px; align-items: center; }
+  .site .game-head .game-picture { grid-row: 1; }
+  .site .game-head .about { grid-column: 1 / -1; }
   .site .tonight { padding: 20px 16px; }
   .site .zone time::before { content: "\A"; white-space: pre; } /* always on its own line, so it cannot jump there while loading */
   .site .tonight li { grid-template-columns: 48px 1fr; }
@@ -767,3 +794,17 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* A designed picture brings its own shape and colours. */
 .site .art.designed { padding: 0; background: none; object-fit: contain; }
 .site .gallery li:not(.unlocked) .art.designed { filter: grayscale(1); opacity: .5; }
+
+/* Look back at a month */
+.site .recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; max-width: 760px; margin: 24px 0; }
+.site .recap > div { display: flex; flex-direction: column-reverse; padding: 20px; background: var(--surface-container-low); border-radius: var(--corner-l); }
+.site .recap dt { color: var(--on-surface-variant); }
+.site .recap dd { margin: 0; color: var(--on-surface); font-size: 36px; font-weight: 700; line-height: 1.2; }
+
+/* Event box for other websites: preview next to its code */
+.site .box-code { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 480px)); gap: 32px; margin-top: 32px; }
+.site .box-code iframe { display: block; width: 100%; border: 0; border-radius: var(--corner-l); }
+.site .box-code .picks { margin: 0 0 20px; }
+.site .box-code legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+.site .box-code textarea { font: 14px/1.5 ui-monospace, monospace; }
+.site .box-code .buttons { margin-top: 16px; }
