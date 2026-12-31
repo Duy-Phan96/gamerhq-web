@@ -60,6 +60,7 @@ export async function SiteShell({ children }: { children: ReactNode }) {
             <>
               <Link href="/legal-notice" prefetch={false}>Legal notice (Impressum)</Link>
               <Link href="/privacy" prefetch={false}>Privacy</Link>
+              <Link href="/delete-data" prefetch={false}>Delete your data</Link>
             </>
           )}
         </p>

@@ -14,6 +14,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
 - "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.
 - On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
+- The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
+  website itself has no page for either. The privacy page covers both.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
 - Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
   games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.
@@ -21,7 +23,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   it off in their profile.
 - The tile of Warframe says that we wait for the permission of its publisher, who has been asked now.
 - Members can save or share a picture of an achievement they unlocked, with its badge and their rank. It is drawn in their browser, holds no name and is never offered for hidden achievements.
-- `/join/tiktok` and the like lead to an invite of their own for each channel, once it exists, and to the normal invite until then.
+- `/join/tiktok` and the like lead to an invite of their own for each channel: Instagram, Reddit, TikTok, Twitch, X and YouTube.
 - `/event-box` gives streamers a small box with our next public events for their own website. It is the only page other websites may embed.
 - `/week` shows the public events of this week, to share as a link or as a picture for social media.
 - The privacy page describes Follow for streamers only and names events they host. Say Hi is gone from it, because it was never switched on.
@@ -53,6 +55,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Every streamer whose card is on the website has a page of their own to share, with a picture for shared links. Hiding the card
   closes the page too. It lists the streamer's next public events once the bot returns them.
   The privacy page says so.
+- The calendar looks back at past public events with game, date and number of sign-ups, once the bot offers `/public/v1/past-events`.
 - Every public event has a page of its own with a picture for shared links and a Share button, linked from the calendar, the
   home page and the game pages. An old link says that the event is over and leads to the next one with the same title.
 - The privacy page says what the bot keeps when somebody joins through a streamer's invite link.

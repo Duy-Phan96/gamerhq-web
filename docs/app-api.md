@@ -62,6 +62,11 @@ first. The list is empty while none is set, or while the bot is too old to send 
 first, the same announcements as `/news` on the website. `text` is Markdown. It answers `503` while
 the bot is too old to send news.
 
+`GET /api/app/v1/deals` needs no sign-in: `{"deals": [...]}` with the fields of the bot's `/public/v1/deals`, newest first,
+but without `image`: phones would load it from the shop, which the privacy page does not cover. `?category=Mouse%20%26%20Keyboard`
+(URL-encoded) returns one category; an unknown one gives an empty list. It answers `503` while the bot is too old. Every place
+that shows `url` must label it with `Anzeige · Ad` and the sentence about the commission (`docs/PARTNERS.md` in the GamerHQ repository).
+
 These routes also need the token, and the bot's `GAMERHQ_PUBLIC_API_MEMBER_WRITES`. Without
 that switch they answer `503`:
 
@@ -74,6 +79,10 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/members/{id}` | One card as in `/public/v1/me/members/{id}`. `since` is always the first day of the month of joining, in UTC: the privacy page names only the month. `404 gone` if the member hid the card or left |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member, without `hosts` and `playerNames`: the privacy page does not cover these names in the app yet |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
+| `GET /api/app/v1/me/hunt` | The bot's `/public/v1/me/hunt`: the monster of `#monster-hunt`, `nextAt`, `readyAt`, `awayUntil` and `url`. All times are Unix seconds |
+| `PUT /api/app/v1/me/hunt` | Always `{}`: hits once and answers `{"hunt", "damage", "xp", "defeated"}`. After a lost answer send it again: a hit that already counted answers `409 resting` |
+
+Refusals of Monster Hunt, all `409`: `resting`, `no_monster`, `away`, and `hunt_off` when the member cannot open the channel (also for `GET`).
 
 The bot decides every change and names the reason of a refusal as `code`, for example
 `409 full`; see `docs/public-api.md` in the GamerHQ repository.

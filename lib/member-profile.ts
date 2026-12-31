@@ -2,6 +2,7 @@
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
+import { parseHit, parseHunt, type Hit, type Hunt } from "./member-hunt.ts";
 import { parseMonth, type MonthNumbers } from "./member-month.ts";
 import { parseLegends, type Legends } from "./member-legends.ts";
 import { parseMessages, type MessageSwitch } from "./member-messages.ts";
@@ -18,6 +19,7 @@ const CODES = new Set([
   "full", "paused", "application", "host", "events_off",
   "game_exists", "closed", "not_ready", "wait", "gone",
   "not_streamer", "missing", "link", "contact_missing",
+  "resting", "no_monster", "away", "hunt_off",
 ]);
 
 const STATUS: Record<string, number> = {
@@ -25,6 +27,7 @@ const STATUS: Record<string, number> = {
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
   not_streamer: 403, missing: 400, link: 400, contact_missing: 400, gone: 404,
+  resting: 409, no_monster: 409, away: 409, hunt_off: 409,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;
@@ -149,6 +152,27 @@ export async function getLegends(
   if (!answer.ok) return { state: "refused", code: answer.code };
   const legends = parseLegends(answer.body);
   return legends ? { state: "ok", legends } : { state: "refused", code: "unavailable" };
+}
+
+export async function getHunt(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; hunt: Hunt } | { state: "refused"; code: string }> {
+  const answer = await ask("hunt", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const hunt = parseHunt(answer.body);
+  return hunt ? { state: "ok", hunt } : { state: "refused", code: "unavailable" };
+}
+
+/** One hit. After a lost answer it can be repeated: a hit that already counted is refused as `resting`. */
+export async function hitMonster(
+  body: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; hit: Hit } | { state: "refused"; code: string }> {
+  const answer = await ask("hunt-hit", accessToken, {
+    method: "PUT", body, headers: { "Content-Type": "application/json" },
+  }, 90_000, settings, fetchImpl);
+  if (!answer.ok) return { state: "refused", code: answer.code };
+  const hit = parseHit(answer.body);
+  return hit ? { state: "ok", hit } : { state: "refused", code: "unavailable" };
 }
 
 /** "none" for members without the Streamer role. */

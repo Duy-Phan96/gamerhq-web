@@ -14,6 +14,10 @@ const events = Array.from({ length: 6 }, (_, i) => ({
   title: i % 2 ? "Friday Night Rocket League Championship Qualifier" : "Monday Chill Lounge",
   game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, minutes: 120, repeat: i % 2 === 0 ? { weekdays: [0], timezone: "Europe/Berlin", lastDate: null } : null, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
 }));
+const pastEvents = [["Monday Chill Lounge", 0, -20, 9], ["Friday Night Rocket League Championship Qualifier", 1, -90, 12], ["Co-op Evening", 2, -140, 5],
+  ["Monday Chill Lounge", 0, -188, 7], ["Community Game Night", null, -260, 14], ["Monday Chill Lounge", 0, -356, 8]].map(([title, game, hours, players]) => ({
+  title, game: game === null ? null : games[game].name, startsAt: at(hours), players, capacity: 25, recurring: title.startsWith("Monday"), official: true, streamer: false, languages: ["en"],
+}));
 const cards = NAMES.map((name, i) => ({
   id: String(i + 1), name, rank: "Gold III", games: games.slice(i, i + 6).map((game) => game.name), platforms: ["PC", "PlayStation 5"],
   lookingFor: LONG, now: i < 2 ? { game: games[1].name, until: at(2) } : null,
@@ -35,6 +39,7 @@ const ANSWERS = {
   // Numbers for the order of the list. No page may show them.
   games: { games: library.map((game, i) => i > 3 ? game : { ...game, players: 9040 - i * 12 }) },
   events: { available: true, events },
+  "past-events": { available: true, days: 60, events: pastEvents },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
   news: { news: Array.from({ length: 4 }, (_, i) => ({
     id: `release-1.0.0-rc${60 - i}`, title: i % 2 ? "🎉 Friday Night Rocket League Championship Qualifier: sign up now" : "🎮 GamerHQ update", publishedAt: at(-30 - i * 100), editedAt: null,
