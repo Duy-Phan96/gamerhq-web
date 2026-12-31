@@ -32,7 +32,7 @@ export default async function DeleteDataPage() {
         <li>Your member card with its texts, and your settings, for example language and reminders</li>
         <li>Your XP, level, rank, achievements and Dailies</li>
         <li>Your event sign-ups, requests, suggestions and applications</li>
-        <li>Your streamer card{streamersJoin && ", the link you joined with"} and your place on the leaderboard, if you have them</li>
+        <li>Your streamer card{streamersJoin && ", the link you joined with, your invite link with its numbers"} and your place on the leaderboard, if you have them</li>
       </ul>
 
       <h2>What stays, and for how long</h2>
@@ -49,7 +49,7 @@ export default async function DeleteDataPage() {
       <h2>What you can do yourself</h2>
       <ul>
         <li>Delete only your card texts: empty them in your profile.</li>
-        <li>Leave our Discord server: your card texts and your choices for this website are then deleted automatically{streamersJoin && ", and so is what the bot stored when you joined as a streamer"}. Your XP and achievements stay until you ask us to delete them.</li>
+        <li>Leave our Discord server: your card texts and your choices for this website are then deleted automatically{streamersJoin && ", and so are your streamer card and the link you joined with as a streamer"}. Your XP and achievements stay until you ask us to delete them.</li>
         <li>Sign out in the app: this deletes the access key on your phone. If you uninstall the app, reminders and your list of hidden members are gone too.</li>
         <li>Remove our access: in Discord under Settings, Authorized Apps.</li>
         <li>Delete your Discord account: only you can do that, in Discord.</li>
