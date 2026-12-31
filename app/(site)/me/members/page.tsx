@@ -13,13 +13,14 @@ export const metadata = { title: "Members", robots: { index: false } };
 export default async function MembersPage({ searchParams }: { searchParams: Promise<{ game?: string | string[] }> }) {
   await connection();
   if (!memberEditEnabled(process.env)) notFound();
+  const { game } = await searchParams;
+  const here = typeof game === "string" ? `/me/members?game=${encodeURIComponent(game)}` : "/me/members";
   const session = await getSession();
-  if (!session) return <SignIn />;
+  if (!session) return <SignIn returnTo={here} />;
   const result = await getMemberCards(session.discord.accessToken);
   if (result.state === "refused" && result.code === "sign_in_required") {
-    return <SignIn message="Your sign-in has ended. Please sign in again." />;
+    return <SignIn message="Your sign-in has ended. Please sign in again." returnTo={here} />;
   }
-  const { game } = await searchParams;
   // Only a game that a card has; anything else would leave the filter without a visible choice.
   const wanted = result.state === "ok" && result.list.cards.some((card) => card.games.includes(String(game))) ? String(game) : "";
   return (

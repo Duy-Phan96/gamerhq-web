@@ -52,8 +52,8 @@ test("only an application the team still works on replaces the form", () => {
 });
 
 test("the sign-in returns only to known pages", () => {
-  for (const page of ["/streamers/apply", "/team"]) assert.equal(memberReturnPath(page), page);
-  for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x"]) assert.equal(memberReturnPath(other), "/me");
+  for (const page of ["/streamers/apply", "/team", "/me/games", "/me/members", "/me/members?game=Baldur's%20Gate%203", "/me/requests"]) assert.equal(memberReturnPath(page), page);
+  for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x", "/me/members?game=a&x=//evil.example", "/me/members?game=/../"]) assert.equal(memberReturnPath(other), "/me");
 });
 
 test("the team page offers open positions without a running application", () => {
