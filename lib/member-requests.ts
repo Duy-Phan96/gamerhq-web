@@ -52,9 +52,9 @@ export const FORMS: Record<RequestKind, { title: string; intro: string; fields: 
   },
 };
 
-/** Only links to a Discord chat are passed on. */
+/** Only links to a Discord chat, or a message in it, are passed on. */
 export function chatLink(value: unknown): string | null {
-  return typeof value === "string" && /^https:\/\/discord\.com\/channels\/\d{1,20}\/\d{1,20}$/.test(value) ? value : null;
+  return typeof value === "string" && /^https:\/\/discord\.com\/channels\/\d{1,20}\/\d{1,20}(?:\/\d{1,20})?$/.test(value) ? value : null;
 }
 
 export function parseRequests(body: unknown): MemberRequests | null {

@@ -15,7 +15,7 @@ test("the list of hidden achievements is checked before use, the rarest first", 
 
 test("the share of members is short and never claims zero for a found one", () => {
   assert.deepEqual([0, 0.04, 0.4, 3.4, 12.5, 100].map(shareText), ["0%", "Less than 0.1%", "0.4%", "3.4%", "12.5%", "100%"]);
-  assert.deepEqual([0, 0.04, 17.5].map(rarityText), ["Nobody has it yet", "Less than 0.1% of members have it", "17.5% of members have it"]);
+  assert.deepEqual([0, 0.04, 17.5].map(rarityText), ["Be the first", "Less than 0.1% of members have it", "17.5% of members have it"]);
 });
 
 test("the own collection has a share only when the bot sends one", () => {

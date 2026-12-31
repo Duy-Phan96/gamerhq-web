@@ -4,10 +4,12 @@ import { Suspense } from "react";
 import { AchievementArt } from "../../components/achievement-art";
 import { ChosenGames, Totals } from "../../components/community-numbers";
 import { Houses } from "../../components/houses";
+import { Icon } from "../../components/icon";
 import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
 import { RankLadder } from "../../components/rank-ladder";
 import { Scene } from "../../components/scene";
+import { SocialLinks } from "../../components/social-links";
 import { XpWays } from "../../components/xp-ways";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
 import { publicEntry } from "../../lib/member-achievements";
@@ -44,9 +46,16 @@ export default async function HomePage() {
           {online && <p className="online"><i aria-hidden="true" />{online} online on our Discord right now</p>}
           <div className="buttons">
             <a className="cta" href="/join">Join us on Discord</a>
-            <a className="ghost" href="#play">See how it works</a>
+            <Link className="ghost" href="/streamers/apply">Join as a streamer</Link>
           </div>
           <p className="free">Free to join. All you need is a Discord account.</p>
+          <nav className="jump" aria-label="On this page">
+            <a href="#play"><Icon name="voice" />How it works</a>
+            <a href="#streamers"><Icon name="live" />Streamers</a>
+            <a href="#games"><Icon name="games" />Games</a>
+            <a href="#ranks"><Icon name="progress" />Ranks</a>
+            <Link href="/calendar"><Icon name="events" />Events</Link>
+          </nav>
         </div>
         <NextEvents events={onePerTitle(withPages(events ?? [])).slice(0, 3)} now={now} />
       </section>
@@ -75,6 +84,25 @@ export default async function HomePage() {
             <p>Easy evenings, new faces and maybe your next favorite game. Save your spot and we’ll remind you when it’s time.</p>
             <Link className="cta small" href="/calendar">See what’s coming up</Link>
           </article>
+        </div>
+      </section>
+
+      <section className="band streamers" id="streamers">
+        <div className="lead">
+          <h2>Stream with us, not alone</h2>
+          <p>Get your own slot, bring your games and play with the community.</p>
+        </div>
+        <div className="studio">
+          <Scene name="streaming" />
+          <ol>
+            <li><Scene name="streamer-apply" /><div><h3>Tell us about you</h3><p>A short form is enough. Every streamer is welcome.</p></div></li>
+            <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
+            <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
+          </ol>
+        </div>
+        <div className="onward">
+          <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
+          <Suspense fallback={null}><MeetStreamers /></Suspense>
         </div>
       </section>
 
@@ -111,25 +139,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band streamers" id="streamers">
-        <div className="lead">
-          <h2>Stream with us, not alone</h2>
-          <p>Get your own slot, bring your games and play with the community.</p>
-        </div>
-        <div className="studio">
-          <Scene name="streaming" />
-          <ol>
-            <li><Scene name="streamer-apply" /><div><h3>Apply</h3><p>Send your application. Every streamer is welcome.</p></div></li>
-            <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
-            <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
-          </ol>
-        </div>
-        <div className="onward">
-          <Link className="cta" href="/streamers/apply">Apply as a streamer</Link>
-          <Suspense fallback={null}><MeetStreamers /></Suspense>
-        </div>
-      </section>
-
       {(hasNews || lively) && (
         <section className="band now-on" id="news">
           <h2>What’s new at GamerHQ</h2>
@@ -158,6 +167,7 @@ export default async function HomePage() {
       <section className="last">
         <h2>The lights are on. Come in.</h2>
         <a className="cta" href="/join">Join us on Discord</a>
+        <SocialLinks label="Or follow us" />
       </section>
     </>
   );

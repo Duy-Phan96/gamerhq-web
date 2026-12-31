@@ -12,7 +12,7 @@ import { Languages } from "./languages";
 const SERVER_ZONE = "Europe/Berlin";
 const never = () => () => {};
 
-export function EventCalendar({ events, now }: { events: EventWithPage[]; now: number }) {
+export function EventCalendar({ events, now, filters = true }: { events: EventWithPage[]; now: number; filters?: boolean }) {
   // The server renders Berlin time; the browser switches to the visitor's zone.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => SERVER_ZONE);
   const [choice, setChoice] = useState(NO_FILTER);
@@ -20,7 +20,7 @@ export function EventCalendar({ events, now }: { events: EventWithPage[]; now: n
   const shown = filterEvents(events, filter);
   return (
     <>
-      <EventFilter events={events} filter={filter} onChange={setChoice} />
+      {filters && <EventFilter events={events} filter={filter} onChange={setChoice} />}
       {Object.values(filter).some(Boolean) && <FilterResult shown={shown.length} total={events.length} onClear={setChoice} />}
       <p className="zone">Times are shown in {zone.replaceAll("_", " ")} time.</p>
       <ol className="days">

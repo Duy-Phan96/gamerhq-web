@@ -32,7 +32,7 @@ async function Dailies({ of }: Later<Awaited<ReturnType<typeof getDailies>>>) {
 
 async function Achievements({ of, progress }: Later<Awaited<ReturnType<typeof getCollection>>> & { progress: Progress }) {
   const collection = await of;
-  return collection.state === "ok" ? <Gallery collection={collection.collection} /> : <div className="stats"><EarnedList progress={progress} /></div>;
+  return collection.state === "ok" ? <Gallery collection={collection.collection} standing={[progress.rank, `Level ${progress.level}`].filter(Boolean).join(" · ")} /> : <div className="stats"><EarnedList progress={progress} /></div>;
 }
 
 async function History({ of }: Later<Awaited<ReturnType<typeof getXpHistory>>>) {
@@ -58,7 +58,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
         <>
           <h1>Your progress</h1>
           <Standing progress={result.progress} />
-          <p><Suspense><LegendsLine of={legends} /></Suspense><Link className="textlink" href="/me/legends" prefetch={false}>See the Top 100 Legends</Link></p>
+          <p><Suspense><LegendsLine of={legends} /></Suspense><Link className="textlink" href="/me/legends" prefetch={false}>See the Top 100 Legends</Link> · <Link className="textlink" href="/me/recap" prefetch={false}>Look back at your month</Link></p>
           <div className="stats">
             <Suspense fallback={<Waiting />}><Dailies of={dailies} /></Suspense>
             <XpSources progress={result.progress} />

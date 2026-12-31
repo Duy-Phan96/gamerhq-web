@@ -43,7 +43,7 @@ export default async function TeamPage() {
           );
         }}
       </ApplicationSteps>
-      <p className="zone">Do you stream? <Link className="textlink" href="/streamers/apply">Apply as a streamer</Link> instead.</p>
+      <p className="zone">Do you stream? <Link className="textlink" href="/streamers/apply">Join as a streamer</Link> instead.</p>
     </section>
   );
 }
