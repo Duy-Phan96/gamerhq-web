@@ -26,7 +26,7 @@ export default async function StreamerCardPage() {
           {result.state === "none" ? (
             <>
               <p>This page is for our streamers. Do you stream? Join or organize events with us.</p>
-              <Link className="cta after" href="/streamers/apply" prefetch={false}>Apply as a streamer</Link>
+              <Link className="cta after" href="/streamers/apply" prefetch={false}>Join as a streamer</Link>
             </>
           ) : result.streamer.ready ? (
             <>

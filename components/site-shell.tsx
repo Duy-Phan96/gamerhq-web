@@ -10,6 +10,7 @@ import { parseTheme, THEME_COOKIE } from "../lib/theme";
 import { GameNotices } from "./game-notices";
 import { Logo } from "./logo";
 import { NightMode } from "./night-mode";
+import { SocialLinks } from "./social-links";
 import { SiteMenu } from "./site-menu";
 
 const links = [
@@ -43,9 +44,11 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names and covers belong to their publishers, who do not endorse GamerHQ.</p>
+        <SocialLinks label="Follow us" />
         <GameNotices />
         <p className="legal-links">
           <Link href="/#play">How it works</Link>
+          <Link href="/streamers/apply">Join as a streamer</Link>
           <Link href="/#ranks">Ranks</Link>
           <Link href="/#faq">FAQ</Link>
           <Suspense fallback={null}><NewsLink /></Suspense>

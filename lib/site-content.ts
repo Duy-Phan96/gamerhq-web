@@ -41,6 +41,14 @@ export const voteLinks = [
   { site: "Discords.com", label: "Upvote on Discords.com", url: "https://discords.com/servers/1350808662276444291/upvote" },
 ];
 
+/** Our own channels. The same links as in the bot's data/support/gamerhq_channels.json. */
+export const socialLinks = [
+  { name: "Twitch", url: "https://www.twitch.tv/gamerhq_twitch" },
+  { name: "YouTube", url: "https://www.youtube.com/@GamerHQ_YT" },
+  { name: "TikTok", url: "https://www.tiktok.com/@gamerhq_" },
+  { name: "Reddit", url: "https://www.reddit.com/r/GamerHQ_Community/" },
+];
+
 /** Tells search engines the name and logo of the website: https://developers.google.com/search/docs/appearance/site-names */
 export const siteData = {
   "@context": "https://schema.org",
@@ -51,7 +59,7 @@ export const siteData = {
       name: "GamerHQ",
       url: "https://gamerhq.app/",
       logo: "https://gamerhq.app/icon.png",
-      sameAs: voteLinks.map(({ url }) => url.slice(0, url.lastIndexOf("/"))),
+      sameAs: [...socialLinks.map(({ url }) => url), ...voteLinks.map(({ url }) => url.slice(0, url.lastIndexOf("/")))],
     },
   ],
 };
