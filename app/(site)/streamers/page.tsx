@@ -44,6 +44,7 @@ export default async function StreamersPage() {
       <h2 className="how">Do you stream?</h2>
       <p>Join or organize events with us, and get your own slot. Every streamer is welcome.</p>
       <Link className="cta after" href="/streamers/apply">Apply as a streamer</Link>
+      <p className="after">Do you have your own website? <Link className="textlink" href="/event-box">Show our next events there</Link>.</p>
     </section>
   );
 }

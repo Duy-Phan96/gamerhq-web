@@ -12,7 +12,7 @@ const LONG = "Looking for relaxed people who like co-op games in the evening and
 
 const events = Array.from({ length: 6 }, (_, i) => ({
   title: i % 2 ? "Friday Night Rocket League Championship Qualifier" : "Monday Chill Lounge",
-  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
+  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, minutes: 120, repeat: i % 2 === 0 ? { weekdays: [0], timezone: "Europe/Berlin", lastDate: null } : null, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
 }));
 const cards = NAMES.map((name, i) => ({
   id: String(i + 1), name, rank: "Gold III", games: games.slice(i, i + 6).map((game) => game.name), platforms: ["PC", "PlayStation 5"],
