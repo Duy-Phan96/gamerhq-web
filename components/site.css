@@ -321,6 +321,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* Events */
 .site .days > li { margin-top: 32px; }
+.site .past { margin-top: 56px; }
+.site .past ul { margin-top: 20px; }
+.site .past li { display: grid; grid-template-columns: 48px 1fr auto; gap: 4px 20px; align-items: center; }
+.site .past .game-picture { border-radius: var(--corner-s); }
+.site .past li p { margin: 2px 0 0; font-size: 15px; }
+.site .past li > span { color: var(--on-surface-variant); font-size: 15px; font-variant-numeric: tabular-nums; }
 .site .days h2 { margin-bottom: 12px; font-size: 18px; }
 .site .days ul > li { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 20px; align-items: center; }
 .site .days ul > li:has(> .game-picture) { grid-template-columns: 64px 48px 1fr auto; }
@@ -677,6 +683,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .site .days ul > li:has(> .game-picture) > span { grid-column: 3; }
   .site .days time { align-self: start; font-size: 18px; }
   .site .days ul > li > span { grid-column: 2; }
+  .site .past li { grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 16px; }
+  .site .past .game-picture { align-self: start; }
+  .site .past li > span { grid-column: 2; }
   .site .board { padding: 8px 16px; }
   .site .board th, .site .board td { padding-right: 10px; }
   .site .board td:nth-child(4), .site .board thead th:nth-child(4) { display: none; }

@@ -51,6 +51,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Every streamer whose card is on the website has a page of their own to share, with a picture for shared links. Hiding the card
   closes the page too. It lists the streamer's next public events once the bot returns them.
   The privacy page says so.
+- The calendar looks back at past public events with game, date and number of sign-ups, once the bot offers `/public/v1/past-events`.
 - Every public event has a page of its own with a picture for shared links and a Share button, linked from the calendar, the
   home page and the game pages. An old link says that the event is over and leads to the next one with the same title.
 - The privacy page says what the bot keeps when somebody joins through a streamer's invite link.
