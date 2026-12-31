@@ -167,6 +167,9 @@ The brand guide with logos and colours is the owner's design system
 Evening blue, houses, white shapes, yellow only as light or as the taken place, no logos of games or platforms. A new one keeps
 these colours, is an SVG file and stands in the list with its size.
 
+The benefits for streamers (`lib/streamer-benefits.ts`) use the same texts as the Discord server, approved by the owner on 2026-12-31.
+Change both together, and promise only what exists.
+
 ### Pictures and links of games
 
 - `<GamePicture name? />` (`components/game-picture.tsx`) shows the cover of a game, else a plain tile with its name in our

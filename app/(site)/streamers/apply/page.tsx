@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { ApplicationSteps, RunningApplication } from "../../../../components/application-steps";
+import { StreamerBenefits } from "../../../../components/streamer-benefits";
 import { StreamerForm } from "../../../../components/streamer-form";
+import { allBenefits } from "../../../../lib/streamer-benefits";
 import { openApplication, STREAMER } from "../../../../lib/streamer-application";
 
 export const metadata = {
@@ -16,14 +18,10 @@ export default async function StreamerApplicationPage() {
     <section className="page">
       <h1>Join as a streamer</h1>
       <p>Do you stream? Join or organize events with us. Every streamer is welcome. Our community language is English.</p>
-      <p><a className="textlink" href="#next">See what happens next</a></p>
+      <p><a className="textlink" href="#form">Go to the form</a> · <a className="textlink" href="#next">See what happens next</a></p>
       <h2 className="how">What you get</h2>
-      <ul className="cards">
-        <li><h3>Your own slot</h3><p>A recurring time to play with the community. It is in our streamer schedule, and members can join in.</p></li>
-        <li><h3>Your streamer card</h3><p>Your channel, your games and your usual times in our Discord, and on this website if you want.</p></li>
-        <li><h3>Other streamers</h3><p>A lounge to talk about setup, tools and growth, and to plan streams together.</p></li>
-      </ul>
-      <h2 className="how">Tell us about you</h2>
+      <StreamerBenefits benefits={allBenefits} />
+      <h2 className="how" id="form">Tell us about you</h2>
       <ApplicationSteps path="/streamers/apply" button="Apply as Streamer" guest={(positions, signedIn) =>
         positions.some(({ position }) => position === STREAMER) && <StreamerForm guest={{ signedIn }} />}>
         {(requests) => {
