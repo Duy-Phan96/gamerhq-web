@@ -28,6 +28,7 @@ export default async function PrivacyPage() {
       <h2>When you open this website</h2>
       <p>Your browser sends your IP address and technical details such as the page you want. Our server needs them to answer. We keep no access log. If something fails, a short technical error message can be stored until newer messages overwrite it. The legal basis is our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).</p>
       <p>The website runs on a server of {operator.hosting}, which processes this data on our behalf (Art. 28 GDPR).</p>
+      <p id="event-box">Some streamers show a box with our next events on their own website. When you open such a page, your browser loads the box from our server and sends it the same data. We use it only to deliver the box and do not store which website you were on. The box sets no cookies and does not recognise you. The legal basis is our legitimate interest in making our events known (Art. 6(1)(f) GDPR).</p>
 
       <h2>Cookies</h2>
       {memberLogin
