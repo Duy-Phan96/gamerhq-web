@@ -52,9 +52,10 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
-            {streamersJoin && <li>Joining as a streamer: our bot stores the link to your channel and gives you the Streamer role, which others in our Discord can see.</li>}
+            {streamersJoin && <li>Joining as a streamer: our bot stores the link to your channel and when you joined, and prepares your streamer card with that link. Only you see this draft until you post it. You get the Streamer role, which others in our Discord can see, and the bot greets you by name in the forum for streamers and our team. Our team also gets a private message with your name and link.</li>}
             <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
           </ul>
+          {streamersJoin && <p>If our team takes the Streamer role away from you, the bot keeps a note of that and of who decided it while you are on the server, so that you cannot simply join again. The legal basis is our legitimate interest in a safe community (Art. 6(1)(f) GDPR). When you leave the server, we delete all streamer data automatically. Only the greeting stays. Copies in our backups are gone after 14 days.</p>}
 
           <h2>Member cards</h2>
           <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members here the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
