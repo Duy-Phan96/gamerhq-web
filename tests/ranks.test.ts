@@ -27,5 +27,5 @@ test("each rank shows what it adds, like services/rank_perks.py in the bot", () 
   assert.match(of("Diamond"), /own monster/);
   assert.match(of("Master"), /colour and title/);
   assert.doesNotMatch(of("Bronze"), /event|ranks below/);
-  assert.doesNotMatch(of("Legend"), /Top 100/); // the list is frozen (owner 2026-12-30)
+  assert.match(of("Legend"), /Top 100 Legends on our website/);
 });

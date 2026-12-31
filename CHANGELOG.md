@@ -10,7 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
-- The ranks show what each one adds: hosting events from Silver, more monster hits from Gold, a boss from Platinum, an own monster from Diamond, card colour and title from Master. The Top 100 Legends are no longer named as a benefit.
+- The ranks show what each one adds: hosting events from Silver, more monster hits from Gold, a boss from Platinum, an own monster from Diamond, card colour and title from Master.
 - Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
 - "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.

@@ -18,13 +18,15 @@ const STEPS = ["IV", "III", "II", "I"];
 /** All XP a member needs for a level: level 2 takes 100 XP, every further level 25 more. */
 export const xpForLevel = (level: number) => 75 * (level - 1) + (25 * level * (level - 1)) / 2;
 
-/** What a rank adds: `LINES` and `EVENTS` in services/rank_perks.py. Grandmaster and Legend add nothing yet. */
+/** What a rank adds: `LINES` and `EVENTS` in services/rank_perks.py. Grandmaster adds nothing yet.
+ * The Top 100 Legends are paused in Discord, but stay on `/me/legends` (owner 2026-12-30). */
 const PERKS: Partial<Record<RankName, string[]>> = {
   Silver: ["Host your own event, one at a time. Our event team confirms it"],
   Gold: ["Host 2 events at a time", "Hit the monster in Monster Hunt twice an hour instead of once"],
   Platinum: ["Host 3 events at a time", "Call a boss in Monster Hunt once a week, for everyone to fight"],
   Diamond: ["Design your own monster for Monster Hunt. It appears without your name"],
   Master: ["Your own colour and title on your member card in Discord"],
+  Legend: ["A place in the Top 100 Legends on our website, by XP"],
 };
 
 const benefitsOf = (name: RankName, index: number) => [
