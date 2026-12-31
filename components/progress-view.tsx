@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { Achievement, Collection } from "../lib/member-achievements";
 import { anchorOf, closestFirst, rarityText, stepsOf } from "../lib/member-achievements";
 import type { Progress } from "../lib/member-progress";
+import { shareable } from "../lib/achievement-pictures";
 import { AchievementArt } from "./achievement-art";
+import { AchievementShare } from "./achievement-share";
 import { rankOf } from "../lib/ranks";
 import { GoToEntry } from "./go-to-entry";
 import { LocalTime } from "./local-time";
@@ -79,7 +81,7 @@ function State({ item }: { item: Achievement }) {
   );
 }
 
-export function Gallery({ collection }: { collection: Collection }) {
+export function Gallery({ collection, standing }: { collection: Collection; standing: string }) {
   const { total, earned, hidden, achievements } = collection;
   const found = achievements.filter((item) => item.secret && item.unlocked).length;
   const categories = [...new Set(achievements.map((item) => item.category))].sort();
@@ -100,6 +102,7 @@ export function Gallery({ collection }: { collection: Collection }) {
                 {item.description && <p>{item.description}</p>}
                 <State item={item} />
                 {item.percent !== undefined && <p className="rarity">{rarityText(item.percent)}</p>}
+                {shareable(item) && <AchievementShare name={item.name} picture={shareable(item)!} lines={[item.description, standing]} />}
               </li>
             ))}
           </ul>

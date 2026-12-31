@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Languages } from "../../../components/languages";
+import { Scene } from "../../../components/scene";
 import { getStreamers } from "../../../lib/public-data";
 import { streamerHref, withStreamerPages } from "../../../lib/streamer-pages";
 
@@ -17,6 +18,14 @@ export default async function StreamersPage() {
     <section className="page">
       <h1>Our streamers</h1>
       <p>They play with the community. Watch their streams, or join their slots in the event calendar.</p>
+      <div className="invite">
+        <Scene name="streaming" />
+        <div>
+          <h2>Do you stream?</h2>
+          <p>Join or organize events with us, and get your own slot. Every streamer is welcome.</p>
+          <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
+        </div>
+      </div>
       {streamers?.length ? (
         <ul className="cards">
           {withStreamerPages(streamers).map((streamer) => {
@@ -41,9 +50,7 @@ export default async function StreamersPage() {
           <p>You find all our streamers in #streamer-cards in our Discord.</p>
         </div>
       )}
-      <h2 className="how">Do you stream?</h2>
-      <p>Join or organize events with us, and get your own slot. Every streamer is welcome.</p>
-      <Link className="cta after" href="/streamers/apply">Apply as a streamer</Link>
+      <p className="after">Do you have your own website? <Link className="textlink" href="/event-box">Show our next events there</Link>.</p>
     </section>
   );
 }

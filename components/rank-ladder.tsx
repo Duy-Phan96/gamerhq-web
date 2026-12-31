@@ -6,12 +6,13 @@ import { RankBadge } from "./rank-badge";
 
 const number = new Intl.NumberFormat("en-GB");
 
-/** All ranks as stairs. Choosing one shows its steps and what it brings. `own` marks the member's place. */
-export function RankLadder({ own }: { own?: { rank: string | null; totalXp: number } }) {
+/** All ranks as stairs. Choosing one shows its steps and what it brings. `own` marks the member's place.
+ * `folded` shows the details only once a rank is chosen. */
+export function RankLadder({ own, folded }: { own?: { rank: string | null; totalXp: number }; folded?: boolean }) {
   const place = rankOf(own?.rank);
-  const [chosen, setChosen] = useState<RankName>(place?.rank.name ?? "Bronze");
-  const shown = ranks.find(({ name }) => name === chosen) ?? ranks[0];
-  const missing = own ? shown.xp - own.totalXp : 0;
+  const [chosen, setChosen] = useState<RankName | null>(place?.rank.name ?? (folded ? null : "Bronze"));
+  const shown = ranks.find(({ name }) => name === chosen);
+  const missing = own && shown ? shown.xp - own.totalXp : 0;
   const mine = (name: string) => place !== null && name === own?.rank;
   return (
     <div className="ladder">
@@ -25,7 +26,8 @@ export function RankLadder({ own }: { own?: { rank: string | null; totalXp: numb
           </label>
         ))}
       </div>
-      <section className="rank-details" style={{ "--c": shown.color } as CSSProperties} aria-live="polite">
+      <div aria-live="polite">{shown && (
+      <section className="rank-details" style={{ "--c": shown.color } as CSSProperties}>
         <header>
           <RankBadge name={shown.name} lit={place?.rank === shown ? place.lit : 0} />
           <div>
@@ -59,6 +61,7 @@ export function RankLadder({ own }: { own?: { rank: string | null; totalXp: numb
           </div>
         )}
       </section>
+      )}</div>
     </div>
   );
 }

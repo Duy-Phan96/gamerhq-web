@@ -163,6 +163,7 @@ function Session({ session, zone, busy, attend }: {
             onClick={() => attend(session, "leave", recurring ? "You skip this session." : `You left ${title}.`)}
           >{recurring ? "Skip this one" : "Leave"}</button>
         )}
+        {session.url && <a className="textlink" href={session.url} target="_blank" rel="noopener" aria-label={`Open in Discord: ${title}`}>Open in Discord</a>}
         {quit && <Quit title={title} busy={busy} onQuit={() => attend(session, "leave-event", `You left ${title}.`)} />}
       </div>
     </li>

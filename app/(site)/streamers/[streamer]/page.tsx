@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EventCalendar } from "../../../../components/event-calendar";
 import { Languages } from "../../../../components/languages";
+import { LocalTime } from "../../../../components/local-time";
 import { ShareLink } from "../../../../components/share-link";
 import { withPages } from "../../../../lib/event-pages";
 import { getEvents, getStreamers } from "../../../../lib/public-data";
@@ -33,7 +34,7 @@ export default async function StreamerPage({ params }: Props) {
   const [streamer, events] = await Promise.all([find(params), getEvents()]);
   if (!streamer) notFound();
   const now = new Date().getTime();
-  const { name, link, platform, games, when, about, languages } = streamer;
+  const { name, link, platform, games, when, about, languages, channels = [], nextStreams = [] } = streamer;
   const own = withPages(events ?? []).filter((event) => streamer.events?.some((item) => item.title === event.title && item.startsAt === event.startsAt));
   return (
     <section className="page">
@@ -52,6 +53,28 @@ export default async function StreamerPage({ params }: Props) {
         <a className="ghost" href="/join">Join us on Discord</a>
         <ShareLink title={`${name} at GamerHQ`} />
       </div>
+      {nextStreams.length > 0 && (
+        <>
+          <h2 className="how">Next streams</h2>
+          <div className="stats event-facts planned">
+            <dl>
+              {nextStreams.map(({ title, startsAt }) => (
+                <div key={startsAt}><dt>{title ?? "Live stream"}</dt><dd><LocalTime at={startsAt} format="stream" /></dd></div>
+              ))}
+            </dl>
+          </div>
+        </>
+      )}
+      {channels.length > 0 && (
+        <>
+          <h2 className="how">Follow {name}</h2>
+          <ul className="channels">
+            {channels.map((channel) => (
+              <li key={channel.link}><a className="ghost" href={channel.link} target="_blank" rel="noopener noreferrer nofollow">{channel.name === "Discord" ? "Their own Discord" : channel.name}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
       {own.length > 0 && (
         <>
           <h2 className="how">Play with {name}</h2>

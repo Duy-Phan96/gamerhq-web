@@ -95,8 +95,8 @@ export function StreamerCardEditor({ streamer }: { streamer: StreamerCard }) {
         <h2>Your card on the website</h2>
         <p>
           {visible ? "Your card is on our public streamers page." : "Your card is only in our Discord."} Everyone on the internet can see a
-          card on the website: your server name, stream link, games, languages, usual times and what you wrote about yourself. Later
-          changes appear there too. You can hide it here at any time.
+          card on the website: your server name, stream link, links to your other channels, games, languages, usual times, planned streams and what you wrote about yourself.
+          You add other channels and planned streams in Discord. Later changes appear there too. You can hide it here at any time.
         </p>
         <button
           type="button" className="ghost after" disabled={busy || (!visible && !card)}
