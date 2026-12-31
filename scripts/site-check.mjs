@@ -9,8 +9,8 @@ import { chromium } from "playwright-core";
 import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const PUBLIC = ["/", "/achievements", "/calendar", "/event-box", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vote", "/week", "/legal-notice", "/privacy", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/streamer", "/streamers/apply", "/team"];
+const PUBLIC = ["/", "/achievements", "/calendar", "/event-box", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vision", "/vote", "/week", "/support", "/legal-notice", "/privacy", "/me"];
+const MEMBER = ["/me", "/me/profile", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/recap", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -33,6 +33,7 @@ async function startSite(botUrl) {
       GAMERHQ_MEMBER_LOGIN_ENABLED: "true", GAMERHQ_MEMBER_EDIT_ENABLED: "true",
       DISCORD_CLIENT_ID: "1", DISCORD_CLIENT_SECRET: "site-check", SESSION_SECRET: secret,
       DISCORD_REDIRECT_URI: `${origin}/api/auth/discord/callback`,
+      GAMERHQ_DONATION_URL: "https://ko-fi.com/example",
       GAMERHQ_LEGAL_NAME: "Example Person", GAMERHQ_LEGAL_STREET: "Example Street 1", GAMERHQ_LEGAL_CITY: "12345 Example",
       GAMERHQ_LEGAL_COUNTRY: "Germany", GAMERHQ_LEGAL_EMAIL: "example@example.com", GAMERHQ_LEGAL_HOSTING: "Example Hosting",
     },
@@ -413,6 +414,21 @@ async function checkAchievementShare(context, origin) {
   await page.close();
 }
 
+/** The look back at a month becomes a picture after a press on the button. */
+async function checkRecap(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/recap?month=${new Date().toISOString().slice(0, 7)}`);
+    await page.getByRole("button", { name: "Share as picture" }).click();
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save picture" }).click()]);
+    if (!/^gamerhq-\d{4}-\d{2}\.png$/.test(download.suggestedFilename())) report("month picture", `is saved as ${download.suggestedFilename()}`);
+    if (shots) await download.saveAs(`${shots}/recap.png`);
+  } catch (error) {
+    report("month picture", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 /** A streamer card on the website has a page and a picture; a channel without a card has none. */
 async function checkStreamerPages(browser, origin, links) {
   await Promise.all(["phone", "desktop"].map(async (name) => {
@@ -502,7 +518,7 @@ async function checkFiles(origin, links) {
     if (status >= 400) report("links", `${path} answers ${status}`);
   }
   const sitemap = await (await get("/sitemap.xml")).text();
-  for (const path of PUBLIC.slice(0, 11)) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
+  for (const path of PUBLIC.slice(0, PUBLIC.indexOf("/support"))) if (!sitemap.includes(`<loc>https://gamerhq.app${path}</loc>`)) report("sitemap.xml", `${path} is missing`);
   if (!(await (await get("/robots.txt")).text()).includes("Sitemap:")) report("robots.txt", "does not name the sitemap");
   const home = await (await get("/")).text();
   const preview = home.match(/property="og:image" content="([^"]+)"/)?.[1];
@@ -551,6 +567,7 @@ try {
     await checkGames(context, site.origin);
     await checkAchievementLinks(context, site.origin);
     await checkAchievementShare(context, site.origin);
+    await checkRecap(context, site.origin);
     await context.close();
   }
   if (!target) await checkNightMode(browser, site.origin);

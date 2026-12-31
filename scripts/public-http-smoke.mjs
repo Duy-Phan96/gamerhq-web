@@ -20,7 +20,7 @@ assert.equal(box.headers.get("x-frame-options"), null);
 assert.match(box.headers.get("content-security-policy"), /frame-ancestors 'self' https:/);
 assert.equal(box.headers.get("set-cookie"), null);
 
-for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/api/me/games", "/api/auth/discord/start", "/nope"]) {
+for (const path of ["/dashboard", "/servers", "/events", "/login", "/me", "/me/profile", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/api/me/games", "/api/auth/discord/start", "/support", "/nope"]) {
   const response = await get(path);
   assert.equal(response.status, 404, `${path} must not be reachable.`);
   assert.equal(response.headers.get("set-cookie"), null, `${path} must not set cookies.`);

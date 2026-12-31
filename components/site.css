@@ -437,7 +437,9 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .lists { max-width: 800px; margin: 32px 0; }
 .site .cards li, .site .lists li { position: relative; display: flex; flex-direction: column; padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-l); overflow-wrap: anywhere; }
 .site .cards li:has(h2 a):hover { background: var(--surface-container-high); }
-.site .cards h2, .site .lists h2 { font-size: 20px; }
+.site .cards h2, .site .lists :is(h2, h3) { font-size: 20px; }
+.site .order { counter-reset: order; }
+.site .order h3::before { content: counter(order) ". "; counter-increment: order; }
 .site .lists .cta { align-self: flex-start; margin-top: 16px; }
 .site .cards h2 a::after { content: ""; position: absolute; inset: 0; }
 .site .cards p { margin: 8px 0 0; }
@@ -767,6 +769,12 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* A designed picture brings its own shape and colours. */
 .site .art.designed { padding: 0; background: none; object-fit: contain; }
 .site .gallery li:not(.unlocked) .art.designed { filter: grayscale(1); opacity: .5; }
+
+/* Look back at a month */
+.site .recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; max-width: 760px; margin: 24px 0; }
+.site .recap > div { display: flex; flex-direction: column-reverse; padding: 20px; background: var(--surface-container-low); border-radius: var(--corner-l); }
+.site .recap dt { color: var(--on-surface-variant); }
+.site .recap dd { margin: 0; color: var(--on-surface); font-size: 36px; font-weight: 700; line-height: 1.2; }
 
 /* Event box for other websites: preview next to its code */
 .site .box-code { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 480px)); gap: 32px; margin-top: 32px; }
