@@ -29,6 +29,29 @@ export async function sendOpenApplication(fields: Record<string, string>, contac
   }
 }
 
+const JOIN_PROBLEMS: Record<string, string> = {
+  invalid_link: "This link does not work here. Use the link to your channel on Twitch, YouTube, Kick or TikTok.",
+  invalid: "Please enter the link to your channel.",
+  closed: "We are not taking new streamers right now. Please look in again later.",
+  removed: "The team has taken the Streamer role away from you, so you cannot join again here. Questions? Open “Get help” in your requests.",
+};
+
+/** Joins as a streamer: the bot gives the role at once. */
+export async function joinAsStreamer(link: string): Promise<SendResult> {
+  const unconfirmed = "We could not confirm that it worked. Reload the page to see whether you are in.";
+  try {
+    const response = await fetch("/api/me/requests", {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "streamer", fields: { link } }),
+    });
+    const answer = await response.json();
+    if (!response.ok) return { sent: false, text: JOIN_PROBLEMS[answer.code] ?? PROBLEMS[answer.code] ?? unconfirmed };
+    if (answer.pending) return { sent: false, text: unconfirmed };
+    return { sent: true, text: answer.existing ? "You are already one of our streamers." : "Welcome! You are one of our streamers now.", url: answer.url };
+  } catch {
+    return { sent: false, text: unconfirmed };
+  }
+}
+
 /** Sends one request to the team. `unconfirmed` is shown while nobody knows whether it arrived. */
 export async function sendRequest(kind: string, fields: Record<string, string>, unconfirmed: string): Promise<SendResult> {
   try {

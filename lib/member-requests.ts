@@ -4,7 +4,11 @@ export type MemberRequests = {
   applications: { position: string; label: string; question: string }[];
   tickets: { type: string; subject: string; status: string; createdAt: string; url: string | null }[];
   suggestions: { title: string; status: string; createdAt: string }[];
+  /** Joining as a streamer without an application. Missing: the bot is older and takes applications. */
+  streamer?: { open: boolean; joined: boolean };
 };
+/** The positions that people without membership can see, and whether streamers can join (null: the bot is older). */
+export type OpenPositions = { positions: MemberRequests["applications"]; streamer: { open: boolean } | null };
 export type Field = { name: string; label: string; limit: number; rows?: number; hint?: string; optional?: boolean; choices?: string[] };
 export type RequestKind = "support" | "event" | "suggestion" | "game" | "application";
 
@@ -52,6 +56,8 @@ export const FORMS: Record<RequestKind, { title: string; intro: string; fields: 
   },
 };
 
+export const STREAMER = "STREAMER_APPLICATION";
+
 /** Only links to a Discord chat, or a message in it, are passed on. */
 export function chatLink(value: unknown): string | null {
   return typeof value === "string" && /^https:\/\/discord\.com\/channels\/\d{1,20}\/\d{1,20}(?:\/\d{1,20})?$/.test(value) ? value : null;
@@ -63,21 +69,26 @@ export function parseRequests(body: unknown): MemberRequests | null {
   if (typeof data?.eventRequests !== "boolean") return null;
   if (![data.applications, data.tickets, data.suggestions].every(Array.isArray)) return null;
   const complete = (names: string[]) => (item: Record<string, unknown> | null) => names.every((name) => typeof item?.[name] === "string");
+  const { streamer } = data;
+  const joining = typeof streamer?.open === "boolean" && typeof streamer.joined === "boolean";
   return {
     eventRequests: data.eventRequests,
     applications: data.applications.filter(complete(["position", "label", "question"]))
+      .filter(({ position }: { position: string }) => !joining || position !== STREAMER)
       .map(({ position, label, question }: MemberRequests["applications"][number]) => ({ position, label, question })),
     tickets: data.tickets.filter(complete(["type", "subject", "status", "createdAt"]))
       .map(({ type, subject, status, createdAt, url }: MemberRequests["tickets"][number]) => ({ type, subject, status, createdAt, url: chatLink(url) })),
     suggestions: data.suggestions.filter(complete(["title", "status", "createdAt"]))
       .map(({ title, status, createdAt }: MemberRequests["suggestions"][number]) => ({ title, status, createdAt })),
+    ...(joining && { streamer: { open: streamer.open, joined: streamer.joined } }),
   };
 }
 
 /** The open positions, for people without a sign-in. */
-export function parseOpenPositions(body: unknown): MemberRequests["applications"] | null {
-  const list = (body as { applications?: unknown } | null)?.applications;
-  return parseRequests({ eventRequests: false, applications: list, tickets: [], suggestions: [] })?.applications ?? null;
+export function parseOpenPositions(body: unknown): OpenPositions | null {
+  const { applications, streamer } = (body ?? {}) as { applications?: unknown; streamer?: { open?: unknown } };
+  const requests = parseRequests({ eventRequests: false, applications, tickets: [], suggestions: [], streamer: { open: streamer?.open, joined: false } });
+  return requests && { positions: requests.applications, streamer: requests.streamer ? { open: requests.streamer.open } : null };
 }
 
 const STATUS: Record<string, string> = {

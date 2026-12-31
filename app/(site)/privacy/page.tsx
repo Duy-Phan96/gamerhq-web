@@ -13,7 +13,8 @@ export default async function PrivacyPage() {
   if (!operator) notFound();
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   const memberEdit = memberEditEnabled(process.env);
-  const guestApplications = memberEdit && (await getOpenPositions()) !== null;
+  const openPositions = memberEdit ? await getOpenPositions() : null;
+  const streamersJoin = Boolean(openPositions?.streamer);
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
@@ -51,6 +52,7 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
+            {streamersJoin && <li>Joining as a streamer: our bot stores the link to your channel and gives you the Streamer role, which others in our Discord can see.</li>}
             <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
           </ul>
 
@@ -67,10 +69,10 @@ export default async function PrivacyPage() {
         </>
       )}
 
-      {guestApplications && (
+      {openPositions && (
         <>
           <h2 id="applications">Applications without joining our Discord</h2>
-          <p>You can apply as a streamer or for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
+          <p>You can apply {streamersJoin ? "" : "as a streamer or "}for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
           <p>To stop mass submissions, our server remembers the IP address of an application for up to one hour, only in its working memory. The legal basis is our legitimate interest in a working form (Art. 6(1)(f) GDPR).</p>
           <p>We delete your application and your contact details no later than three months after our answer, or earlier if you ask us to. If you join the team or become one of our streamers, we keep what we need for working together.</p>
         </>

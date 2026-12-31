@@ -18,7 +18,7 @@ const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
   "full", "paused", "application", "host", "events_off",
   "game_exists", "closed", "not_ready", "wait", "gone",
-  "not_streamer", "missing", "link", "contact_missing",
+  "not_streamer", "missing", "link", "contact_missing", "invalid_link", "removed",
   "resting", "no_monster", "away", "hunt_off",
 ]);
 
@@ -27,6 +27,7 @@ const STATUS: Record<string, number> = {
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
   not_streamer: 403, missing: 400, link: 400, contact_missing: 400, gone: 404,
+  invalid_link: 400, removed: 409,
   resting: 409, no_monster: 409, away: 409, hunt_off: 409,
 };
 /** The HTTP status for a refusal of the bot. */
