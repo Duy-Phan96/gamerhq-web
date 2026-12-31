@@ -199,9 +199,18 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 /* Streamers: the big picture, next to it the three steps with a picture each */
 .site .studio { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px 48px; align-items: center; }
 .site .studio > .scene { border-radius: var(--corner-xl); }
-.site .studio ol { display: grid; gap: 24px; }
-.site .studio li { display: grid; grid-template-columns: 152px 1fr; gap: 20px; align-items: center; }
-.site .studio p { margin-top: 4px; }
+.site .studio p { margin-top: 12px; font-size: 18px; }
+.site .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 16px; margin-top: 24px; }
+.site .benefits li { padding: 16px 16px 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
+.site .benefits h3 { margin: 20px 8px 0; }
+.site .benefits p { margin: 6px 8px 0; }
+.site .streamers .benefits { grid-template-columns: repeat(4, 1fr); margin-top: 48px; }
+.site .streamers .benefits li { background: var(--surface); }
+.site .start { margin-top: 48px; }
+.site .starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 32px; margin-top: 20px; }
+.site .starts li { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; }
+.site .starts h3 { font-size: 17px; }
+.site .starts p { margin-top: 2px; font-size: 15px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
 .site .hero-text .free { margin-top: 16px; font-size: 16px; }
@@ -660,7 +669,10 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .legal a:not(.cta) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Smaller screens */
+@media (max-width: 1200px) { .site .streamers .benefits { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .site .streamers .benefits { grid-template-columns: 1fr; } }
 @media (max-width: 900px) {
+  .site .starts { grid-template-columns: 1fr; }
   .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
   .site .days .acts:empty { display: none; }
   .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio, .site .invite { grid-template-columns: 1fr; }
@@ -742,7 +754,6 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 
 /* On a phone the most chosen games are a list with a picture at the side. */
 @media (max-width: 600px) {
-  .site .studio li { grid-template-columns: 112px 1fr; gap: 16px; }
   .site .chosen { grid-template-columns: 1fr; gap: 8px; }
   .site .chosen a { display: grid; grid-template-columns: 72px 1fr; column-gap: 12px; align-content: center; padding: 10px; }
   .site .chosen .game-picture { grid-row: 1 / span 2; }
