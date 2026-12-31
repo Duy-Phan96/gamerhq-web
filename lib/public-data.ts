@@ -1,6 +1,5 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
-import type { GameCommunity } from "./game-pages.ts";
 import { plainLabel } from "./member-progress.ts";
 import { parseOpenPositions } from "./member-requests.ts";
 
@@ -14,13 +13,23 @@ export type PublicEvent = {
   recurring: boolean;
   official: boolean;
   streamer: boolean;
+  /** How long it takes. Missing while the bot is older. */
+  minutes?: number;
+  repeat?: EventRepeat;
 };
+/** Every week on these days, 0 is Monday, in the time zone of the event. `lastDate` is a day such as 2027-03-29. */
+export type EventRepeat = { weekdays: number[]; timezone: string; lastDate: string | null };
 export type LeaderboardEntry = { name: string; rank: string | null; level: number; totalXp: number };
-export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[] };
+export type Streamer = { name: string; link: string; platform: string; games: string; when: string; about: string; languages: string[]; events?: StreamerEvent[];
+  /** Their other channels, without `link`. */
+  channels?: StreamerChannel[]; nextStreams?: PlannedStream[] };
+export type StreamerChannel = { name: string; link: string };
+/** Entered by the streamer, not an event in our calendar. */
+export type PlannedStream = { title: string | null; startsAt: string };
 /** A public event this streamer hosts. Title and time find it in the calendar. */
 export type StreamerEvent = { title: string; startsAt: string };
 export type News = { id: string; title: string; text: string; publishedAt: string };
-export type Game = { name: string; tags: string[]; community?: GameCommunity };
+export type Game = { name: string; tags: string[]; /** Only for the order of the list, never shown. */ players?: number };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
@@ -38,6 +47,14 @@ export function parseLanguages(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((code) => typeof code === "string") : [];
 }
 
+/** Nothing when a part is not understood: one right date is better than a wrong series. */
+function parseRepeat(value: unknown): { repeat?: EventRepeat } {
+  const { weekdays, timezone, lastDate = null } = (value ?? {}) as Partial<EventRepeat>;
+  if (!Array.isArray(weekdays) || !weekdays.length || !weekdays.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)) return {};
+  if (typeof timezone !== "string" || (lastDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(lastDate))) return {};
+  return { repeat: { weekdays, timezone, lastDate } };
+}
+
 export function parseEvents(body: unknown): PublicEvent[] | null {
   const data = body as { available?: unknown; events?: unknown } | null;
   if (data?.available !== true || !Array.isArray(data.events)) return null;
@@ -53,22 +70,20 @@ export function parseEvents(body: unknown): PublicEvent[] | null {
       recurring: item.recurring === true,
       official: item.official === true,
       streamer: item.streamer === true,
+      ...(Number.isInteger(item.minutes) && item.minutes > 0 ? { minutes: item.minutes } : {}),
+      ...parseRepeat(item.repeat),
     }];
   });
 }
 
 const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
 
-function parseGroups(value: unknown): { name: string; players: number }[] {
-  return Array.isArray(value) ? value.filter((item) => typeof item?.name === "string" && isCount(item.players)) : [];
-}
-
 export function parseGames(body: unknown): Game[] | null {
   const data = body as { games?: unknown } | null;
   if (!Array.isArray(data?.games)) return null;
   const games = data.games.flatMap((item) => typeof item?.name === "string"
     ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [],
-        ...(isCount(item.players) ? { community: { players: item.players, platforms: parseGroups(item.platforms), alsoPlay: parseGroups(item.alsoPlay) } } : {}) }]
+        ...(isCount(item.players) ? { players: item.players } : {}) }]
     : []);
   return games.length ? games : null;
 }
@@ -84,17 +99,34 @@ export function parseLeaderboard(body: unknown): LeaderboardEntry[] | null {
 
 const PLATFORMS = { "twitch.tv": "Twitch", "youtube.com": "YouTube", "youtu.be": "YouTube", "kick.com": "Kick", "tiktok.com": "TikTok" };
 
+const NETWORKS = { ...PLATFORMS, "instagram.com": "Instagram", "x.com": "X", "twitter.com": "X", "facebook.com": "Facebook", "fb.gg": "Facebook",
+  "threads.net": "Threads", "threads.com": "Threads", "bsky.app": "Bluesky", "snapchat.com": "Snapchat", "reddit.com": "Reddit", "discord.gg": "Discord", "discord.com": "Discord" };
+
 /** The stream platform of a safe https link, or null for any other address. */
-export function streamPlatform(link: unknown): string | null {
+export const streamPlatform = (link: unknown) => platformOf(link, PLATFORMS);
+
+function platformOf(link: unknown, known: Record<string, string>): string | null {
   if (typeof link !== "string" || !URL.canParse(link)) return null;
   const { protocol, hostname, username, password, port } = new URL(link);
   if (protocol !== "https:" || username || password || port) return null;
-  return Object.entries(PLATFORMS).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
+  return Object.entries(known).find(([host]) => hostname === host || hostname.endsWith(`.${host}`))?.[1] ?? null;
 }
 
 function parseStreamerEvents(events: unknown[]): StreamerEvent[] {
   return (events as Partial<StreamerEvent>[]).flatMap((item) =>
     typeof item?.title === "string" && typeof item.startsAt === "string" ? [{ title: item.title, startsAt: item.startsAt }] : []);
+}
+
+function parseChannels(links: unknown[], main: string): StreamerChannel[] {
+  return (links as { url?: unknown }[]).flatMap((item) => {
+    const name = platformOf(item?.url, NETWORKS);
+    return name && item.url !== main ? [{ name, link: item.url as string }] : [];
+  });
+}
+
+function parsePlanned(streams: unknown[]): PlannedStream[] {
+  return (streams as Partial<PlannedStream>[]).flatMap((item) => typeof item?.startsAt === "string" && !Number.isNaN(Date.parse(item.startsAt))
+    ? [{ title: typeof item.title === "string" ? item.title : null, startsAt: item.startsAt }] : []);
 }
 
 export function parseStreamers(body: unknown): Streamer[] | null {
@@ -104,7 +136,9 @@ export function parseStreamers(body: unknown): Streamer[] | null {
     const platform = streamPlatform(item?.link);
     if (!platform || [item.name, item.games, item.when, item.about].some((value) => typeof value !== "string")) return [];
     return [{ name: item.name, link: item.link, platform, games: item.games, when: item.when, about: item.about, languages: parseLanguages(item.languages),
-      ...(Array.isArray(item.events) ? { events: parseStreamerEvents(item.events) } : {}) }];
+      ...(Array.isArray(item.events) ? { events: parseStreamerEvents(item.events) } : {}),
+      ...(Array.isArray(item.links) ? { channels: parseChannels(item.links, item.link) } : {}),
+      ...(Array.isArray(item.nextStreams) ? { nextStreams: parsePlanned(item.nextStreams) } : {}) }];
   });
 }
 

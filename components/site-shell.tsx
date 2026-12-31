@@ -7,14 +7,15 @@ import { readOperator } from "../lib/legal";
 import { getNews } from "../lib/public-data";
 import { memberLoginEnabled } from "../lib/public-site";
 import { parseTheme, THEME_COOKIE } from "../lib/theme";
+import { GameNotices } from "./game-notices";
 import { Logo } from "./logo";
 import { NightMode } from "./night-mode";
+import { SocialLinks } from "./social-links";
 import { SiteMenu } from "./site-menu";
 
 const links = [
   ["Events", "/calendar"],
   ["Games", "/games"],
-  ["Leaderboard", "/leaderboard"],
   ["Streamers", "/streamers"],
   ["Vote", "/vote"],
 ] as const;
@@ -43,12 +44,16 @@ export async function SiteShell({ children }: { children: ReactNode }) {
       <footer className="foot">
         <p><strong>GamerHQ</strong> Find games. Find mates. Play together.</p>
         <p>GamerHQ is a community on Discord and is not affiliated with Discord Inc. Game names and covers belong to their publishers, who do not endorse GamerHQ.</p>
+        <SocialLinks label="Follow us" />
+        <GameNotices />
         <p className="legal-links">
           <Link href="/#play">How it works</Link>
+          <Link href="/streamers/apply">Join as a streamer</Link>
           <Link href="/#ranks">Ranks</Link>
           <Link href="/#faq">FAQ</Link>
           <Suspense fallback={null}><NewsLink /></Suspense>
           <Link href="/achievements" prefetch={false}>Achievements</Link>
+          <Link href="/vision" prefetch={false}>Our vision</Link>
           <Link href="/team" prefetch={false}>Join the team</Link>
           <Link href="/vote" prefetch={false}>Vote for GamerHQ</Link>
           {readOperator(process.env) && (

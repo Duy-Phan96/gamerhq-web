@@ -16,14 +16,13 @@ export const GROUPS: readonly { title: string; text: string; topics: readonly To
     ],
   },
   {
-    title: "Your member card", text: "What other members can do with your card in Discord.", topics: [
-      { key: "say-hi", label: "Say Hi", hint: "Members can greet you once a day. You get their name and a link to their profile. On until you switch it off." },
-      { key: "let-follow", label: "Let members follow me", hint: "They get a message when you join a public event. Off until you switch it on. Switching it off removes all followers." },
+    title: "Your streamer card", text: "Off until you switch it on.", topics: [
+      { key: "let-follow", label: "Let members follow me", hint: "They get a message when you join or host a public event. Switching it off removes all followers." },
     ],
   },
 ];
 
-/** The bot lists only what is on at the server. Null while it does not offer the switches at all. */
+/** The bot lists only what is on at the server, and `let-follow` only for streamers. Null while it does not offer the switches at all. */
 export function parseMessages(body: unknown): MessageSwitch[] | null {
   const found = (body as { messages?: unknown } | null)?.messages;
   if (!Array.isArray(found)) return null;

@@ -29,7 +29,6 @@ const APP_PATHS = new Map([
   ["/api/app/v1/me", ["GET", "HEAD"]],
   ["/api/app/v1/me/profile", ["GET", "HEAD", "PUT"]],
   ["/api/app/v1/me/achievements", ["GET", "HEAD"]],
-  ["/api/app/v1/me/legends", ["GET", "HEAD"]],
   ["/api/app/v1/me/events", ["GET", "HEAD", "PUT"]],
   ["/api/app/v1/me/members", ["GET", "HEAD"]],
   ["/api/app/v1/events", ["GET", "HEAD"]],
@@ -51,7 +50,7 @@ export function memberEditEnabled(environment: Record<string, string | undefined
 }
 
 const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages"].map((section) => `/api/me/${section}`));
-const EDIT_PAGES = new Set(["/me/profile", "/me/notifications", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/streamer"]);
+const EDIT_PAGES = new Set(["/me/profile", "/me/notifications", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/recap", "/me/streamer"]);
 const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
 

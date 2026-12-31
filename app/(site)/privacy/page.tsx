@@ -28,6 +28,7 @@ export default async function PrivacyPage() {
       <h2>When you open this website</h2>
       <p>Your browser sends your IP address and technical details such as the page you want. Our server needs them to answer. We keep no access log. If something fails, a short technical error message can be stored until newer messages overwrite it. The legal basis is our legitimate interest in running a secure website (Art. 6(1)(f) GDPR).</p>
       <p>The website runs on a server of {operator.hosting}, which processes this data on our behalf (Art. 28 GDPR).</p>
+      <p id="event-box">Some streamers show a box with our next events on their own website. When you open such a page, your browser loads the box from our server and sends it the same data. We use it only to deliver the box and do not store which website you were on. The box sets no cookies and does not recognise you. The legal basis is our legitimate interest in making our events known (Art. 6(1)(f) GDPR).</p>
 
       <h2>Cookies</h2>
       {memberLogin
@@ -53,7 +54,7 @@ export default async function PrivacyPage() {
           </ul>
 
           <h2>Member cards</h2>
-          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members, here and in our app, the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
+          <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members here the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
         </>
       )}
 
@@ -67,13 +68,12 @@ export default async function PrivacyPage() {
       )}
 
       <h2>Leaderboard and streamer cards</h2>
-      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. The leaderboard then shows their server name, rank, level and XP. A streamer card shows their server name, stream link, games, languages, usual times and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
+      <p>Members of our Discord server appear on the public pages only after they switched it on themselves. We have taken the leaderboard off the website for now. We keep the choice of members who switched it on, but nobody sees an entry. A streamer card shows their server name, stream link, links to their other channels, games, languages, usual times, planned streams and their own text. Each streamer card also has its own page that can be shared. It can show the streamer&apos;s next public events. Apps where someone shared the link may keep its preview for some time. The legal basis is their consent (Art. 6(1)(a) GDPR).</p>
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
-      <h2 id="say-hi-follow">Say Hi and Follow on member cards in Discord</h2>
-      <p>With Say Hi, members can greet you once a day. Our bot then sends you a private message with their name and a link to their profile. To limit this, the bot notes who greeted whom that day. The next Say Hi on a later day replaces that list. If you do not want these messages, press Say Hi on your own card and turn them off. The bot remembers that choice.</p>
-      <p>Others can follow you only if you allow it. Your followers then get a private message when you join a public event, never for a private one. The bot stores who follows whom and which of your events it has already announced. You see how many members follow you, but not who. You can turn this off at any time, which removes all your followers. A follow also ends when one of you leaves the server.</p>
-      <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for Say Hi is our legitimate interest in helping members get in touch (Art. 6(1)(f) GDPR). For being followed it is your consent (Art. 6(1)(a) GDPR), and for following someone it is providing the feature you use (Art. 6(1)(b) GDPR).</p>
+      <h2 id="say-hi-follow">Follow on streamer cards in Discord</h2>
+      <p>Members can follow a streamer only if the streamer allows it. Followers then get a private message when the streamer joins or hosts a public event, never for a private one. The bot stores who follows whom and since when, and which of the streamer&apos;s events it has already announced. Streamers see how many members follow them, but not who. They can turn this off at any time, which removes all their followers. A follow also ends when the member or the streamer leaves the server.</p>
+      <p>Only our bot stores this data, and Discord delivers the messages. The legal basis for being followed is the streamer&apos;s consent (Art. 6(1)(a) GDPR). For following someone it is providing the feature you use (Art. 6(1)(b) GDPR).</p>
 
       <h2 id="bot-messages">Private messages from our bot</h2>
       <p>On the Notifications page in My GamerHQ you choose what our bot writes to you about in Discord: new events, giveaways, gaming news and gaming deals. Messages about deals are advertising and can contain partner links that earn us a commission. You get messages on a topic only after you switch it on.</p>

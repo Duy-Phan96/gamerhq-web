@@ -1,26 +1,33 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { AchievementArt, AchievementDrawing } from "../../components/achievement-art";
+import { Suspense } from "react";
+import { AchievementArt } from "../../components/achievement-art";
 import { ChosenGames, Totals } from "../../components/community-numbers";
 import { Houses } from "../../components/houses";
-import { GamePicture } from "../../components/game-picture";
+import { Icon } from "../../components/icon";
 import { NewsList } from "../../components/news-list";
 import { NextEvents } from "../../components/next-events";
 import { RankLadder } from "../../components/rank-ladder";
-import { VoteBand } from "../../components/vote-band";
+import { Scene } from "../../components/scene";
+import { SocialLinks } from "../../components/social-links";
 import { XpWays } from "../../components/xp-ways";
 import { busyFacts, getPulse } from "../../lib/community-pulse";
-import { gameHref } from "../../lib/game-pages";
 import { publicEntry } from "../../lib/member-achievements";
 import { getOnline } from "../../lib/discord-online";
+import { onePerTitle } from "../../lib/event-days";
 import { withPages } from "../../lib/event-pages";
-import { getEvents, getGames, getNews } from "../../lib/public-data";
-import { dailies, faq, games, showcase, siteData } from "../../lib/site-content";
+import { getEvents, getGames, getNews, getStreamers } from "../../lib/public-data";
+import { dailies, faq, showcase, siteData } from "../../lib/site-content";
 
 export const metadata = {
   title: { absolute: "GamerHQ · Find people to play with on Discord" },
   alternates: { canonical: "/" },
 };
+
+/** Only while there are cards to see. Loads on its own, so the page does not wait for the bot because of a link. */
+async function MeetStreamers() {
+  return (await getStreamers())?.length ? <Link className="more" href="/streamers">Meet our streamers</Link> : null;
+}
 
 export default async function HomePage() {
   await connection();
@@ -28,7 +35,6 @@ export default async function HomePage() {
   const [library, events, news, online, pulse] = await Promise.all([getGames(), getEvents(), getNews(), getOnline(), getPulse()]);
   const lively = pulse !== null && busyFacts(pulse).length > 0;
   const hasNews = news !== null && news.length > 0;
-  const wall = games.flatMap((name) => library.find((game) => game.name === name) ?? []); // only games a click can lead to
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteData) }} />
@@ -36,80 +42,96 @@ export default async function HomePage() {
         <Houses online={online} />
         <div className="hero-text">
           <h1><span>Find games. </span><span>Find mates. </span><span>Play together.</span></h1>
-          <p>
-            GamerHQ is a gaming community on Discord. Pick what you play, meet people
-            who play it too, and join them in voice or at the next event.
-          </p>
+          <p>A friendly home for gamers on Discord. Come for the games, stay for the people.</p>
           {online && <p className="online"><i aria-hidden="true" />{online} online on our Discord right now</p>}
           <div className="buttons">
             <a className="cta" href="/join">Join us on Discord</a>
-            <a className="ghost" href="#play">See how it works</a>
+            <Link className="ghost" href="/streamers/apply">Join as a streamer</Link>
           </div>
+          <p className="free">Free to join. All you need is a Discord account.</p>
+          <nav className="jump" aria-label="On this page">
+            <a href="#play"><Icon name="voice" />How it works</a>
+            <a href="#streamers"><Icon name="live" />Streamers</a>
+            <a href="#games"><Icon name="games" />Games</a>
+            <a href="#ranks"><Icon name="progress" />Ranks</a>
+            <Link href="/calendar"><Icon name="events" />Events</Link>
+          </nav>
         </div>
-        <NextEvents events={withPages(events ?? []).slice(0, 3)} now={now} />
+        <NextEvents events={onePerTitle(withPages(events ?? [])).slice(0, 3)} now={now} />
       </section>
-
-      {pulse && pulse.games.length > 0 && <ChosenGames games={pulse.games} library={library} />}
 
       <section className="band play" id="play">
         <div className="lead">
-          <h2>Play tonight or plan ahead</h2>
-          <p>Three ways to stop playing alone.</p>
+          <h2>Good games need good company</h2>
+          <p>Jump in tonight or save a spot for later.</p>
         </div>
         <div className="ways">
           <article>
-            <AchievementDrawing name="First Game" />
-            <h3>Find people for your game</h3>
-            <p>Pick your game to see its page. In our Discord you ping its players in #gaming-chat and start right away.</p>
+            <Scene name="find-people" />
+            <h3>Find your people</h3>
+            <p>Tell us what you play and meet others who love it too. Your next favorite teammate might be one message away.</p>
             <Link className="cta small" href="/games">Find your game</Link>
           </article>
           <article>
-            <AchievementDrawing name="Voice Regular" />
-            <h3>Open your own voice room</h3>
-            <p>Click Create Voice in our Discord and a room opens just for you and your friends. It disappears when everyone leaves.</p>
-            <a className="cta small" href="/join" target="_blank" rel="noopener">Open Discord</a>
+            <Scene name="voice-room" />
+            <h3>Get a room for your crew</h3>
+            <p>Your own voice room, ready when you are. Bring your friends, get comfy and stay for “one last round”.</p>
+            <a className="cta small" href="/join" target="_blank" rel="noopener">Hop into voice</a>
           </article>
           <article>
-            <AchievementDrawing name="Event Regular" />
-            <h3>Join an event</h3>
-            <p>Our team runs events across many games. Press Join and the bot reminds you before it starts.</p>
-            <Link className="cta small" href="/calendar">See all events</Link>
+            <Scene name="game-night" />
+            <h3>Come to game night</h3>
+            <p>Easy evenings, new faces and maybe your next favorite game. Save your spot and we’ll remind you when it’s time.</p>
+            <Link className="cta small" href="/calendar">See what’s coming up</Link>
           </article>
         </div>
       </section>
 
-      {(hasNews || lively) && (
-        <section className="band now-on" id="news">
-          <h2>What is going on at GamerHQ</h2>
-          <div className="now-grid">
-            {hasNews && (
-              <section>
-                <h3>News</h3>
-                <NewsList news={news} most={3} />
-                <Link className="more" href="/news">All news</Link>
-              </section>
-            )}
-            {pulse && <Totals pulse={pulse} />}
-          </div>
-        </section>
-      )}
+      <section className="band streamers" id="streamers">
+        <div className="lead">
+          <h2>Stream with us, not alone</h2>
+          <p>Get your own slot, bring your games and play with the community.</p>
+        </div>
+        <div className="studio">
+          <Scene name="streaming" />
+          <ol>
+            <li><Scene name="streamer-apply" /><div><h3>Tell us about you</h3><p>A short form is enough. Every streamer is welcome.</p></div></li>
+            <li><Scene name="streamer-card" /><div><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></div></li>
+            <li><Scene name="streamer-slot" /><div><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></div></li>
+          </ol>
+        </div>
+        <div className="onward">
+          <Link className="cta" href="/streamers/apply">Join as a streamer</Link>
+          <Suspense fallback={null}><MeetStreamers /></Suspense>
+        </div>
+      </section>
 
-      <VoteBand title="Vote for GamerHQ" text="Players look for new communities on Discord server lists. Every vote moves us up, so more people find us." />
+      <section className="band most" id="games">
+        {pulse && pulse.games.length > 0 && <ChosenGames games={pulse.games} library={library} />}
+        <div className="count">
+          <div>
+            <h2>{library.length} games and counting</h2>
+            <p>Pick your favorites and make this place yours. Something missing? Tell us.</p>
+          </div>
+          <Link className="cta" href="/games">Browse all games</Link>
+        </div>
+      </section>
 
       <section className="band ranks" id="ranks">
         <div className="lead">
-          <h2>Climb from Bronze to Legend</h2>
-          <p>Being active earns XP. XP raises your level, and your level sets your rank.</p>
+          <h2>From Bronze to Legend</h2>
+          <p>Play, chat, hang out. You level up along the way.</p>
         </div>
-        <h3>How you earn XP</h3>
-        <XpWays />
-        <div className="today-tasks">
-          <h3>Four Dailies, new every midnight</h3>
-          <ul>{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
-        </div>
-        <h3 className="ladder-title">The ranks</h3>
         <p>Choose a rank to see its steps and what you get.</p>
-        <RankLadder />
+        <RankLadder folded />
+        <details className="fold">
+          <summary>How you earn XP</summary>
+          <XpWays />
+          <div className="today-tasks">
+            <h3>Four Dailies, new every midnight</h3>
+            <ul>{dailies.map((task) => <li key={task}>{task}</li>)}</ul>
+          </div>
+        </details>
         <div className="trophies">
           <h3>Achievements to collect on the way</h3>
           <ul>{showcase.map(({ name }) => <li key={name}><Link href={publicEntry(name)} prefetch={false}><AchievementArt name={name} />{name}</Link></li>)}</ul>
@@ -117,30 +139,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="band games" id="games">
-        <div className="lead">
-          <h2>{library.length} games in the library</h2>
-          <p>Pick yours and only see the channels you care about. Missing one? Suggest it.</p>
-        </div>
-        <ul className="wall">{wall.map(({ name, tags }) => <li key={name}><Link href={gameHref(name, library)}><GamePicture name={name} tags={tags} />{name}</Link></li>)}</ul>
-        <Link className="cta after" href="/games">Browse all games</Link>
-      </section>
-
-      <section className="band streamers" id="streamers">
-        <div className="lead">
-          <h2>Streamers play with the community</h2>
-          <p>
-            Partner streamers get a recurring slot to play and talk with everyone here.
-            Every slot is in the streamer schedule, and anyone can join in.
-          </p>
-          <Link className="more" href="/streamers">Meet our streamers</Link>
-        </div>
-        <ol className="path">
-          <li><h3>Apply</h3><p><Link className="textlink" href="/streamers/apply">Send your application</Link>. Every streamer is welcome.</p></li>
-          <li><h3>Set up your card</h3><p>Show your Twitch, YouTube, Kick or TikTok, your games and your usual times.</p></li>
-          <li><h3>Get your slot</h3><p>Request a day and time. The team creates the event and you run it.</p></li>
-        </ol>
-      </section>
+      {(hasNews || lively) && (
+        <section className="band now-on" id="news">
+          <h2>What’s new at GamerHQ</h2>
+          {hasNews && (
+            <>
+              <NewsList news={news} most={3} />
+              <Link className="more" href="/news">All news</Link>
+            </>
+          )}
+          {pulse && <Totals pulse={pulse} />}
+        </section>
+      )}
 
       <section className="band questions" id="faq">
         <h2>Good to know</h2>
@@ -157,6 +167,7 @@ export default async function HomePage() {
       <section className="last">
         <h2>The lights are on. Come in.</h2>
         <a className="cta" href="/join">Join us on Discord</a>
+        <SocialLinks label="Or follow us" />
       </section>
     </>
   );

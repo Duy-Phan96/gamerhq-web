@@ -12,7 +12,7 @@ const LONG = "Looking for relaxed people who like co-op games in the evening and
 
 const events = Array.from({ length: 6 }, (_, i) => ({
   title: i % 2 ? "Friday Night Rocket League Championship Qualifier" : "Monday Chill Lounge",
-  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
+  game: games[i].name, startsAt: at(20 + i * 30), players: i * 5, capacity: 25, recurring: i % 2 === 0, official: i < 2, streamer: i === 3, minutes: 120, repeat: i % 2 === 0 ? { weekdays: [0], timezone: "Europe/Berlin", lastDate: null } : null, languages: [["en"], ["en", "de"], [], ["vi"]][i % 4],
 }));
 const cards = NAMES.map((name, i) => ({
   id: String(i + 1), name, rank: "Gold III", games: games.slice(i, i + 6).map((game) => game.name), platforms: ["PC", "PlayStation 5"],
@@ -32,10 +32,8 @@ achievements.push(...pictures.map((name, i) => ({
 })));
 
 const ANSWERS = {
-  games: { games: library.map((game, i) => i > 3 ? game : {
-    ...game, players: 40 - i * 12, platforms: [{ name: "PC", players: 20 }, { name: "Xbox", players: 2 }],
-    alsoPlay: library.slice(0, 6).filter(({ name }) => name !== game.name).map(({ name }, n) => ({ name, players: 9 - n })),
-  }) },
+  // Numbers for the order of the list. No page may show them.
+  games: { games: library.map((game, i) => i > 3 ? game : { ...game, players: 9040 - i * 12 }) },
   events: { available: true, events },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
   news: { news: Array.from({ length: 4 }, (_, i) => ({
@@ -52,7 +50,7 @@ const ANSWERS = {
     ],
     achievements: pictures.slice(0, 14).map((name, i) => ({ name, description: "Finish ten events with the community.", category: ["Voice", "Events", "Community", "Appreciation"][i % 4], xp: i % 4 === 3 ? 0 : 50 + i * 10, percent: i * 6.3 })),
   },
-  streamers: { streamers: NAMES.map((name, i) => ({ name, link: `https://www.twitch.tv/example${i}`, events: i ? [] : events.slice(3, 4).map(({ title, startsAt }) => ({ title, startsAt })), games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
+  streamers: { streamers: NAMES.map((name, i) => ({ name, link: `https://www.twitch.tv/example${i}`, events: i ? [] : events.slice(3, 4).map(({ title, startsAt }) => ({ title, startsAt })), links: ["https://www.twitch.tv/example" + i, ...(i ? [] : ["https://www.youtube.com/@example", "https://www.instagram.com/example", "https://www.tiktok.com/@example", "https://discord.gg/example"])].map((url) => ({ url })), nextStreams: i ? [] : [{ startsAt: at(26), endsAt: null, title: "Valheim with the community" }, { startsAt: at(74), endsAt: at(77), title: null }], games: "Rust, Valheim, Minecraft", when: "Friday and Saturday, 8 PM Berlin", about: LONG, languages: ["de", "en"] })) },
   me: {
     member: true, level: 13, totalXp: 2970, levelXp: 120, levelXpNeeded: 400, rank: { name: "Gold III" }, nextRank: { name: "Gold II", level: 15 },
     sources: [{ label: "🎙️ Voice", xp: 1800 }, { label: "💬 Messages", xp: 1170 }], achievements: [{ name: "First steps", times: 1 }],
@@ -73,11 +71,11 @@ const ANSWERS = {
     sessions: events.map((event, i) => ({
       ...event, event: `e${i}`, start: Math.floor(Date.parse(event.startsAt) / 1000), description: LONG, public: true, paused: i === 4,
       host: i === 5, member: i < 2, joined: i < 2, needsApplication: i === 3,
-      hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
+      url: i % 2 ? null : "https://discord.com/channels/1/2/3", hosts: NAMES.slice(0, 1 + i % 3), playerNames: NAMES.slice(0, i),
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
-  "me/messages": { messages: ["new-events", "giveaways", "gaming-news", "gaming-deals", "say-hi", "let-follow"].map((key) => ({ key, on: key === "say-hi" })) },
+  "me/messages": { messages: ["new-events", "giveaways", "gaming-news", "gaming-deals", "let-follow"].map((key) => ({ key, on: false })) },
   "me/requests": {
     eventRequests: true, applications: [
       { position: "MODERATOR_APPLICATION", label: "Moderator", question: "How would you help or resolve a conflict?" },
@@ -171,6 +169,8 @@ export async function startBot() {
     // The real bot needs a moment for signed-in members, and not every answer takes as long.
     if (section.startsWith("me")) await new Promise((resolve) => setTimeout(resolve, SLOW[section] ?? 100));
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
+    const month = /^me\/month\?month=(\d{4}-\d{2})$/.exec(section)?.[1];
+    if (month) answer = { month, voiceMinutes: 1240, events: 3, xp: 4200 };
     if (request.method === "PUT") {
       let text = "";
       for await (const part of request) text += part;

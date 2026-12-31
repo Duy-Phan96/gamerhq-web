@@ -10,7 +10,7 @@ export default function VoteForServerPage() {
   return (
     <section className="page">
       <h1>Vote for GamerHQ</h1>
-      <p>Players look for new communities on Discord server lists. Every vote moves GamerHQ up, so more people find us and you find more mates to play with.</p>
+      <p>Like it here? Your vote helps the next player find their way in. Every vote moves GamerHQ up on the Discord server lists.</p>
       <ul className="lists">
         {voteLinks.map(({ site, label, url }) => (
           <li key={url}>

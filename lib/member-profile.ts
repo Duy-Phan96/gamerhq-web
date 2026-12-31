@@ -2,6 +2,7 @@
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
+import { parseMonth, type MonthNumbers } from "./member-month.ts";
 import { parseLegends, type Legends } from "./member-legends.ts";
 import { parseMessages, type MessageSwitch } from "./member-messages.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
@@ -133,6 +134,12 @@ export async function getDailies(accessToken: string, settings = settingsOf(), f
 export async function getXpHistory(page: number, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<XpHistory | null> {
   const answer = await ask(`xp-history?page=${page}`, accessToken, {}, 8_000, settings, fetchImpl);
   return answer.ok ? parseHistory(answer.body) : null;
+}
+
+/** Null while the bot is older or does not answer. The recap then shows only what the achievements tell. */
+export async function getMonth(month: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<MonthNumbers | null> {
+  const answer = await ask(`month?month=${month}`, accessToken, {}, 8_000, settings, fetchImpl);
+  return answer.ok ? parseMonth(answer.body, month) : null;
 }
 
 export async function getLegends(
