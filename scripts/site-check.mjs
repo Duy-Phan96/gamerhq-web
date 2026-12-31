@@ -422,7 +422,11 @@ async function checkRecap(context, origin) {
     await page.getByRole("button", { name: "Share as picture" }).click();
     const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save picture" }).click()]);
     if (!/^gamerhq-\d{4}-\d{2}\.png$/.test(download.suggestedFilename())) report("month picture", `is saved as ${download.suggestedFilename()}`);
-    if (shots) await download.saveAs(`${shots}/recap.png`);
+    if (shots) {
+      await download.saveAs(`${shots}/recap.png`);
+      await page.keyboard.press("Escape");
+      await page.screenshot({ path: `${shots}/recap-page.png`, fullPage: true });
+    }
   } catch (error) {
     report("month picture", error.message.split("\n")[0]);
   }
