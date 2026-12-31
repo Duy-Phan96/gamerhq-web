@@ -79,13 +79,15 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/members/{id}` | One card as in `/public/v1/me/members/{id}`. `since` is always the first day of the month of joining, in UTC: the privacy page names only the month. `404 gone` if the member hid the card or left |
 | `GET /api/app/v1/me/looking` | The member's own player search: `{"games", "hours", "now", "card", "inDiscord"}`, see below |
 | `PUT /api/app/v1/me/looking` | `{"game", "hours", "informed"}` starts a search, `{"game": null, "hours": null}` ends it. Answers the new state as with `GET` |
-| `PUT /api/app/v1/me/looking-alerts` | `{"token", "on", "language"}` turns messages about player searches on or off for one phone; answers `{"saved": true}`. This server passes the token on and stores nothing |
+| `PUT /api/app/v1/me/looking-alerts` | `{"token", "on", "language", "platform"}` turns messages about player searches on or off for one phone; answers `{"saved": true}`. This server passes the token on and stores nothing |
 | `GET /api/app/v1/me/events` | The bot's `/public/v1/me/events` with `joined` and `needsApplication` for this member, without `hosts` and `playerNames`: the privacy page does not cover these names in the app yet |
 | `PUT /api/app/v1/me/events` | `{"event", "start", "action"}` with `join`, `leave` or `leave-event`; answers `{"saved": true, "pending": true}`. `pending` means that Discord follows within seconds: show it as done |
 | `GET /api/app/v1/me/hunt` | The bot's `/public/v1/me/hunt`: the monster of `#monster-hunt`, `nextAt`, `readyAt`, `awayUntil` and `url`. All times are Unix seconds |
 | `PUT /api/app/v1/me/hunt` | Always `{}`: hits once and answers `{"hunt", "damage", "xp", "defeated"}`. After a lost answer send it again: a hit that already counted answers `409 resting` |
 
-All three player search routes answer `404 not_found` until the bot can send messages (`"alerts": true` in `/public/v1/me/members`).
+`/me/looking` answers `404 not_found` until the bot can send messages (`"alerts": true` in `/public/v1/me/members`). `/me/looking-alerts` does so
+only with an older bot; without a key for Google the bot answers `409 not_offered` to `"on": true`, and `"on": false` still removes the phone.
+`platform` is `android`.
 `games` are the member's own games as `{"id", "name", "discord"}`. `discord` is true when a search for that game also appears in its
 Discord channel, and `inDiscord` when that is so for at least one of them. `card` is `shown`, `hidden` or `missing`; only `shown` can start a search.
 `informed: true` means that the member has read who sees the search. Without it nobody gets a message and nothing appears in Discord.

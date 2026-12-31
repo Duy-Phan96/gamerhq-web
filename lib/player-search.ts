@@ -6,7 +6,7 @@ const LANGUAGES = ["en", "de", "fr", "es", "pt", "it", "pl", "tr", "vi"];
 const NOTHING = { game: null, hours: null };
 
 /** The search that the member runs right now. */
-export const ownSearch = (list: CardList) => list.cards.find((card) => card.id === list.own)?.now ?? null;
+export const ownSearch = (list: CardList) => list.looking ?? list.cards.find((card) => card.id === list.own)?.now ?? null;
 
 /** What a member has to read before a search in this game starts. */
 export function audienceOf({ alerts }: Pick<CardList, "alerts">, { name, discord }: OwnGame): string[] {
@@ -14,7 +14,7 @@ export function audienceOf({ alerts }: Pick<CardList, "alerts">, { name, discord
     "Signed-in members see your name, the game and the end time.",
     discord && `They also appear in the ${name} channel in our Discord, and members who picked the game can get a ping there.`,
     alerts && "Members who asked for it can get a message on their phone. It names the game, not you.",
-  ].filter((line) => line !== false);
+  ].filter((line) => typeof line === "string");
 }
 
 /** The bot tells others only what the member was told before, and older bots refuse unknown fields. */
@@ -43,9 +43,9 @@ export function searchChange(list: CardList, body: Record<string, unknown> | nul
 
 /** One phone that wants messages or no longer wants them, as the bot expects it, or null. */
 export function alertsChange(body: Record<string, unknown> | null): string | null {
-  const { token, on, language } = body ?? {};
+  const { token, on, language, platform } = body ?? {};
   // The delivery service decides what an address looks like, so only its size and characters are checked here.
   if (typeof token !== "string" || !/^[\x21-\x7e]{1,2000}$/.test(token)) return null;
-  if (typeof on !== "boolean" || typeof language !== "string") return null;
-  return JSON.stringify({ token, on, language: LANGUAGES.includes(language) ? language : "en" });
+  if (typeof on !== "boolean" || typeof language !== "string" || typeof platform !== "string") return null;
+  return JSON.stringify({ token, on, language: LANGUAGES.includes(language) ? language : "en", platform });
 }
