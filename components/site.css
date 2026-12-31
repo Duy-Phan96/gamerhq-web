@@ -205,7 +205,23 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .ways p { margin: 4px 0 20px; }
 .site .ways .cta { margin-top: auto; }
 .site .hero-text .free { margin-top: 16px; font-size: 16px; }
-.site .play + .most { padding-top: 0; }
+.site .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.site .jump a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px 6px 12px; color: #d6e3ff; font-size: 15px; font-weight: 600; border: 1px solid #6f83ad; border-radius: var(--corner-s); }
+.site .jump a:hover { background: rgb(214 227 255 / .1); }
+.site .jump .icon { width: 20px; height: 20px; }
+@media (pointer: coarse) { .site .jump a { min-height: 48px; } }
+/* Our channels */
+.site .socials { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.site .socials ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.site .socials a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; font-size: 15px; font-weight: 600; border: 1px solid currentColor; border-radius: var(--corner-s); }
+.site .socials a:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+@media (pointer: coarse) { .site .socials a { min-height: 48px; } }
+.site .foot .socials a { color: var(--on-surface); border-color: var(--outline); }
+.site .last :is(.socials, .socials ul) { justify-content: center; }
+.site .last .socials { margin-top: 32px; }
+/* Invites streamers above our streamers */
+.site .invite { display: grid; grid-template-columns: 320px 1fr; gap: 24px 32px; align-items: center; margin-top: 28px; padding: 24px; background: var(--surface-container-low); border-radius: var(--corner-xl); }
+.site .invite .cta { margin-top: 20px; }
 .site .count { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
 .site .chosen + .count { margin-top: 48px; }
 .site .onward { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
@@ -217,7 +233,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .fold .xp-ways li { background: var(--surface-container-low); }
 .site .now-on .fresh { max-width: 900px; margin-top: 12px; }
 .site .now-on .totals { margin-top: 40px; }
-.site .now-on, .site .ranks { background: var(--surface-container-low); }
+.site .streamers, .site .ranks { background: var(--surface-container-low); }
 /* Ranks: what earns XP, the stairs, and the details of the chosen rank */
 .site .ranks h3 { font-size: 22px; }
 .site .xp-ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
@@ -620,7 +636,7 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (max-width: 900px) {
   .site .days ul .acts { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
   .site .days .acts:empty { display: none; }
-  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio { grid-template-columns: 1fr; }
+  .site .hero-band, .site .questions, .site .ways, .site .editing, .site .path, .site .studio, .site .invite { grid-template-columns: 1fr; }
   .site .hero-band { gap: 40px; padding-bottom: 150px; }
   .site .chosen { grid-template-columns: repeat(3, 1fr); }
   .site .totals ul { grid-template-columns: 1fr; }
