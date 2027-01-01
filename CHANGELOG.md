@@ -22,6 +22,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
   Both parts stay hidden until the bot offers them. The privacy page and `/delete-data` cover them.
 - The app learns how often a member can hit the monster per hour, and an event idea beyond the limit of a rank gets a clear answer.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
+- The page for an unknown address inside the website shows the header only once.
 - Nine kinds of games have a page for people who look for company but have no game in mind yet, such as `/games/kind/co-op`: games for
   a first evening, tips for the group, the next events and all games of that kind. The list of games and every game link to them.
 - Members can create their own invite link for friends at `/me/invite` and see how many of them joined and stayed, never who. The page

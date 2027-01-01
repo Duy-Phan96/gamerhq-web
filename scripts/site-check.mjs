@@ -315,6 +315,13 @@ async function checkGamePages(browser, origin, links) {
   if (!(await (await fetch(`${origin}/games/abiotic-factor`)).text()).includes('content="noindex"')) report("game pages", "a page without a text of its own is open to search engines");
   if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
   if ((await fetch(new URL("/games/kind/no-such-kind", origin))).status !== 404) report("game pages", "an unknown kind is not a 404");
+  for (const path of ["/games/no-such-game", "/no-such-page"]) {
+    const page = await browser.newPage();
+    await page.goto(origin + path);
+    const headers = await page.locator("header.top").count();
+    if (headers !== 1) report(path, `the page for an unknown address has ${headers} headers`);
+    await page.close();
+  }
   if (listed.filter((path) => path.startsWith("/games/kind/")).length < 9) report("sitemap.xml", "lacks pages per kind of game");
   await Promise.all(["phone", "desktop"].map(async (name) => {
     const context = await browser.newContext({ viewport: SCREENS[name] });
