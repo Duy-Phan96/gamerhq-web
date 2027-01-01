@@ -85,7 +85,7 @@ that switch they answer `503`:
 | `GET /api/app/v1/me/hunt` | The bot's `/public/v1/me/hunt`: the monster of `#monster-hunt`, `nextAt`, `readyAt`, `hitsPerHour`, `awayUntil` and `url`. All times are Unix seconds. `hitsPerHour` is `null` with an older bot; follow `readyAt` for the next hit |
 | `PUT /api/app/v1/me/hunt` | Always `{}`: hits once and answers `{"hunt", "damage", "xp", "defeated"}`. After a lost answer send it again: a hit that already counted answers `409 resting` |
 
-`/me/looking` answers `404 not_found` until the bot can send messages (`"alerts": true` in `/public/v1/me/members`). `/me/looking-alerts` does so
+Both routes answer `404 not_found` while `PHONE_MESSAGES` in `lib/member-cards.ts` is off. Afterwards `/me/looking` answers `404 not_found` until the bot can send messages (`"alerts": true` in `/public/v1/me/members`). `/me/looking-alerts` does so
 only with an older bot; without a key for Google the bot answers `409 not_offered` to `"on": true`, and `"on": false` still removes the phone.
 `platform` is `android`.
 `games` are the member's own games as `{"id", "name", "discord"}`. `discord` is true when a search for that game also appears in its

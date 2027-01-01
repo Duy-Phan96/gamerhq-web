@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
 import { getOpenPositions } from "../../../lib/public-data";
+import { PHONE_MESSAGES } from "../../../lib/member-cards";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
 export const metadata = { title: "Privacy policy", robots: { index: false } };
@@ -51,7 +52,7 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
-            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. Members who asked for it can get a message on their phone, which names the game but not you. The search ends at the time you chose, or when you stop it.</li>
+            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. {PHONE_MESSAGES && "Members who asked for it can get a message on their phone, which names the game but not you. "}The search ends at the time you chose, or when you stop it.</li>
           </ul>
 
           <h2>Member cards</h2>
@@ -68,7 +69,7 @@ export default async function PrivacyPage() {
         </>
       )}
 
-      {memberEdit && (
+      {memberEdit && PHONE_MESSAGES && (
         <>
           <h2 id="app-player-messages">Messages about player searches in our app</h2>
           <p>In our app you can ask for a message when somebody looks for players in one of your games. This is voluntary and off until you turn it on. You get at most one message in 30 minutes and five a day. You can turn them off in the app at any time. The legal basis is your consent (Art. 6(1)(a) GDPR and § 25(1) TDDDG).</p>

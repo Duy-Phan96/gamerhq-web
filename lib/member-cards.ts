@@ -10,6 +10,12 @@ export type CardSummary = {
   now: Search | null;
 };
 /** `discord` is true when a search for this game also appears in its Discord channel. */
+/**
+ * Messages about player searches to phones. While this is false, the website treats every bot as one that cannot send them.
+ * Turn it on only once they work on Production: the privacy page and `/delete-data` describe them from then on.
+ */
+export const PHONE_MESSAGES: boolean = false;
+
 export type OwnGame = { id: string; name: string; discord: boolean };
 type Search = { game: string; until: string };
 /**
@@ -54,7 +60,7 @@ export function parseCards(body: unknown): CardList | null {
   return {
     visible: data.visible,
     own: isCardId(data.own) ? data.own : null,
-    alerts: typeof data.alerts === "boolean" ? data.alerts : null,
+    alerts: PHONE_MESSAGES && typeof data.alerts === "boolean" ? data.alerts : null,
     looking: parseSearch(data.looking),
     games: (Array.isArray(data.games) ? data.games : []).filter((game: OwnGame | null) => text(game?.id) && text(game?.name))
       .map(({ id, name, discord }: OwnGame) => ({ id, name, discord: discord === true })),

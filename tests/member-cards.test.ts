@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choicesOf, filterCards, nowFirst, parseCard, parseCards, type Card } from "../lib/member-cards.ts";
+import { choicesOf, filterCards, nowFirst, parseCard, parseCards, PHONE_MESSAGES, type Card } from "../lib/member-cards.ts";
 import { getMemberCard, getMemberCards, saveSection } from "../lib/member-profile.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
@@ -17,6 +17,8 @@ const answer = (status: number, json: unknown) => (async () => new Response(JSON
 test("the bot's cards are checked before use", async () => {
   assert.deepEqual(parseCards(list), list);
   assert.deepEqual(parseCards({ ...list, own: 7, cards: [{ ...luna, id: "../x" }, null, luna] }), { visible: true, own: null, alerts: null, looking: null, games: list.games, cards: [luna] });
+  // A bot with a key for Google offers messages to phones, but the website keeps them off until they work on Production.
+  assert.equal(parseCards({ ...list, alerts: true })!.alerts, PHONE_MESSAGES ? true : null);
   assert.equal(parseCards({ cards: [] }), null);
   assert.deepEqual(parseCard(card), card);
   assert.equal(parseCard({ ...card, url: "https://evil.example/channels/1/2/3" }), null);
