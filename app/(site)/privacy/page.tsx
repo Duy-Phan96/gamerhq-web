@@ -66,6 +66,7 @@ export default async function PrivacyPage() {
       {memberEdit && (
         <>
           <h2 id="app-hunt-deals">Monster Hunt and deals in our app</h2>
+          <p>Monster Hunt and deals are not in the Google Play version yet.</p>
           <p>Monster Hunt: a hit in the app counts as if you had made it in Discord. Our bot stores when you hit, your damage and the XP you get. Other members who can open the Monster Hunt channel see your server name and your damage in the list of last hits, in the app and in Discord. If you hide your member card, the app shows your hit without your name. The legal basis is providing the feature you use (Art. 6(1)(b) GDPR).</p>
           <p>Deals: they are advertising and labelled as such. We do not store which deals you open. When you open one, the privacy policy of the shop applies, and the link tells the shop that you come from GamerHQ.</p>
         </>
@@ -85,7 +86,7 @@ export default async function PrivacyPage() {
       <p>You can withdraw it at any time in the same place. The entry disappears within a few minutes. It also disappears when you leave the server.</p>
 
       <h2 id="app">Our app “GamerHQ”</h2>
-      <p>The app shows the same data as this website. The app has no analytics and no tracking. The only advertising is the deals, which are labelled. Events, streamers and news work without a sign-in. Like a browser, the app sends your IP address to our server, which needs it to answer.</p>
+      <p>The app shows the same data as this website. The app has no analytics and no tracking. The only advertising is the deals, which are labelled. Monster Hunt and deals are not in the Google Play version yet. Events, streamers and news work without a sign-in. Like a browser, the app sends your IP address to our server, which needs it to answer.</p>
       <ul>
         <li>Sign-in: you sign in with Discord in your phone&apos;s browser. Discord tells us your user ID, your names and your profile picture reference. The app then receives an encrypted access key. It is stored only on your phone, not in a database of ours, and works until the access from Discord expires, usually after seven days. When you sign out, the app deletes it.</li>
         <li>What you do in the app: if you change your profile or join an event, our Discord bot saves it as if you had done it in Discord.</li>
@@ -107,6 +108,7 @@ export default async function PrivacyPage() {
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
+      <p>If you create your own invite link for friends, our bot keeps your user ID, the link and weekly totals until you leave the server. Then it deletes the link too. If you join via a friend&apos;s link, it keeps your user ID for up to 7 days to count who stays. Your friend sees only numbers, never names. If you are the only one who joined, they can still work out that it was you.</p>
 
       <h2 id="youtube">Our YouTube uploads</h2>
       <p>With our internal app “GamerHQ YouTube” we upload our own videos to our own YouTube channel. The app uses YouTube API Services. Only the operator of GamerHQ connects a Google account to it. Visitors and members never do, and we receive no Google data about them.</p>

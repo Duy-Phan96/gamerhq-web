@@ -10,7 +10,7 @@ import { startBot } from "./site-check-bot.mjs";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const PUBLIC = ["/", "/achievements", "/calendar", "/event-box", "/games", "/news", "/streamers", "/streamers/apply", "/team", "/vision", "/vote", "/week", "/support", "/legal-notice", "/privacy", "/delete-data", "/me"];
-const MEMBER = ["/me", "/me/profile", "/me/notifications", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/recap", "/me/streamer", "/streamers/apply", "/team"];
+const MEMBER = ["/me", "/me/profile", "/me/notifications", "/me/games", "/me/games/1", "/me/events", "/me/members", "/me/members/2", "/me/requests", "/me/progress", "/me/legends", "/me/recap", "/me/invite", "/me/streamer", "/streamers/apply", "/team"];
 const SCREENS = { phone: { width: 360, height: 740 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1150, height: 720 }, desktop: { width: 1440, height: 900 } };
 const MAX_KB = 600;
 const MAX_SHIFT = 0.1;
@@ -306,7 +306,7 @@ async function checkGamePages(browser, origin, links) {
   const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
   const listed = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
   if (listed.length < 100) report("game pages", `the sitemap names only ${listed.length}`);
-  const paths = ["/games/7-days-to-die", "/games/s-t-a-l-k-e-r-2-heart-of-chornobyl", "/games/league-of-legends", "/games/abiotic-factor"];
+  const paths = ["/games/7-days-to-die", "/games/s-t-a-l-k-e-r-2-heart-of-chornobyl", "/games/league-of-legends", "/games/abiotic-factor", "/games/kind/co-op", "/games/kind/horror"];
   await Promise.all([...listed, "/games", "/"].map(async (path) => {
     const page = await fetch(origin + path);
     if (!page.ok) report(path, `answers ${page.status}`);
@@ -314,6 +314,15 @@ async function checkGamePages(browser, origin, links) {
   }));
   if (!(await (await fetch(`${origin}/games/abiotic-factor`)).text()).includes('content="noindex"')) report("game pages", "a page without a text of its own is open to search engines");
   if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
+  if ((await fetch(new URL("/games/kind/no-such-kind", origin))).status !== 404) report("game pages", "an unknown kind is not a 404");
+  for (const path of ["/games/no-such-game", "/no-such-page"]) {
+    const page = await browser.newPage();
+    await page.goto(origin + path);
+    const headers = await page.locator("header.top").count();
+    if (headers !== 1) report(path, `the page for an unknown address has ${headers} headers`);
+    await page.close();
+  }
+  if (listed.filter((path) => path.startsWith("/games/kind/")).length < 9) report("sitemap.xml", "lacks pages per kind of game");
   await Promise.all(["phone", "desktop"].map(async (name) => {
     const context = await browser.newContext({ viewport: SCREENS[name] });
     if (name !== "phone") await chooseLight(context, origin);
@@ -518,6 +527,23 @@ async function checkNotifications(context, origin) {
   await page.close();
 }
 
+/** The link is created on a press and is still there after a reload, with the numbers. */
+async function checkInvite(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me`);
+    await page.getByRole("link", { name: "Invite friends with your own link" }).click();
+    await page.getByRole("button", { name: "Create my link" }).click();
+    await page.getByRole("button", { name: "Share link" }).waitFor();
+    await page.reload();
+    if (!(await page.getByLabel("Your link").inputValue()).startsWith("https://discord.gg/")) report("invite", "the link is gone after a reload");
+    await page.getByText("Stayed for 7 days", { exact: true }).waitFor();
+  } catch (error) {
+    report("invite", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 /** Choosing a rank shows its steps, and a member sees the own place first. */
 async function checkRanks(context, origin) {
   const page = await context.newPage();
@@ -594,6 +620,7 @@ try {
     await checkStreamerCard(context, site.origin);
     await checkGames(context, site.origin);
     await checkNotifications(context, site.origin);
+    await checkInvite(context, site.origin);
     await checkAchievementLinks(context, site.origin);
     await checkAchievementShare(context, site.origin);
     await checkRecap(context, site.origin);
