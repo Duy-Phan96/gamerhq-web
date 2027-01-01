@@ -7,7 +7,7 @@ import { MemberTabs } from "../../../../components/member-tabs";
 import { RecapShare } from "../../../../components/recap-share";
 import { getSession } from "../../../../lib/auth/session";
 import { ownEntry } from "../../../../lib/member-achievements";
-import { berlinMonth, chosenMonth, monthFacts, monthLabel, neighbours, unlockedIn } from "../../../../lib/member-month";
+import { FIRST_COUNTED, berlinMonth, chosenMonth, monthFacts, monthLabel, neighbours, unlockedIn } from "../../../../lib/member-month";
 import { getCollection, getMonth } from "../../../../lib/member-profile";
 import { getProgress } from "../../../../lib/member-progress";
 import { memberEditEnabled } from "../../../../lib/public-site";
@@ -47,6 +47,7 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
             {facts.map(({ value, label }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
           <p>Your rank today: {standing}</p>
+          {month === FIRST_COUNTED && numbers && <p>Voice time, events and XP count from 17 December.</p>}
           {unlocked.length > 0 && (
             <div className="stats"><section>
               <h2>Unlocked this month</h2>
