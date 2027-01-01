@@ -27,6 +27,7 @@ if [[ "$2" == deploy ]]; then
     input="$4"
     request="$1 deploy $3 $(sha256sum "$input" | cut -d' ' -f1)"
 fi
+echo "Sending $(du -h "$(readlink -f "$input")" | cut -f1) to the server at $(date -u +%T) UTC"
 ssh -F /dev/null -T -p "$port" -i "$work/key" -o BatchMode=yes -o IdentitiesOnly=yes \
     -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known_hosts" -o GlobalKnownHostsFile=/dev/null \
     -o HostKeyAlias=gamerhq-web-host -o HostKeyAlgorithms=ssh-ed25519 -o ConnectTimeout=20 \
