@@ -13,7 +13,8 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 ARG GAMERHQ_WEB_VERSION=unversioned
 ENV GAMERHQ_WEB_VERSION=${GAMERHQ_WEB_VERSION}
-RUN npm run build
+# sharp only resizes pictures for next/image, which this website does not use. Without it the upload to the server is a fifth smaller.
+RUN npm run build && rm -rf .next/standalone/node_modules/sharp .next/standalone/node_modules/@img
 
 FROM node:24-bookworm-slim AS runner
 WORKDIR /app
