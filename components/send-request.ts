@@ -5,6 +5,7 @@ const PROBLEMS: Record<string, string> = {
   timed_out: "You are timed out on the server. Try again when the timeout ends.",
   too_many: "That was quick. Wait a minute, then send again.",
   wait: "You can send one event idea per day and three per week. Try again later.",
+  event_limit: "You already have as many events as your rank allows. Send the next one when one of them is over.",
   too_long: "One of your texts is too long.",
   invalid: "Please fill in every field.",
   game_exists: "Good news: we already have this game. Pick it in your profile.",

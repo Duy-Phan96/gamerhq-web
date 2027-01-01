@@ -10,13 +10,15 @@ export type Hunt = {
   } | null;
   nextAt: number | null;
   readyAt: number | null;
+  /** Null for an older bot. */
+  hitsPerHour: number | null;
   awayUntil: number | null;
   url: string | null;
 };
 export type Hit = { hunt: Hunt; damage: number; xp: number; defeated: boolean };
 
 const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-const time = (value: unknown) => (count(value) ? value : null);
+const countOrNull = (value: unknown) => (count(value) ? value : null);
 const text = (value: unknown): value is string => typeof value === "string";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
@@ -28,7 +30,7 @@ function parseMonster(data: any): Hunt["monster"] {
     key, name, rank, line, health, maxHealth, reward, hunters,
     lastHits: (Array.isArray(lastHits) ? lastHits : []).filter((hit) => count(hit?.damage))
       .map((hit) => ({ name: text(hit.name) ? hit.name : null, damage: hit.damage, isMe: hit.isMe === true })),
-    leavesAt: time(data.leavesAt),
+    leavesAt: countOrNull(data.leavesAt),
   };
 }
 
@@ -39,7 +41,7 @@ export function parseHunt(body: unknown): Hunt | null {
   const monster = data.monster && parseMonster(data.monster);
   // A monster that cannot be read is an error, not the short break between two monsters.
   if (data.monster && !monster) return null;
-  return { monster, nextAt: time(data.nextAt), readyAt: time(data.readyAt), awayUntil: time(data.awayUntil), url: chatLink(data.url) };
+  return { monster, nextAt: countOrNull(data.nextAt), readyAt: countOrNull(data.readyAt), hitsPerHour: countOrNull(data.hitsPerHour), awayUntil: countOrNull(data.awayUntil), url: chatLink(data.url) };
 }
 
 export function parseHit(body: unknown): Hit | null {

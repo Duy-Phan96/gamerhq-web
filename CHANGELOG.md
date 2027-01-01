@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- The ranks show what each one adds: hosting events from Silver, more monster hits from Gold, a boss from Platinum, an own monster from Diamond, card colour and title from Master. The Daily for messages names 2 instead of 10, as in the bot.
 - Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
 - "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.
@@ -18,12 +19,17 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
 - The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
   website itself has no page for either. The privacy page covers both.
+- Before a player search starts, the Members page says who hears about it, and the search also appears in the Discord channel of the game.
+  Messages on the phone are prepared but off (`PHONE_MESSAGES`), with their privacy texts. Once they are on, the app can
+  start a search and turn these messages on (`/api/app/v1/me/looking`, `/api/app/v1/me/looking-alerts`).
+- The app learns how often a member can hit the monster per hour, and an event idea beyond the limit of a rank gets a clear answer.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
 - The page for an unknown address inside the website shows the header only once.
 - Nine kinds of games have a page for people who look for company but have no game in mind yet, such as `/games/kind/co-op`: games for
   a first evening, tips for the group, the next events and all games of that kind. The list of games and every game link to them.
 - Members can create their own invite link for friends at `/me/invite` and see how many of them joined and stayed, never who. The page
   and the link to it stay hidden until the bot offers the links. The privacy page covers them.
+- The look back at December 2026 says that voice time, events and XP count from 17 December.
 - Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
   games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.
 - The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch

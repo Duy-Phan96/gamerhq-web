@@ -13,6 +13,8 @@ Staging and Production. The owner can start them at any time too. The rules:
 - Staging first. Production only after the browser test on Staging passed.
 - After Production the session checks gamerhq.app and sends the owner a report: what was
   tested on Staging and what is new.
+- The speed from GitHub to the server varies a lot. An upload with less than 20 MB after a minute is cut off and started
+  again on a new connection, up to three times; the last try has until the 30 minutes of the run are over. The log shows it.
 - If a run or a test fails, or a run reports `RECOVERY_REQUIRED`, the session stops and
   tells the owner.
 - Decisions about money, legal texts or the look go to the owner before the release.

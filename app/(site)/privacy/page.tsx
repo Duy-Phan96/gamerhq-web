@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
 import { getOpenPositions } from "../../../lib/public-data";
+import { PHONE_MESSAGES } from "../../../lib/member-cards";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
 export const metadata = { title: "Privacy policy", robots: { index: false } };
@@ -53,7 +54,7 @@ export default async function PrivacyPage() {
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
             {streamersJoin && <li>Joining as a streamer: our bot stores the link to your channel and when you joined, and prepares your streamer card with that link. Only you see this draft until you post it. Our team already gets your name and the link in a private message when you join. You get the Streamer role, which others in our Discord can see, and the bot greets you by name in the forum for streamers and our team.</li>}
-            <li>Looking for players: other signed-in members see your game for the time you chose. Then it ends by itself.</li>
+            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. {PHONE_MESSAGES && "Members who asked for it can get a message on their phone, which names the game but not you. "}The search ends at the time you chose, or when you stop it.</li>
           </ul>
           {streamersJoin && <><p>If our team takes the Streamer role away from you, the bot keeps a note of that and of who decided it while you are on the server, so that you cannot simply join again. The legal basis is our legitimate interest in a safe community (Art. 6(1)(f) GDPR).</p>
           <p>When you leave the server, we automatically delete your channel link, the date you joined as a streamer, your draft, your streamer card, your card in the search for other streamers, the message to our team and any note about a removed role. Copies in our backups are gone after 14 days. The greeting, a marker that you were greeted, your own invite link with its numbers, your own posts, events you hosted and earlier applications stay until you ask us to <Link href="/delete-data" prefetch={false}>delete your data</Link>.</p></>}
@@ -69,6 +70,15 @@ export default async function PrivacyPage() {
           <p>Monster Hunt and deals are not in the Google Play version yet.</p>
           <p>Monster Hunt: a hit in the app counts as if you had made it in Discord. Our bot stores when you hit, your damage and the XP you get. Other members who can open the Monster Hunt channel see your server name and your damage in the list of last hits, in the app and in Discord. If you hide your member card, the app shows your hit without your name. The legal basis is providing the feature you use (Art. 6(1)(b) GDPR).</p>
           <p>Deals: they are advertising and labelled as such. We do not store which deals you open. When you open one, the privacy policy of the shop applies, and the link tells the shop that you come from GamerHQ.</p>
+        </>
+      )}
+
+      {memberEdit && PHONE_MESSAGES && (
+        <>
+          <h2 id="app-player-messages">Messages about player searches in our app</h2>
+          <p>In our app you can ask for a message when somebody looks for players in one of your games. This is voluntary and off until you turn it on. You get at most one message in 30 minutes and five a day. You can turn them off in the app at any time. The legal basis is your consent (Art. 6(1)(a) GDPR and § 25(1) TDDDG).</p>
+          <p>For this, our bot stores your Discord user ID, the address of your phone for messages (push token), the language of the app and the time of its last contact. We delete them when you turn the messages off, when you leave our Discord server, when you ask us to, and when the app has not contacted us for 60 days. To keep to the limits and to notice phones that no longer take part, the bot also remembers for a while who started a search for which game, who got a message and when. This is only in its working memory, not in our database.</p>
+          <p>The messages reach your phone through Firebase Cloud Messaging from Google. Google receives the push token and the text of the message and processes them on our behalf (Art. 28 GDPR), also in the USA and other countries outside the EU. Google takes part in the EU-U.S. Data Privacy Framework (Art. 45 GDPR). Where that does not apply, the standard contractual clauses of the EU do (Art. 46 GDPR). To deliver messages, Firebase also gives the app on your phone an ID of its own. The text names the game, never the member who is looking.</p>
         </>
       )}
 

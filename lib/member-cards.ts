@@ -7,10 +7,22 @@ export type CardSummary = {
   platforms: string[];
   lookingFor: string;
   /** Set while the member is looking for players right now. */
-  now: { game: string; until: string } | null;
+  now: Search | null;
 };
-export type OwnGame = { id: string; name: string };
-export type CardList = { visible: boolean; own: string | null; games: OwnGame[]; cards: CardSummary[] };
+/** `discord` is true when a search for this game also appears in its Discord channel. */
+/**
+ * Messages about player searches to phones. While this is false, the website treats every bot as one that cannot send them.
+ * Turn it on only once they work on Production: the privacy page and `/delete-data` describe them from then on.
+ */
+export const PHONE_MESSAGES: boolean = false;
+
+export type OwnGame = { id: string; name: string; discord: boolean };
+type Search = { game: string; until: string };
+/**
+ * `alerts` says whether the bot can send messages about a search to the phones of other members, null for an older bot.
+ * `looking` is the member's own search, also while their card is hidden.
+ */
+export type CardList = { visible: boolean; own: string | null; alerts: boolean | null; looking: Search | null; games: OwnGame[]; cards: CardSummary[] };
 export type Card = CardSummary & {
   about: string;
   interests: string;
@@ -32,9 +44,14 @@ function parseSummary(body: unknown): CardSummary | null {
   return {
     id: item.id, name: item.name, rank: text(item.rank) ? item.rank : null,
     games: texts(item.games), platforms: texts(item.platforms), lookingFor: text(item.lookingFor) ? item.lookingFor : "",
-    now: text(item.now?.game) && !Number.isNaN(Date.parse(item.now.until)) ? { game: item.now.game, until: item.now.until } : null,
+    now: parseSearch(item.now),
   };
 }
+
+const parseSearch = (value: unknown): Search | null => {
+  const { game, until } = (value ?? {}) as Record<string, unknown>;
+  return text(game) && text(until) && !Number.isNaN(Date.parse(until)) ? { game, until } : null;
+};
 
 export function parseCards(body: unknown): CardList | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- checked field by field
@@ -43,8 +60,10 @@ export function parseCards(body: unknown): CardList | null {
   return {
     visible: data.visible,
     own: isCardId(data.own) ? data.own : null,
+    alerts: PHONE_MESSAGES && typeof data.alerts === "boolean" ? data.alerts : null,
+    looking: parseSearch(data.looking),
     games: (Array.isArray(data.games) ? data.games : []).filter((game: OwnGame | null) => text(game?.id) && text(game?.name))
-      .map(({ id, name }: OwnGame) => ({ id, name })),
+      .map(({ id, name, discord }: OwnGame) => ({ id, name, discord: discord === true })),
     cards: data.cards.map(parseSummary).filter((card: CardSummary | null) => card !== null),
   };
 }

@@ -1,7 +1,7 @@
 /**
  * Ranks, their steps and what they bring. This mirrors the GamerHQ bot (Duy-Phan96/GamerHQ):
  * levels: services/progression_structure.py (RANKS), XP per level: NEW_CURVE there,
- * damage: services/monster_hunt.py (damage_range), XP per activity: docs/skills/progression.md.
+ * perks: services/rank_perks.py, damage: services/monster_hunt.py (damage_range), XP per activity: docs/skills/progression.md.
  * Only what the bot really gives belongs here.
  */
 export type RankName = "Bronze" | "Silver" | "Gold" | "Platinum" | "Diamond" | "Master" | "Grandmaster" | "Legend";
@@ -18,11 +18,23 @@ const STEPS = ["IV", "III", "II", "I"];
 /** All XP a member needs for a level: level 2 takes 100 XP, every further level 25 more. */
 export const xpForLevel = (level: number) => 75 * (level - 1) + (25 * level * (level - 1)) / 2;
 
+/** What a rank adds: `LINES` and `EVENTS` in services/rank_perks.py. Grandmaster adds nothing yet.
+ * The Top 100 Legends are paused in Discord, but stay on `/me/legends` (owner 2026-12-30). */
+const PERKS: Partial<Record<RankName, string[]>> = {
+  Silver: ["Host your own event, one at a time. Our event team confirms it"],
+  Gold: ["Host 2 events at a time", "Hit the monster in Monster Hunt twice an hour instead of once"],
+  Platinum: ["Host 3 events at a time", "Call a boss in Monster Hunt once a week, for everyone to fight"],
+  Diamond: ["Design your own monster for Monster Hunt. It appears without your name"],
+  Master: ["Your own colour and title on your member card in Discord"],
+  Legend: ["A place in the Top 100 Legends on our website, by XP"],
+};
+
 const benefitsOf = (name: RankName, index: number) => [
+  ...(PERKS[name] ?? []),
+  ...(index > 1 ? ["All perks of the ranks below"] : []),
   `Your name in the colour of ${name}, in the ${name} group of the member list`,
   ...(index < 5 ? ["Your exact step in your Discord profile"] : []),
   `${1 + index} to ${6 + index} damage per hit in Monster Hunt, a game on our Discord`,
-  ...(name === "Legend" ? ["A place in the Top 100 Legends, by XP"] : []),
 ];
 
 export const ranks: RankInfo[] = LEVELS.map(([name, levels], index) => ({

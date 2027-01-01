@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { choicesOf, filterCards, nowFirst, type CardList } from "../lib/member-cards";
+import { audienceOf, HOURS, ownSearch, startSearch } from "../lib/player-search";
 
 const PAGE = 24;
 const MAX_GAMES = 4;
@@ -96,7 +97,6 @@ export function CardVisibility({ visible: initial }: { visible: boolean }) {
   );
 }
 
-const LENGTHS = [1, 2, 4] as const;
 const never = () => () => {};
 const clock = (until: string, timeZone: string) =>
   new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone }).format(new Date(until));
@@ -109,9 +109,10 @@ export function LookingNow({ list }: { list: CardList }) {
   const [state, setState] = useState<"idle" | "saving" | "problem">("idle");
   // The server does not know the visitor's time zone; the browser corrects it.
   const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "Europe/Berlin");
-  const now = list.cards.find((card) => card.id === list.own)?.now;
+  const now = ownSearch(list);
+  const chosen = list.games.find(({ id }) => id === game);
 
-  async function send(body: { game: string | null; hours: number | null }) {
+  async function send(body: object) {
     setState("saving");
     const response = await fetch("/api/me/looking", {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -125,7 +126,7 @@ export function LookingNow({ list }: { list: CardList }) {
     return <p><Link className="textlink" href="/me/games" prefetch={false}>Pick your games</Link>, then you can look for players here.</p>;
   }
   return (
-    <form className="looking" onSubmit={(event) => { event.preventDefault(); void send(now ? { game: null, hours: null } : { game, hours }); }}>
+    <form className="looking" onSubmit={(event) => { event.preventDefault(); void send(now || !chosen ? { game: null, hours: null } : startSearch(list, chosen, hours)); }}>
       <h2>Want to play now?</h2>
       {now ? (
         <p>Others see that you look for players in {now.game} until <time dateTime={now.until}>{clock(now.until, zone)}</time>.</p>
@@ -140,11 +141,12 @@ export function LookingNow({ list }: { list: CardList }) {
           <div className="finder">
             <label htmlFor="now-hours">For</label>
             <select id="now-hours" value={hours} onChange={(event) => setHours(Number(event.target.value))}>
-              {LENGTHS.map((length) => <option key={length} value={length}>{length === 1 ? "1 hour" : `${length} hours`}</option>)}
+              {HOURS.map((length) => <option key={length} value={length}>{length === 1 ? "1 hour" : `${length} hours`}</option>)}
             </select>
           </div>
         </div>
       )}
+      {!now && chosen && audienceOf(list, chosen).map((line) => <p className="zone" key={line}>{line}</p>)}
       <button className="cta small" disabled={state === "saving"}>{state === "saving" ? "Saving…" : now ? "Stop looking" : "Look for players"}</button>
       <p role="status">{state === "problem" ? PROBLEM : ""}</p>
     </form>

@@ -5,7 +5,7 @@
  */
 export const dailies = [
   "React to a post",
-  "Write 10 messages",
+  "Write 2 messages",
   "Hit the monster in #monster-hunt twice",
   "Spend 30 minutes in voice",
 ] as const;
