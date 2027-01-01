@@ -41,33 +41,42 @@ fi
 # The speed from GitHub to the server differs a lot between connections. A slow upload is cut off and started again on a
 # new connection. That is safe: the server starts nothing before the whole archive has arrived and its checksum fits.
 # The last try may take as long as it needs.
-CHECK_AFTER="${UPLOAD_CHECK_SECONDS:-60}"
-MIN_BYTES="${UPLOAD_MIN_BYTES:-20000000}"
-mkfifo "$work/archive"
+TOO_SLOW=75
+# send FILE TRY: writes the file to stdout, and ends with TOO_SLOW when too little of it is gone after a minute.
+send() {
+    python3 -I -c '
+import os, sys, threading
+path, last, seconds, least, code = sys.argv[1], sys.argv[2] == "4", *map(int, sys.argv[3:])
+sent = 0
+def check():
+    if sent < least:
+        os._exit(code)
+timer = threading.Timer(seconds, check)
+timer.daemon = True
+if not last:
+    timer.start()
+with open(path, "rb") as archive:
+    while block := archive.read(65536):
+        while block:
+            written = os.write(1, block)
+            sent += written
+            block = block[written:]
+timer.cancel()
+' "$1" "$2" "${UPLOAD_CHECK_SECONDS:-60}" "${UPLOAD_MIN_BYTES:-20000000}" "$TOO_SLOW" 2>/dev/null
+}
 for try in 1 2 3 4; do
     echo "Try $try: sending $(du -h "$input" | cut -f1) at $(date -u +%T) UTC"
-    cat < "$input" > "$work/archive" &
-    sender=$!
-    connect < "$work/archive" > "$work/answer" 2>&1 &
-    connection=$!
     began=$SECONDS
-    checked=
-    while kill -0 "$sender" 2>/dev/null; do
-        if [[ -z "$checked" && "$try" != 4 ]] && (( SECONDS - began >= CHECK_AFTER )); then
-            checked=yes
-            sent="$(awk '$1 == "pos:" {print $2}' "/proc/$sender/fdinfo/0" 2>/dev/null || true)"
-            if [[ -n "$sent" ]] && (( sent < MIN_BYTES )); then kill "$sender" 2>/dev/null || true; fi
-        fi
-        sleep 1
-    done
-    sent_status=0; wait "$sender" || sent_status=$?
-    answer_status=0; wait "$connection" || answer_status=$?
-    if (( sent_status == 143 )); then
+    set +e
+    send "$input" "$try" | connect > "$work/answer" 2>&1
+    results=("${PIPESTATUS[@]}")
+    set -e
+    if (( results[0] == TOO_SLOW )); then
         echo "Too slow after $((SECONDS - began)) seconds, trying a new connection"
         continue
     fi
     cat "$work/answer"
     echo "Finished after $((SECONDS - began)) seconds"
-    (( answer_status == 0 )) || fail "$refused"
+    (( results[1] == 0 )) || fail "$refused"
     exit 0
 done

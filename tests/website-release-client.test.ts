@@ -36,7 +36,7 @@ test("a fast upload needs one connection and prints the answer of the server", (
 
 test("a slow upload is cut off and sent again in full", () => {
   const { status, output, tries } = release('if [ "$TRIES" = 1 ]; then sleep 3; wc -c >/dev/null; echo checksum mismatch; exit 1; fi; echo "WEB_ACTIVE $(wc -c)"');
-  assert.equal(status, 0);
+  assert.equal(status, 0, output);
   assert.match(output, /Too slow[\s\S]*WEB_ACTIVE 3000000/);
   assert.equal(tries, 2);
 });
