@@ -18,6 +18,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
   website itself has no page for either. The privacy page covers both.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
+- Nine kinds of games have a page for people who look for company but have no game in mind yet, such as `/games/kind/co-op`: games for
+  a first evening, tips for the group, the next events and all games of that kind. The list of games and every game link to them.
 - Members can create their own invite link for friends at `/me/invite` and see how many of them joined and stayed, never who. The page
   and the link to it stay hidden until the bot offers the links. The privacy page covers them.
 - Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
