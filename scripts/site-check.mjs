@@ -306,7 +306,7 @@ async function checkGamePages(browser, origin, links) {
   const sitemap = await (await fetch(new URL("/sitemap.xml", origin))).text();
   const listed = [...sitemap.matchAll(/gamerhq\.app(\/games\/[^<]+)</g)].map(([, path]) => path);
   if (listed.length < 100) report("game pages", `the sitemap names only ${listed.length}`);
-  const paths = ["/games/7-days-to-die", "/games/s-t-a-l-k-e-r-2-heart-of-chornobyl", "/games/league-of-legends", "/games/abiotic-factor"];
+  const paths = ["/games/7-days-to-die", "/games/s-t-a-l-k-e-r-2-heart-of-chornobyl", "/games/league-of-legends", "/games/abiotic-factor", "/games/kind/co-op", "/games/kind/horror"];
   await Promise.all([...listed, "/games", "/"].map(async (path) => {
     const page = await fetch(origin + path);
     if (!page.ok) report(path, `answers ${page.status}`);
@@ -314,6 +314,8 @@ async function checkGamePages(browser, origin, links) {
   }));
   if (!(await (await fetch(`${origin}/games/abiotic-factor`)).text()).includes('content="noindex"')) report("game pages", "a page without a text of its own is open to search engines");
   if ((await fetch(new URL("/games/no-such-game", origin))).status !== 404) report("game pages", "an unknown game is not a 404");
+  if ((await fetch(new URL("/games/kind/no-such-kind", origin))).status !== 404) report("game pages", "an unknown kind is not a 404");
+  if (listed.filter((path) => path.startsWith("/games/kind/")).length < 9) report("sitemap.xml", "lacks pages per kind of game");
   await Promise.all(["phone", "desktop"].map(async (name) => {
     const context = await browser.newContext({ viewport: SCREENS[name] });
     if (name !== "phone") await chooseLight(context, origin);
