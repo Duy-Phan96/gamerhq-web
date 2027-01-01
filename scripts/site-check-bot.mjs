@@ -80,6 +80,7 @@ const ANSWERS = {
     })),
     invitations: [{ event: "e2", revision: 1, title: events[2].title, needsApplication: false }],
   },
+  "me/invite": { available: true, url: null, joined: 0, stayed: 0, open: 0 },
   "me/messages": { messages: ["new-events", "giveaways", "gaming-news", "gaming-deals", "let-follow"].map((key) => ({ key, on: false })) },
   "me/requests": {
     eventRequests: true, applications: [
@@ -150,6 +151,9 @@ function switchMessage({ key, on }) {
   found.on = on;
   return { saved: true };
 }
+function createInvite() {
+  return Object.assign(ANSWERS["me/invite"], { url: "https://discord.gg/aB3xYz9", joined: 4, stayed: 2, open: 1 });
+}
 function remind({ on }) {
   ANSWERS["me/events"].reminders = on;
   return { saved: true };
@@ -161,7 +165,7 @@ function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
 }
 const CHANGES = {
   applications: applyAsGuest,
-  "me/games": pickGames, "me/messages": switchMessage, "me/reminders": remind,
+  "me/games": pickGames, "me/messages": switchMessage, "me/reminders": remind, "me/invite": createInvite,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 
 const SLOW = { "me/achievements": 700, "me/events": 400 };

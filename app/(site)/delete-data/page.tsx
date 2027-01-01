@@ -30,6 +30,7 @@ export default async function DeleteDataPage() {
         <li>Your XP, level, rank, achievements and Dailies</li>
         <li>Your event sign-ups, requests, suggestions and applications</li>
         <li>Your streamer card and your place on the leaderboard, if you have them</li>
+        <li>Your own invite link for friends and its numbers, if you have one</li>
       </ul>
 
       <h2>What stays, and for how long</h2>
