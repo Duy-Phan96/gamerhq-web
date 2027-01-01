@@ -96,7 +96,7 @@ const ANSWERS = {
     resetAt: at(9), bonus: { xp: 10, done: false },
     tasks: [
       { key: "react", label: "React to a post", value: 1, goal: 1, unit: "", done: true, xp: 10 },
-      { key: "messages", label: "Write 10 messages", value: 4, goal: 10, unit: "", done: false, xp: 10 },
+      { key: "messages", label: "Write 2 messages", value: 1, goal: 2, unit: "", done: false, xp: 10 },
       { key: "hobbies", label: "Post something in #hobbies", value: 0, goal: 1, unit: "", done: false, xp: 10 },
       { key: "voice", label: "Spend 30 minutes in voice", value: 12, goal: 30, unit: "min", done: false, xp: 10 },
     ],

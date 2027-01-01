@@ -9,6 +9,9 @@ const written = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long
 /** How many months back the pages go, the running one included. */
 const MONTHS = 12;
 
+/** The bot counts voice time, events and XP of a month since 17 December 2026. */
+export const FIRST_COUNTED = "2026-12";
+
 /** Such as 2026-12. */
 export const berlinMonth = (at: number | string) => monthOf.format(new Date(at));
 export const monthLabel = (month: string) => written.format(Date.parse(`${month}-01`));
