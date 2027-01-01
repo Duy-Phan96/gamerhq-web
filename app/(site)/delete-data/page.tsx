@@ -31,6 +31,7 @@ export default async function DeleteDataPage() {
         <li>Your event sign-ups, requests, suggestions and applications</li>
         <li>The address of your phone for messages about player searches, with its language and the time of its last contact</li>
         <li>Your streamer card and your place on the leaderboard, if you have them</li>
+        <li>Your own invite link for friends and its numbers, if you have one</li>
       </ul>
 
       <h2>What stays, and for how long</h2>

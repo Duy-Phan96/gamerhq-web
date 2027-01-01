@@ -5,6 +5,7 @@ import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./memb
 import { parseHit, parseHunt, type Hit, type Hunt } from "./member-hunt.ts";
 import { parseMonth, type MonthNumbers } from "./member-month.ts";
 import { parseLegends, type Legends } from "./member-legends.ts";
+import { parseInvite, type Invite } from "./member-invite.ts";
 import { parseMessages, type MessageSwitch } from "./member-messages.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
@@ -12,7 +13,7 @@ import { parseStreamerCard, type StreamerCard } from "./member-streamer.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
-type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "looking-alerts" | "streamer-card" | "streamer-card-visible" | "messages";
+type ChangeName = Section | "events" | "invitations" | "reminders" | "requests" | "card" | "looking" | "looking-alerts" | "streamer-card" | "streamer-card-visible" | "messages" | "invite";
 const MAX_BODY = 16_000;
 const CODES = new Set([
   "sign_in_required", "not_a_member", "rules_first", "timed_out", "changed", "invalid", "too_long", "too_many",
@@ -20,6 +21,7 @@ const CODES = new Set([
   "game_exists", "closed", "not_ready", "wait", "gone",
   "not_streamer", "missing", "link", "contact_missing",
   "resting", "no_monster", "away", "hunt_off", "no_card", "not_offered", "event_limit",
+  "not_open", "links_full",
 ]);
 
 const STATUS: Record<string, number> = {
@@ -27,7 +29,7 @@ const STATUS: Record<string, number> = {
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
   not_streamer: 403, missing: 400, link: 400, contact_missing: 400, gone: 404,
-  resting: 409, no_monster: 409, away: 409, hunt_off: 409, no_card: 409, not_offered: 409, event_limit: 409,
+  resting: 409, no_monster: 409, away: 409, hunt_off: 409, no_card: 409, not_offered: 409, event_limit: 409, not_open: 409, links_full: 409,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;
@@ -108,6 +110,16 @@ export async function getMemberEvents(
 export async function getMessages(accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch): Promise<MessageSwitch[]> {
   const answer = await ask("messages", accessToken, {}, 8_000, settings, fetchImpl);
   return (answer.ok && parseMessages(answer.body)) || [];
+}
+
+/** "off" while the bot is older, does not answer or has the links switched off: then nothing of it shows. */
+export async function getInvite(
+  accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ state: "ok"; invite: Invite } | { state: "off" } | { state: "refused"; code: string }> {
+  const answer = await ask("invite", accessToken, {}, 8_000, settings, fetchImpl);
+  if (!answer.ok) return answer.code === "unavailable" || answer.code === "gone" ? { state: "off" } : { state: "refused", code: answer.code };
+  const invite = parseInvite(answer.body);
+  return invite ? { state: "ok", invite } : { state: "off" };
 }
 
 export async function getMemberRequests(
@@ -230,7 +242,7 @@ export async function sendOpenApplication(
   return answer.ok ? { ok: true } : answer;
 }
 
-const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages"];
+const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages", "invite"];
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */

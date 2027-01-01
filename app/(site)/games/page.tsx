@@ -1,7 +1,9 @@
 import { connection } from "next/server";
 import { GameBrowser } from "../../../components/game-browser";
+import { KindLinks } from "../../../components/kind-links";
 import { gameInfo, KINDS } from "../../../lib/game-info";
 import { slugOf } from "../../../lib/game-pages";
+import { kindPages } from "../../../lib/kind-pages";
 import { getGames } from "../../../lib/public-data";
 
 export const metadata = {
@@ -21,6 +23,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
     <section className="page">
       <h1>Find your games</h1>
       <p>{games.length} games have their own place on our Discord. Pick yours there to see its channel and get pinged when someone is looking for players.</p>
+      <KindLinks title="Not sure yet? Start with what you like" pages={kindPages(games)} />
       <GameBrowser key={search} games={listed} kinds={KINDS.filter((kind) => listed.some((game) => game.kinds.includes(kind)))} search={search} />
       <a className="cta after" href="/join">Join us on Discord</a>
       <p className="zone">Covers from <a className="textlink" href="https://www.igdb.com" target="_blank" rel="noopener noreferrer">IGDB</a>. They belong to the publishers of the games.</p>
