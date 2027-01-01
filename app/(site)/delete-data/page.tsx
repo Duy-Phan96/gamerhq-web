@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { deletionMail, readOperator } from "../../../lib/legal";
+import { PHONE_MESSAGES } from "../../../lib/member-cards";
 
 export const metadata = { title: "Delete your data", robots: { index: false } };
 
@@ -29,6 +30,7 @@ export default async function DeleteDataPage() {
         <li>Your member card with its texts, and your settings, for example language and reminders</li>
         <li>Your XP, level, rank, achievements and Dailies</li>
         <li>Your event sign-ups, requests, suggestions and applications</li>
+        {PHONE_MESSAGES && <li>The address of your phone for messages about player searches, with its language and the time of its last contact</li>}
         <li>Your streamer card and your place on the leaderboard, if you have them</li>
         <li>Your own invite link for friends and its numbers, if you have one</li>
       </ul>
@@ -47,7 +49,8 @@ export default async function DeleteDataPage() {
       <h2>What you can do yourself</h2>
       <ul>
         <li>Delete only your card texts: empty them in your profile.</li>
-        <li>Leave our Discord server: your card texts and your choices for this website are then deleted automatically. Your XP and achievements stay until you ask us to delete them.</li>
+        {PHONE_MESSAGES && <li>Turn off messages about player searches in the app: we then delete the address of your phone.</li>}
+        <li>Leave our Discord server: {PHONE_MESSAGES ? "your card texts, your choices for this website and the address of your phone for messages" : "your card texts and your choices for this website"} are then deleted automatically. Your XP and achievements stay until you ask us to delete them.</li>
         <li>Sign out in the app: this deletes the access key on your phone. If you uninstall the app, reminders and your list of hidden members are gone too.</li>
         <li>Remove our access: in Discord under Settings, Authorized Apps.</li>
         <li>Delete your Discord account: only you can do that, in Discord.</li>

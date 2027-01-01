@@ -18,6 +18,10 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.
 - The app can show Monster Hunt, hit the monster (`/api/app/v1/me/hunt`) and list the running deals (`/api/app/v1/deals`). The
   website itself has no page for either. The privacy page covers both.
+- Before a player search starts, the Members page says who hears about it, and the search also appears in the Discord channel of the game.
+  Messages on the phone are prepared but off (`PHONE_MESSAGES`), with their privacy texts. Once they are on, the app can
+  start a search and turn these messages on (`/api/app/v1/me/looking`, `/api/app/v1/me/looking-alerts`).
+- The app learns how often a member can hit the monster per hour, and an event idea beyond the limit of a rank gets a clear answer.
 - The home page has new pictures for the three cards and the streamers, and new symbols for XP in the look of the achievement badges.
 - The page for an unknown address inside the website shows the header only once.
 - Nine kinds of games have a page for people who look for company but have no game in mind yet, such as `/games/kind/co-op`: games for
