@@ -4,7 +4,7 @@ import { getMemberRequests, refusalStatus, saveSection, sendOpenApplication } fr
 import { chatLink, parseOpenPositions, parseRequests, statusText } from "../lib/member-requests.ts";
 import { memberReturnPath } from "../lib/auth/return-path.ts";
 import { teamState } from "../lib/team-application.ts";
-import { LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
+import { channelLink, LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
 import { EMAIL_LIMIT, isEmail, openApplicationBody, PER_VISITOR, visitorKey, visitorLimit } from "../lib/open-applications.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
 
@@ -101,7 +101,8 @@ test("the bot gets the sign-in only when there is one", async () => {
 });
 
 test("open positions and the way in", () => {
-  assert.deepEqual(parseOpenPositions({ applications: [...body.applications, null] }), body.applications);
+  assert.deepEqual(parseOpenPositions({ applications: [...body.applications, null] }), { positions: body.applications, streamer: null });
+  assert.deepEqual(parseOpenPositions({ applications: body.applications, streamer: { open: true } }), { positions: [], streamer: { open: true } });
   for (const bad of [null, {}, { applications: 5 }]) assert.equal(parseOpenPositions(bad), null);
   assert.equal(publicSiteDecision("PUT", "/api/applications", true, true), "allow");
   assert.equal(publicSiteDecision("POST", "/api/applications", true, true), "method-not-allowed");
@@ -124,4 +125,22 @@ test("a visitor is the address that our own proxy saw", () => {
   assert.equal(visitorKey("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2");
   assert.equal(visitorKey("2001:db8::1"), "2001:db8:0:0");
   assert.equal(visitorKey("::ffff:203.0.113.5"), "::ffff:203.0.113.5");
+});
+
+test("a newer bot lets streamers join instead of applying", async () => {
+  const streamer = { open: true, joined: false };
+  assert.deepEqual(parseRequests({ ...body, streamer }), { ...body, applications: [], streamer });
+  for (const older of [undefined, null, {}, { open: true }]) assert.deepEqual(parseRequests({ ...body, streamer: older }), body);
+  assert.deepEqual(await saveSection("requests", "{}", "t", settings, answer(200, { saved: true, existing: false, url: null })),
+    { ok: true, pending: false, existing: false, url: null });
+  for (const [code, status] of [["invalid_link", 400], ["removed", 409], ["closed", 409], ["not_ready", 409]] as const) {
+    assert.deepEqual(await saveSection("requests", "{}", "t", settings, answer(status, { code })), { ok: false, code });
+    assert.equal(refusalStatus(code), status);
+  }
+});
+
+test("a channel may be typed without https", () => {
+  assert.equal(channelLink(" twitch.tv/name "), "https://twitch.tv/name");
+  assert.equal(channelLink("http://kick.com/name"), "https://kick.com/name");
+  assert.equal(channelLink("https://www.youtube.com/@name"), "https://www.youtube.com/@name");
 });

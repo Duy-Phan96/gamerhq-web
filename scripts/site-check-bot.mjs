@@ -113,15 +113,22 @@ const ANSWERS = {
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
   "me/members": { visible: true, own: "1", alerts: true, looking: null, games: games.slice(0, 4).map(({ id, name }, i) => ({ id, name, discord: i < 2 })), cards },
 };
-ANSWERS.applications = { applications: ANSWERS["me/requests"].applications };
+ANSWERS["me/requests"].streamer = { open: true, joined: false };
+ANSWERS.applications = { applications: ANSWERS["me/requests"].applications, streamer: { open: true } };
 for (const card of cards) {
   ANSWERS[`me/members/${card.id}`] = {
     ...card, about: LONG, interests: "Climbing", since: at(-9000), level: 13, url: "https://discord.com/channels/1/2/3", achievements: [{ name: "Voice Rookie", times: 2 }, { name: "Paper Crown", times: 1 }],
   };
 }
 
-/** Takes a streamer application with exactly the fields that the bot expects. */
+/** Takes a team application or a new streamer with exactly the fields that the bot expects. */
 function apply({ kind, fields }) {
+  if (kind === "streamer") {
+    if (Object.keys(fields).join() !== "link") return undefined;
+    if (!/^https:\/\/(www\.)?(twitch\.tv|youtube\.com|kick\.com|tiktok\.com)\/./.test(fields.link)) return { code: "invalid_link" };
+    ANSWERS["me/requests"].streamer.joined = true;
+    return { saved: true, existing: false, url: "https://discord.com/channels/1/7" };
+  }
   const names = ["position", "motivation", "contribution"];
   if (kind !== "application" || Object.keys(fields).length !== 3 || !names.every((name) => fields[name])) return undefined;
   const type = ANSWERS["me/requests"].applications.find(({ position }) => position === fields.position)?.label;
@@ -196,7 +203,7 @@ export async function startBot() {
       for await (const part of request) text += part;
       answer = CHANGES[section]?.(JSON.parse(text), Boolean(request.headers["x-discord-access-token"]));
     }
-    response.writeHead(answer ? 200 : 404, { "Content-Type": "application/json" });
+    response.writeHead(!answer ? 404 : answer.code ? 400 : 200, { "Content-Type": "application/json" });
     response.end(JSON.stringify(answer ?? { code: "gone" }));
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

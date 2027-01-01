@@ -14,7 +14,8 @@ export default async function PrivacyPage() {
   if (!operator) notFound();
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   const memberEdit = memberEditEnabled(process.env);
-  const guestApplications = memberEdit && (await getOpenPositions()) !== null;
+  const openPositions = memberEdit ? await getOpenPositions() : null;
+  const streamersJoin = Boolean(openPositions?.streamer);
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
@@ -52,8 +53,11 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
+            {streamersJoin && <li>Joining as a streamer: our bot stores the link to your channel and when you joined, and prepares your streamer card with that link. Only you see this draft until you post it. Our team already gets your name and the link in a private message when you join. You get the Streamer role, which others in our Discord can see, and the bot greets you by name in the forum for streamers and our team.</li>}
             <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. {PHONE_MESSAGES && "Members who asked for it can get a message on their phone, which names the game but not you. "}The search ends at the time you chose, or when you stop it.</li>
           </ul>
+          {streamersJoin && <><p>If our team takes the Streamer role away from you, the bot keeps a note of that and of who decided it while you are on the server, so that you cannot simply join again. The legal basis is our legitimate interest in a safe community (Art. 6(1)(f) GDPR).</p>
+          <p>When you leave the server, we automatically delete your channel link, the date you joined as a streamer, your draft, your streamer card, your card in the search for other streamers, the message to our team and any note about a removed role. Copies in our backups are gone after 14 days. The greeting, a marker that you were greeted, your own invite link with its numbers, your own posts, events you hosted and earlier applications stay until you ask us to <Link href="/delete-data" prefetch={false}>delete your data</Link>.</p></>}
 
           <h2>Member cards</h2>
           <p>Signed-in members of our Discord can see member cards here and in our app: server name, texts, games, platforms, rank, level, achievements and the month of joining. Visitors without sign-in cannot. The Top 100 Legends show signed-in members here the server name, place and level of members with the highest rank. Signed-in members see here who hosts an event and which members with a visible member card take part. We have a legitimate interest in helping members find each other (Art. 6(1)(f) GDPR). You can object at any time without giving a reason: press “Hide my card” on the Members page. It then applies here and in our app. That also removes your name from the Top 100 Legends.</p>
@@ -78,10 +82,10 @@ export default async function PrivacyPage() {
         </>
       )}
 
-      {guestApplications && (
+      {openPositions && (
         <>
           <h2 id="applications">Applications without joining our Discord</h2>
-          <p>You can apply as a streamer or for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
+          <p>You can apply {streamersJoin ? "" : "as a streamer or "}for the team without being a member of our Discord. We then receive your answers and a way to reach you: your email address, or your Discord name and user ID if you signed in. Only the people in our team who decide about applications can see them, in a private area of our Discord server. Discord therefore processes them too, also in the USA. We use them only to handle your application and to answer you. The legal basis is Art. 6(1)(b) GDPR.</p>
           <p>To stop mass submissions, our server remembers the IP address of an application for up to one hour, only in its working memory. The legal basis is our legitimate interest in a working form (Art. 6(1)(f) GDPR).</p>
           <p>We delete your application and your contact details no later than three months after our answer, or earlier if you ask us to. If you join the team or become one of our streamers, we keep what we need for working together.</p>
         </>
