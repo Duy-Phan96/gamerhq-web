@@ -104,6 +104,7 @@ export default async function PrivacyPage() {
       <h2>Discord</h2>
       <p>The Join buttons lead to Discord. From there, the <a href="https://discord.com/privacy" rel="noreferrer">privacy policy of Discord</a> applies. Discord also processes data in the USA.</p>
       <p>If you join via a streamer&apos;s invite link, our bot keeps your user ID for up to 7 days to count who stays. The team sees only numbers.</p>
+      <p>If you create your own invite link for friends, our bot keeps your user ID, the link and weekly totals until you leave the server. Then it deletes the link too. If you join via a friend&apos;s link, it keeps your user ID for up to 7 days to count who stays. Your friend sees only numbers, never names. If you are the only one who joined, they can still work out that it was you.</p>
 
       <h2 id="youtube">Our YouTube uploads</h2>
       <p>With our internal app “GamerHQ YouTube” we upload our own videos to our own YouTube channel. The app uses YouTube API Services. Only the operator of GamerHQ connects a Google account to it. Visitors and members never do, and we receive no Google data about them.</p>

@@ -12,7 +12,7 @@ import { EarnedList, Standing, XpSources } from "../../../components/progress-vi
 import { HomeWaiting, Waiting } from "../../../components/skeleton";
 import { VoteBand } from "../../../components/vote-band";
 import { getSession } from "../../../lib/auth/session";
-import { getCollection, getDailies, getMemberCards, getMemberEvents } from "../../../lib/member-profile";
+import { getCollection, getDailies, getInvite, getMemberCards, getMemberEvents } from "../../../lib/member-profile";
 import { getProgress, type ProgressResult } from "../../../lib/member-progress";
 import { getNews } from "../../../lib/public-data";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
@@ -38,12 +38,13 @@ type Home = {
   dailies: ReturnType<typeof getDailies>;
   collection: ReturnType<typeof getCollection>;
   news: ReturnType<typeof getNews>;
+  invite: ReturnType<typeof getInvite>;
 };
 
 /** Asks for everything at once. Each part can be slow or fail on its own. */
 const load = (token: string): Home => ({
   progress: getProgress(token), members: getMemberCards(token), events: getMemberEvents(token),
-  dailies: getDailies(token), collection: getCollection(token), news: getNews(),
+  dailies: getDailies(token), collection: getCollection(token), news: getNews(), invite: getInvite(token),
 });
 
 function Frame({ name, children }: { name: string; children: ReactNode }) {
@@ -90,7 +91,11 @@ async function Events({ events: of }: Pick<Home, "events">) {
   );
 }
 
-function Players({ members }: { members: Awaited<Home["members"]> }) {
+async function InviteFriends({ invite: of }: Pick<Home, "invite">) {
+  return (await of).state === "ok" && <p><Link className="textlink" href="/me/invite" prefetch={false}>Invite friends with your own link</Link></p>;
+}
+
+function Players({ members, children }: { members: Awaited<Home["members"]>; children: ReactNode }) {
   const games = members.state === "ok" ? members.list.games.map((game) => game.name) : [];
   const looking = members.state === "ok"
     ? members.list.cards.filter((card) => card.now && games.includes(card.now.game) && card.id !== members.list.own) : [];
@@ -105,6 +110,7 @@ function Players({ members }: { members: Awaited<Home["members"]> }) {
             ))}</ul>
           ) : <p>Nobody is looking in your games right now. Be the first.</p>}
       <p><Link className="textlink" href="/me/members" prefetch={false}>Find players</Link></p>
+      {children}
     </section>
   );
 }
@@ -140,7 +146,7 @@ async function Home({ name, home }: { name: string; home: Home }) {
       </div>
       <div className="stats">
         <Suspense fallback={<Waiting />}><Events events={home.events} /></Suspense>
-        <Players members={members} />
+        <Players members={members}><Suspense><InviteFriends invite={home.invite} /></Suspense></Players>
       </div>
       <Suspense><News news={home.news} /></Suspense>
       <VoteBand title="Help more players find us" text="Vote for GamerHQ on the Discord server lists." />
