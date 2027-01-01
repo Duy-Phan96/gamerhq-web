@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Fragment } from "react";
 import { EventCalendar } from "../../../../components/event-calendar";
 import { GamePicture } from "../../../../components/game-picture";
 import { Scene } from "../../../../components/scene";
@@ -12,7 +11,6 @@ import { noCover } from "../../../../lib/game-covers";
 import { gameInfo } from "../../../../lib/game-info";
 import { findGame, slugOf } from "../../../../lib/game-pages";
 import { gameText } from "../../../../lib/game-texts";
-import { kindPages } from "../../../../lib/kind-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
 import { memberEditEnabled } from "../../../../lib/public-site";
 
@@ -37,14 +35,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PublicGamePage({ params }: Props) {
   await connection();
   const now = new Date().getTime();
-  const [game, events, games] = await Promise.all([find(params), getEvents(), getGames()]);
+  const [game, events] = await Promise.all([find(params), getEvents()]);
   if (!game) notFound();
   const pages = withPages(events ?? []);
   const own = pages.filter((event) => event.game === game.name);
   const open = pages.filter((event) => !event.game).slice(0, OPEN_EVENTS);
   const { kinds, coop, link } = gameInfo(game.name, game.tags);
   const text = gameText(game.name);
-  const known = kindPages(games);
   const member = (path: string) => memberEditEnabled(process.env) ? path : "/join";
   return (
     <section className="page">
@@ -53,10 +50,7 @@ export default async function PublicGamePage({ params }: Props) {
         <GamePicture name={game.name} />
         <div>
           <h1>Find people to play {game.name} with</h1>
-          <p>{[...kinds, ...(coop ? ["Co-op"] : [])].map((kind, index) => {
-            const page = known.find((entry) => entry.kind === kind);
-            return <Fragment key={kind}>{index > 0 && " · "}{page ? <Link className="textlink" href={`/games/kind/${page.slug}`} prefetch={false}>{kind}</Link> : kind}</Fragment>;
-          })}</p>
+          <p>{[...kinds, coop && "Co-op"].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="about">
           {text && <p>{text.about}</p>}
