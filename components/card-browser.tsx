@@ -14,7 +14,7 @@ const STEAM = "steam";
 
 /** The name of the game, linked to Steam when it is not one of ours. */
 export function SearchGame({ search: { game, url } }: { search: Search }) {
-  return url ? <a href={url} target="_blank" rel="noopener noreferrer">{game}</a> : game;
+  return url ? <a className="textlink" href={url} target="_blank" rel="noopener noreferrer">{game}</a> : game;
 }
 
 export function CardBrowser({ list, game = "" }: { list: CardList; game?: string }) {

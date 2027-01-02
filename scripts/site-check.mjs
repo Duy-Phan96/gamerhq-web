@@ -558,6 +558,7 @@ async function checkSteamSearch(context, origin) {
     await page.getByLabel("Name of the game on Steam").fill("midnight");
     await page.getByText("Shift at Midnight", { exact: true }).click();
     await page.getByText("#gaming-chat").waitFor();
+    await page.getByText("Not the right one?").waitFor();
     if (shots) await page.screenshot({ path: `${shots}/steam-search.png`, fullPage: true });
     await start.click();
     await stop.waitFor();

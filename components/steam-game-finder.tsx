@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MAX_SEARCH, MIN_SEARCH, searchText, type SteamGame } from "../lib/steam-games";
 
@@ -33,7 +34,7 @@ export function SteamGameFinder({ chosen, onChoose }: { chosen: SteamGame | null
   const message = !text ? `Type at least ${MIN_SEARCH} characters.`
     : !current ? "Searching…"
       : !current.games ? "Steam does not answer right now. Try again in a few minutes."
-        : current.games.length ? "" : "Nothing found. A game from our own list is under “Games”.";
+        : current.games.length ? "" : "Nothing found.";
   return (
     <div className="steam-finder">
       <div className="finder">
@@ -51,6 +52,7 @@ export function SteamGameFinder({ chosen, onChoose }: { chosen: SteamGame | null
           </div>
         </fieldset>
       )}
+      {current?.games && <p className="zone">Not the right one? Games from our own list are left out here. Add yours under <Link className="textlink" href="/me/games" prefetch={false}>Games</Link>, then pick it above.</p>}
     </div>
   );
 }
