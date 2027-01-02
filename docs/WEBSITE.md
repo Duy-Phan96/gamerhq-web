@@ -183,6 +183,8 @@ Change both together, and promise only what exists.
 - Covers come from IGDB, the game database of Twitch (owner 2026-12-25: "yes, except where it is forbidden"). The repository
   holds only their IDs (`lib/game-covers.json`), never the pictures. `/covers/<small|big>/<id>` fetches a cover once, keeps it
   in memory and serves nothing outside the list, so visitors send no data to IGDB. If IGDB does not answer, the tile stays.
+- `instrumentation.ts` keeps the public pages warm (`lib/warm-up.ts`): after a start the server opens `/`, `/games` and every cover on them,
+  then both pages every four minutes. Without it the first visitor after a release or a quiet hour waits for the bot and for IGDB.
 - **No cover without a written yes of the publisher.** A test keeps these games out; they show the tile. Requests are the
   owner's (Riot and Larian were asked on 2026-12-25, others on 2026-12-29). Rules read on 2026-12-25 and 2026-12-29:
 
@@ -250,7 +252,8 @@ Every round, for an improvement as well as a new feature:
 4. **Release**: passed? The session releases the same version to Production and sends the owner
    a report: what was tested and what is new.
 5. **Check live**: Actions → *Site check* → **Run workflow** opens the public pages of
-   gamerhq.app. It also runs every Monday and only reads. A red run is the start of the
+   gamerhq.app. It also runs every Monday and only reads. A slow page is opened twice and counts only
+   if it is slow both times. A red run is the start of the
    next round; GitHub sends the owner an e-mail.
 
 ## Operate
