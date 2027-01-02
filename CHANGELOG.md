@@ -26,6 +26,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The page for an unknown address inside the website shows the header only once.
 - Nine kinds of games have a page for people who look for company but have no game in mind yet, such as `/games/kind/co-op`: games for
   a first evening, tips for the group, the next events and all games of that kind. The list of games and every game link to them.
+- On the Members page, members can look for players in any game on Steam, not only in the games of our list. The choice shows once the
+  bot takes such games.
 - Members can create their own invite link for friends at `/me/invite` and see how many of them joined and stayed, never who. The page
   and the link to it stay hidden until the bot offers the links. The privacy page covers them.
 - The look back at December 2026 says that voice time, events and XP count from 17 December.

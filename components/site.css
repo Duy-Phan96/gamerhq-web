@@ -489,6 +489,11 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .looking { margin-top: 28px; padding: 24px; background: var(--surface-container); border-radius: var(--corner-xl); }
 .site .looking h2 { font-size: 22px; }
 .site .looking .cta { margin-top: 20px; }
+.site .steam-finder { margin-top: 16px; }
+.site .steam-finder .finder { max-width: 560px; }
+.site .steam-finder fieldset { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
+.site .steam-finder legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+.site .steam-finder .picks { margin-top: 8px; }
 .site .looking [role="status"]:empty { display: none; }
 
 /* Progress */

@@ -54,6 +54,7 @@ export function memberEditEnabled(environment: Record<string, string | undefined
 }
 
 const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages", "invite"].map((section) => `/api/me/${section}`));
+const EDIT_READS = new Set(["/api/me/steam-games"]);
 const EDIT_PAGES = new Set(["/me/profile", "/me/notifications", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/recap", "/me/invite", "/me/streamer"]);
 const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
 const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
@@ -81,7 +82,7 @@ export function publicSiteDecision(
   if (pathname.toLowerCase().startsWith("/api/app/")) return "not-found";
   if (memberLogin && pathname === "/api/auth/logout") return method === "POST" ? "allow" : "method-not-allowed";
   if (memberLogin && MEMBER_PATHS.has(pathname)) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
-  if (memberEdit && (EDIT_PAGES.has(pathname) || DETAIL_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
+  if (memberEdit && (EDIT_PAGES.has(pathname) || EDIT_READS.has(pathname) || DETAIL_PAGE.test(pathname))) return method === "GET" || method === "HEAD" ? "allow" : "method-not-allowed";
   // Applications work without a sign-in, but only together with the rest of the forms.
   if (memberEdit && pathname === "/api/applications") return method === "PUT" ? "allow" : "method-not-allowed";
   if (memberEdit && EDIT_PATHS.has(pathname)) return method === "PUT" ? "allow" : "method-not-allowed";

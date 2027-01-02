@@ -52,7 +52,7 @@ export default async function PrivacyPage() {
             <li>Profile: games, platforms, hobbies and optional details become roles. Your texts appear on your member card. Other members can see both.</li>
             <li>Events: the host and the other players see in Discord that you take part.</li>
             <li>Requests: your ticket, idea or application goes to our team in Discord.</li>
-            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. {PHONE_MESSAGES && "Members who asked for it can get a message on their phone, which names the game but not you. "}The search ends at the time you chose, or when you stop it.</li>
+            <li>Looking for players: other signed-in members see your name, your game and the end time, here and in our app. For many games they also appear in the game&apos;s channel in our Discord, and members who picked the game can get a ping there. Games from Steam that are not in our list appear in #gaming-chat, where members who picked “Other Games” can get a ping. To find such a game, our bot sends the words you type to Steam, but nothing about you. {PHONE_MESSAGES && "Members who asked for it can get a message on their phone, which names the game but not you. "}The search ends at the time you chose, or when you stop it.</li>
           </ul>
 
           <h2>Member cards</h2>

@@ -1,4 +1,6 @@
 /** Shared by server and browser: member cards that signed-in members can browse. */
+import { steamPage } from "./steam-games.ts";
+
 export type CardSummary = {
   id: string;
   name: string;
@@ -17,12 +19,14 @@ export type CardSummary = {
 export const PHONE_MESSAGES: boolean = false;
 
 export type OwnGame = { id: string; name: string; discord: boolean };
-type Search = { game: string; until: string };
+/** `url` is the page on Steam of a game that is not in our own list. */
+export type Search = { game: string; until: string; url?: string };
 /**
  * `alerts` says whether the bot can send messages about a search to the phones of other members, null for an older bot.
+ * `steam` is null for a bot that takes no games from Steam; its `discord` says whether such a search appears in #gaming-chat.
  * `looking` is the member's own search, also while their card is hidden.
  */
-export type CardList = { visible: boolean; own: string | null; alerts: boolean | null; looking: Search | null; games: OwnGame[]; cards: CardSummary[] };
+export type CardList = { visible: boolean; own: string | null; alerts: boolean | null; steam: { discord: boolean } | null; looking: Search | null; games: OwnGame[]; cards: CardSummary[] };
 export type Card = CardSummary & {
   about: string;
   interests: string;
@@ -49,8 +53,9 @@ function parseSummary(body: unknown): CardSummary | null {
 }
 
 const parseSearch = (value: unknown): Search | null => {
-  const { game, until } = (value ?? {}) as Record<string, unknown>;
-  return text(game) && text(until) && !Number.isNaN(Date.parse(until)) ? { game, until } : null;
+  const { game, until, url } = (value ?? {}) as Record<string, unknown>;
+  const page = steamPage(url);
+  return text(game) && text(until) && !Number.isNaN(Date.parse(until)) ? { game, until, ...(page && { url: page }) } : null;
 };
 
 export function parseCards(body: unknown): CardList | null {
@@ -61,6 +66,7 @@ export function parseCards(body: unknown): CardList | null {
     visible: data.visible,
     own: isCardId(data.own) ? data.own : null,
     alerts: PHONE_MESSAGES && typeof data.alerts === "boolean" ? data.alerts : null,
+    steam: data.steam && typeof data.steam === "object" ? { discord: data.steam.discord === true } : null,
     looking: parseSearch(data.looking),
     games: (Array.isArray(data.games) ? data.games : []).filter((game: OwnGame | null) => text(game?.id) && text(game?.name))
       .map(({ id, name, discord }: OwnGame) => ({ id, name, discord: discord === true })),

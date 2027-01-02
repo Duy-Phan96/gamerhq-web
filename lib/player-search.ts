@@ -8,18 +8,22 @@ const NOTHING = { game: null, hours: null };
 /** The search that the member runs right now. */
 export const ownSearch = (list: CardList) => list.looking ?? list.cards.find((card) => card.id === list.own)?.now ?? null;
 
+/** A game from Steam is not in our own list, so no role tells who plays it. */
+const fromSteam = (id: string) => id.startsWith("steam:");
+
 /** What a member has to read before a search in this game starts. */
-export function audienceOf({ alerts }: Pick<CardList, "alerts">, { name, discord }: OwnGame): string[] {
+export function audienceOf({ alerts }: Pick<CardList, "alerts">, { id, name, discord }: OwnGame): string[] {
   return [
     "Signed-in members see your name, the game and the end time.",
-    discord && `They also appear in the ${name} channel in our Discord, and members who picked the game can get a ping there.`,
-    alerts && "Members who asked for it can get a message on their phone. It names the game, not you.",
+    discord && fromSteam(id) && "They also appear in #gaming-chat in our Discord, and members who picked “Other Games” can get a ping there.",
+    discord && !fromSteam(id) && `They also appear in the ${name} channel in our Discord, and members who picked the game can get a ping there.`,
+    alerts && !fromSteam(id) && "Members who asked for it can get a message on their phone. It names the game, not you.",
   ].filter((line) => typeof line === "string");
 }
 
 /** The bot tells others only what the member was told before, and older bots refuse unknown fields. */
 export const startSearch = ({ alerts }: Pick<CardList, "alerts">, { id, discord }: OwnGame, hours: number) =>
-  ({ game: id, hours, ...(discord && { discord }), ...(alerts && { informed: true }) });
+  ({ game: id, hours, ...(discord && { discord }), ...(alerts && !fromSteam(id) && { informed: true }) });
 
 /** The answer of `/api/app/v1/me/looking`. */
 export function searchState(list: CardList) {
