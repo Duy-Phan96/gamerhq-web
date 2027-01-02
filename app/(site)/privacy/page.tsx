@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { readOperator } from "../../../lib/legal";
-import { getOpenPositions } from "../../../lib/public-data";
+import { getGames, getOpenPositions } from "../../../lib/public-data";
 import { PHONE_MESSAGES } from "../../../lib/member-cards";
 import { memberEditEnabled, memberLoginEnabled } from "../../../lib/public-site";
 
@@ -15,10 +15,11 @@ export default async function PrivacyPage() {
   const memberLogin = memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED);
   const memberEdit = memberEditEnabled(process.env);
   const guestApplications = memberEdit && (await getOpenPositions()) !== null;
+  const joining = memberLogin && (await getGames()).some((game) => game.id);
   return (
     <section className="page legal">
       <h1>Privacy policy</h1>
-      <p>We collect as little as possible: no tracking, no advertising networks, no analytics and no content loaded from other companies. Updated in December 2026.</p>
+      <p>We collect as little as possible: no tracking, no advertising networks, no analytics and no content loaded from other companies. Updated in January 2027.</p>
 
       <h2>Who is responsible</h2>
       <address>
@@ -41,6 +42,14 @@ export default async function PrivacyPage() {
         <>
           <h2>When you sign in with Discord</h2>
           <p>Discord tells us your user ID, your names and your profile picture reference. Together with the access that Discord grants us, they are stored encrypted in a cookie in your browser, not in a database of this website. With them, our Discord bot shows you your own level, rank, XP and achievements, your Dailies and when you earned XP. The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR). You can also remove our access in Discord under Settings, Authorized Apps.</p>
+        </>
+      )}
+
+      {joining && (
+        <>
+          <h2 id="join-games">When you join with your games</h2>
+          <p>You can pick games here and let our Discord bot add you to our server. Discord then asks you for the permission and gives us an access key. Our server and our bot use it once: to read your user ID and to add you. Neither of them stores it. The bot then gives you a role for each game you picked, which other members can see. For up to ten minutes, encrypted cookies in your browser keep the way to Discord and back, the games you picked and the result. They need no separate consent (§ 25(2) TDDDG).</p>
+          <p>The legal basis is providing the feature you asked for (Art. 6(1)(b) GDPR). You can change your games in Discord at any time. If you do not want this, use our <a href="/join">normal invite</a>. You can also remove our access in Discord under Settings, Authorized Apps.</p>
         </>
       )}
 

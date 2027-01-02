@@ -10,13 +10,15 @@ export type OAuthAttempt = {
   createdAt: number;
   /** Set when the mobile app started the sign-in; the result then goes back to the app. */
   appChallenge?: string;
+  /** Set when someone joins our server with these games; no session starts then. */
+  games?: string[];
 };
 
 /** Sends the browser to Discord and remembers the attempt in a sealed cookie. */
 export function beginDiscordSignIn(
   config: DiscordOAuthConfig,
   scope: string,
-  target: Pick<OAuthAttempt, "returnTo" | "appChallenge">,
+  target: Pick<OAuthAttempt, "returnTo" | "appChallenge" | "games">,
 ) {
   const state = randomBase64Url();
   const verifier = randomBase64Url(48);

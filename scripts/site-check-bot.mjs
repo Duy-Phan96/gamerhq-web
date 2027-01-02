@@ -8,6 +8,7 @@ const games = library.map(({ name, tags }, index) => ({ id: String(index + 1), n
 const at = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString();
 // Long names on purpose: they are what breaks a narrow page.
 const NAMES = ["Nova", "xX_TheVeryLongGamerNameOf2026_Xx", "Mäx 🎮", "Kim", "Donaudampfschifffahrtsgesellschaft"];
+const POPULAR = ["Minecraft", "Overwatch 2", "League of Legends", "Valorant", "Counter-Strike 2", "Fortnite", "Grand Theft Auto V", "Apex Legends", "Rocket League", "Valheim", "Rust", "Dead by Daylight", "Phasmophobia", "Lethal Company"];
 const LONG = "Looking for relaxed people who like co-op games in the evening and do not mind a wipe or two.";
 
 const events = Array.from({ length: 6 }, (_, i) => ({
@@ -37,7 +38,7 @@ achievements.push(...pictures.map((name, i) => ({
 
 const ANSWERS = {
   // Numbers for the order of the list. No page may show them.
-  games: { games: library.map((game, i) => i > 3 ? game : { ...game, players: 9040 - i * 12 }) },
+  games: { games: library.map((game, i) => ({ ...game, id: games[i].id, ...(POPULAR.includes(game.name) && { players: 9040 - POPULAR.indexOf(game.name) * 2 }) })) },
   events: { available: true, events },
   "past-events": { available: true, days: 60, events: pastEvents },
   leaderboard: { entries: NAMES.map((name, i) => ({ name, rank: "Gold III", level: 13 - i, totalXp: 1_239_200 - i })) },
@@ -141,6 +142,11 @@ function showCard({ visible }) {
   ANSWERS["me/streamer-card"].visible = visible;
   return { saved: true };
 }
+/** Like the bot: adds the person to the server, which needs at least one known game. */
+function join({ games: ids }, signedIn) {
+  if (!signedIn || !ids.length || !ids.every((id) => games.some((game) => game.id === id))) return undefined;
+  return { joined: true, existing: false, games: "saved", url: "https://discord.com/channels/1/2" };
+}
 function pickGames({ add, remove }) {
   for (const game of ANSWERS["me/profile"].games) game.selected = add.includes(game.id) || (game.selected && !remove.includes(game.id));
   return { saved: true };
@@ -178,7 +184,7 @@ const setAlerts = ({ token, on, language, platform }) => (token && typeof on ===
 
 const CHANGES = {
   "me/looking": look, "me/looking-alerts": setAlerts,
-  applications: applyAsGuest,
+  applications: applyAsGuest, join,
   "me/games": pickGames, "me/messages": switchMessage, "me/reminders": remind, "me/invite": createInvite,
   "me/streamer-card": saveCard, "me/streamer-card-visible": showCard, "me/requests": apply };
 

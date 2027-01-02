@@ -48,7 +48,7 @@ async function startSite(botUrl) {
     user: { id: "1", username: "nova", globalName: "Nova", avatar: null },
     discord: { accessToken: "site-check", refreshToken: null, tokenType: "Bearer", scope: "identify", expiresAt: Date.now() + 3_600_000 },
   }, secret);
-  return { origin, session, stop: () => server.kill() };
+  return { origin, session, seal: (value) => sealJson(value, secret), stop: () => server.kill() };
 }
 
 const chooseLight = (context, origin) => context.addCookies([{ name: "gamerhq_theme", value: "light", url: origin }]);
@@ -544,6 +544,42 @@ async function checkInvite(context, origin) {
   await page.close();
 }
 
+/** Chosen games go to Discord with the permission to join, and the page afterwards says what happened. */
+async function checkJoin(browser, origin, seal) {
+  const context = await browser.newContext({ viewport: SCREENS.phone });
+  context.setDefaultTimeout(10_000);
+  const wide = await browser.newContext({ viewport: SCREENS.desktop });
+  await chooseLight(wide, origin);
+  await Promise.all([checkPage(context, origin, "/join/games", "phone"), checkPage(wide, origin, "/join/games", "desktop")]);
+  await wide.close();
+  const page = await context.newPage();
+  const back = async (answer) => {
+    await context.addCookies([{ name: "gamerhq_join", value: seal(answer), url: `${origin}/join/games` }]);
+    await page.goto(`${origin}/join/games?done`);
+  };
+  try {
+    await page.goto(`${origin}/join/games?pick=overwatch-2`);
+    if (!await page.getByLabel("Overwatch 2", { exact: true }).isChecked()) report("join", "the game of the link is not chosen");
+    await page.getByLabel("Search games").fill("valheim");
+    await page.locator(".picks label", { hasText: "Valheim" }).click();
+    await page.getByLabel("Search games").fill("");
+    if (shots) await page.screenshot({ path: `${shots}/join-chosen.png`, fullPage: true });
+    const start = await fetch(origin + await page.getByRole("link", { name: "Join on Discord" }).getAttribute("href"), { redirect: "manual" });
+    const discord = new URL(start.headers.get("location"));
+    if (discord.origin !== "https://discord.com" || discord.searchParams.get("scope") !== "identify guilds.join") report("join", `leads to ${discord}`);
+    if ((await fetch(`${origin}/api/auth/discord/join?game=x`)).status !== 404) report("join", "takes an unknown kind of game");
+    await back({ games: ["1"], joined: { existing: false, games: "saved", url: "https://discord.com/channels/1/2" } });
+    await page.getByRole("heading", { name: "Welcome to GamerHQ" }).waitFor();
+    if (shots) await page.screenshot({ path: `${shots}/join-done.png` });
+    await back({ games: ["1"], problem: "discord_denied" });
+    await page.getByText("You stopped on Discord").waitFor();
+    if (await page.locator(".picks :checked").count() !== 1) report("join", "the choice is gone after a problem");
+  } catch (error) {
+    report("join", error.message.split("\n")[0]);
+  }
+  await context.close();
+}
+
 /** A search for a game from Steam starts after picking it, links to Steam and can be stopped. */
 async function checkSteamSearch(context, origin) {
   const page = await context.newPage();
@@ -634,6 +670,7 @@ try {
     await context.close();
   }));
   if (site.session) await checkGuestApplication(browser, site.origin);
+  if (site.session) await checkJoin(browser, site.origin, site.seal);
   if (site.session) await checkGamePages(browser, site.origin, links);
   if (site.session) await Promise.all([checkEventPages(browser, site.origin, links), checkStreamerPages(browser, site.origin, links), checkSharedPages(browser, site.origin, links)]);
   if (site.session) {

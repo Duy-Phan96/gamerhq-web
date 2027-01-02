@@ -1,4 +1,5 @@
 /** Server-only: read and change a signed-in member's own profile, events and requests, and member cards, through the bot. */
+import { parseJoined, type JoinAnswer } from "./join-games.ts";
 import { parseCollection, type Collection } from "./member-achievements.ts";
 import { isCardId, parseCard, parseCards, type Card, type CardList } from "./member-cards.ts";
 import { parseDailies, parseHistory, type Dailies, type XpHistory } from "./member-dailies.ts";
@@ -24,6 +25,7 @@ const CODES = new Set([
   "resting", "no_monster", "away", "hunt_off", "no_card", "not_offered", "event_limit",
   "not_open", "links_full",
   "no_game", "steam_unavailable",
+  "consent_missing", "banned", "server_limit",
 ]);
 
 const STATUS: Record<string, number> = {
@@ -255,6 +257,17 @@ export async function sendOpenApplication(
 }
 
 const CHANGES: readonly string[] = [...SECTIONS, "events", "invitations", "reminders", "requests", "card", "looking", "streamer-card", "streamer-card-visible", "messages", "invite"];
+/** Adds the owner of the token to our server and gives them these games. The token is used for this one request only. */
+export async function joinWithGames(
+  games: string[], accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<JoinAnswer> {
+  const answer = await ask("/public/v1/join", accessToken, {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ games }),
+  }, 20_000, settings, fetchImpl);
+  const joined = answer.ok ? parseJoined(answer.body) : null;
+  return joined ? { games, joined } : { games, problem: answer.ok ? "unavailable" : answer.code };
+}
+
 export const isSection = (value: string): value is ChangeName => CHANGES.includes(value);
 
 /** Only our own pages may send changes. The public address is the one Discord sends members back to. */

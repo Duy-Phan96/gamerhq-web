@@ -1,5 +1,6 @@
 /** Server-only client for the bot's read-only public API. Never import it in client components. */
 import library from "./game-library.json" with { type: "json" };
+import { isGameId } from "./join-games.ts";
 import { plainLabel } from "./member-progress.ts";
 import { parseOpenPositions } from "./member-requests.ts";
 
@@ -34,7 +35,7 @@ export type Deal = {
   id: string; title: string; category: string; partner: string; price: number | null; regularPrice: number | null;
   currency: string; discount: number | null; note: string | null; url: string; postedAt: string; endsAt: string | null;
 };
-export type Game = { name: string; tags: string[]; /** Only for the order of the list, never shown. */ players?: number };
+export type Game = { name: string; tags: string[]; /** Missing while the bot cannot add new members with their games. */ id?: string; /** Only for the order of the list, never shown. */ players?: number };
 
 const FRESH_MS = 60_000;
 const STALE_MS = 60 * 60_000;
@@ -88,7 +89,7 @@ export function parseGames(body: unknown): Game[] | null {
   if (!Array.isArray(data?.games)) return null;
   const games = data.games.flatMap((item) => typeof item?.name === "string"
     ? [{ name: item.name, tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : [],
-        ...(isCount(item.players) ? { players: item.players } : {}) }]
+        ...(isGameId(item.id) && { id: item.id }), ...(isCount(item.players) ? { players: item.players } : {}) }]
     : []);
   return games.length ? games : null;
 }
