@@ -43,14 +43,20 @@ export const FORMS: Record<RequestKind, { title: string; intro: string; fields: 
     fields: [{ name: "name", label: "Name of the game", limit: 100 }],
   },
   application: {
-    title: "Join the team",
-    intro: "The team answers in a private chat in Discord.",
+    title: "Join our team",
+    intro: "The team reads your answers and replies in a private chat in Discord.",
     fields: [
-      { name: "motivation", label: "Why would you like to join the team?", limit: 250, rows: 4 },
+      { name: "motivation", label: "Why would you like to join our team?", limit: 250, rows: 4 },
       { name: "contribution", label: "", limit: 250, rows: 4 },
     ],
   },
 };
+
+/**
+ * Positions nobody can pick for now (owner 2027-01-02: casters are on hold, not removed). Empty the list to offer them again.
+ * Whoever already wrote to the team still sees their chat.
+ */
+export const ON_HOLD: readonly string[] = ["COMMENTATOR_APPLICATION"];
 
 /** Only links to a Discord chat, or a message in it, are passed on. */
 export function chatLink(value: unknown): string | null {
@@ -66,6 +72,7 @@ export function parseRequests(body: unknown): MemberRequests | null {
   return {
     eventRequests: data.eventRequests,
     applications: data.applications.filter(complete(["position", "label", "question"]))
+      .filter(({ position }: { position: string }) => !ON_HOLD.includes(position))
       .map(({ position, label, question }: MemberRequests["applications"][number]) => ({ position, label, question })),
     tickets: data.tickets.filter(complete(["type", "subject", "status", "createdAt"]))
       .map(({ type, subject, status, createdAt, url }: MemberRequests["tickets"][number]) => ({ type, subject, status, createdAt, url: chatLink(url) })),

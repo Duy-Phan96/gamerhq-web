@@ -10,6 +10,7 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 
 ### Public GamerHQ website
 
+- "Join our team" replaces the applications on `/team`: each role has its own button ("Join as an event manager", "Join as a moderator") that picks it in the form. The team still talks to people before it gives a role. Casters are on hold (`ON_HOLD` in `lib/member-requests.ts`): hidden everywhere, and back once the list is empty.
 - The ranks show what each one adds: hosting events from Silver, more monster hits from Gold, a boss from Platinum, an own monster from Diamond, card colour and title from Master. The Daily for messages names 2 instead of 10, as in the bot.
 - Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.

@@ -3,7 +3,7 @@ import test from "node:test";
 import { getMemberRequests, refusalStatus, saveSection, sendOpenApplication } from "../lib/member-profile.ts";
 import { chatLink, parseOpenPositions, parseRequests, statusText } from "../lib/member-requests.ts";
 import { memberReturnPath } from "../lib/auth/return-path.ts";
-import { teamState } from "../lib/team-application.ts";
+import { chatName, teamState, WANTED } from "../lib/team-application.ts";
 import { LIMITS, openApplication, STREAMER, streamerFields } from "../lib/streamer-application.ts";
 import { EMAIL_LIMIT, isEmail, openApplicationBody, PER_VISITOR, visitorKey, visitorLimit } from "../lib/open-applications.ts";
 import { publicSiteDecision } from "../lib/public-site.ts";
@@ -52,8 +52,8 @@ test("only an application the team still works on replaces the form", () => {
 });
 
 test("the sign-in returns only to known pages", () => {
-  for (const page of ["/streamers/apply", "/team", "/me/games", "/me/members", "/me/members?game=Baldur's%20Gate%203", "/me/requests"]) assert.equal(memberReturnPath(page), page);
-  for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x", "/me/members?game=a&x=//evil.example", "/me/members?game=/../"]) assert.equal(memberReturnPath(other), "/me");
+  for (const page of ["/streamers/apply", "/team", "/team?as=event-manager", "/me/games", "/me/members", "/me/members?game=Baldur's%20Gate%203", "/me/requests"]) assert.equal(memberReturnPath(page), page);
+  for (const other of [null, "/", "//evil.example", "https://evil.example/streamers/apply", "/streamers/apply/../x", "/team?as=//evil.example", "/me/members?game=a&x=//evil.example", "/me/members?game=/../"]) assert.equal(memberReturnPath(other), "/me");
 });
 
 test("the team page offers open positions without a running application", () => {
@@ -66,7 +66,20 @@ test("the team page offers open positions without a running application", () => 
   });
   assert.deepEqual(state.running.map(({ type }) => type), ["Moderator Application"]);
   assert.deepEqual(state.positions.map(({ label }) => label), ["Event Manager"]);
-  assert.deepEqual(state.paused, ["Caster"]);
+  assert.deepEqual(state.paused, []);
+});
+
+test("casters are on hold: nobody can pick them, a running chat stays visible", () => {
+  const caster = { position: "COMMENTATOR_APPLICATION", label: "Commentator", question: "?" };
+  const type = "Commentator Application";
+  const requests = parseRequests({ ...body, applications: [caster], tickets: [{ ...body.tickets[0], type, subject: type }] })!;
+  assert.deepEqual(requests.applications, []);
+  assert.deepEqual(parseOpenPositions({ applications: [caster] }), []);
+  assert.deepEqual(WANTED.map(({ title }) => title), ["Event manager", "Moderator"]);
+  const { running, paused } = teamState(requests);
+  assert.deepEqual(running.map((ticket) => chatName(ticket.type)), ["Join as a caster"]);
+  assert.deepEqual(paused, ["Event manager", "Moderator"]);
+  assert.equal(chatName("General Support"), "General Support");
 });
 
 const guest = { position: STREAMER, motivation: "Fun", contribution: "twitch.tv/x", email: "", trap: "" };

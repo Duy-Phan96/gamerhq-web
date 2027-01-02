@@ -13,7 +13,7 @@ const PROBLEMS: Record<string, string> = {
   contact_missing: "Please check your email address. We need it to answer you.",
   not_ready: "The team has to finish the setup first. Please tell us in Discord.",
 };
-const TOO_MANY_APPLICATIONS = "We cannot take this application right now. If you already applied, we have it. Otherwise try again tomorrow, or join our Discord and apply there.";
+const TOO_MANY_APPLICATIONS = "We cannot take this right now. If you already wrote to us, we have it. Otherwise try again tomorrow, or join our Discord and write to us there.";
 export type SendResult = { sent: boolean; text: string; url?: string | null };
 
 /** Sends an application of somebody who is not in our Discord. */

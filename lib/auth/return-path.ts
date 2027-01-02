@@ -1,5 +1,5 @@
 /** Members come back to their own area, or to a public page with an application form. */
-const MEMBER_PATHS = ["/streamers/apply", "/team", "/me/games", "/me/members", "/me/requests"];
+const MEMBER_PATHS = ["/streamers/apply", "/team", "/team?as=event-manager", "/team?as=moderator", "/me/games", "/me/members", "/me/requests"];
 export const memberReturnPath = (candidate: string | null) =>
   candidate && (MEMBER_PATHS.includes(candidate) || /^\/me\/members\?game=[\w%.!'()*-]{1,200}$/.test(candidate) ? candidate : null) || "/me";
 

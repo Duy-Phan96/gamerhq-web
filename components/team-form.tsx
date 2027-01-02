@@ -7,19 +7,21 @@ import { TEAM, TEAM_LIMIT } from "../lib/team-application";
 import { ContactField, NO_CONTACT } from "./contact-field";
 import { sendOpenApplication, sendRequest, type SendResult } from "./send-request";
 
-const UNCONFIRMED = "We could not confirm that your application arrived. Reload the page before you send it again.";
-const GUEST_UNCONFIRMED = "We could not confirm that your application arrived. Please try again in a few minutes.";
+const UNCONFIRMED = "We could not confirm that your answers arrived. Reload the page before you send it again.";
+const GUEST_UNCONFIRMED = "We could not confirm that your answers arrived. Please try again in a few minutes.";
 
-/** `guest`: somebody who is not in our Discord, who needs a contact instead of the private chat. */
-export function TeamForm({ positions, guest }: { positions: MemberRequests["applications"]; guest?: { signedIn: boolean } }) {
+/** `chosen`: the role whose button was pressed. `guest`: somebody who is not in our Discord, who needs a contact instead of the private chat. */
+export function TeamForm({ positions, chosen, guest }: { positions: MemberRequests["applications"]; chosen?: string; guest?: { signedIn: boolean } }) {
   const router = useRouter();
-  const [picked, setPicked] = useState("");
+  const [picked, setPicked] = useState({ chosen, position: chosen });
+  // The button of another role on this page changes the choice and keeps the texts.
+  if (picked.chosen !== chosen) setPicked({ chosen, position: chosen });
   const [texts, setTexts] = useState({ motivation: "", contribution: "" });
   const [contact, setContact] = useState(NO_CONTACT);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SendResult | null>(null);
   // After sending, that position is no longer in the list.
-  const role = positions.find(({ position }) => position === picked) ?? positions[0];
+  const role = positions.find(({ position }) => position === picked.position) ?? positions[0];
 
   async function send() {
     setSending(true);
@@ -33,7 +35,7 @@ export function TeamForm({ positions, guest }: { positions: MemberRequests["appl
     if (!guest) router.refresh();
   }
 
-  const fields = [["motivation", "Why would you like to join the team?"], ["contribution", role?.question]] as const;
+  const fields = [["motivation", "Why would you like to join our team?"], ["contribution", role?.question]] as const;
   return (
     <div className="desk">
       {role && (
@@ -42,7 +44,7 @@ export function TeamForm({ positions, guest }: { positions: MemberRequests["appl
             <legend>What would you like to do?</legend>
             {positions.map(({ position }) => (
               <label key={position}>
-                <input type="radio" name="position" checked={position === role.position} onChange={() => { setPicked(position); setResult(null); }} />
+                <input type="radio" name="position" checked={position === role.position} onChange={() => { setPicked({ chosen, position }); setResult(null); }} />
                 {TEAM[position].title}
               </label>
             ))}
@@ -59,7 +61,7 @@ export function TeamForm({ positions, guest }: { positions: MemberRequests["appl
               </div>
             ))}
             {guest && <ContactField signedIn={guest.signedIn} value={contact} onChange={setContact} />}
-            <button className="cta">{sending ? "Sending …" : "Send application"}</button>
+            <button className="cta">{sending ? "Sending …" : "Send to the team"}</button>
           </fieldset>
         </form>
       )}

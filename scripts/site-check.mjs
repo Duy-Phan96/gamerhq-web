@@ -193,11 +193,12 @@ async function checkApplication(context, origin) {
     await page.getByText("Your application is with the team.").waitFor();
     if (await page.getByRole("button", { name: "Send application" }).count()) report("streamer application", "can be sent twice");
     await page.goto(`${origin}/team`);
-    await page.locator(".picks label", { hasText: "Event manager" }).click();
+    await page.getByRole("link", { name: "Join as an event manager" }).click();
+    await page.waitForURL("**/team?as=event-manager#form");
     await page.getByLabel("Why would you like").fill("To bring players together");
     await page.getByLabel("What kind of events").fill("Co-op evenings");
-    await page.getByRole("button", { name: "Send application" }).click();
-    await page.getByText("Your Event Manager Application is with the team.").waitFor();
+    await page.getByRole("button", { name: "Send to the team" }).click();
+    await page.getByText("Your request “Join as an event manager” is with the team.").waitFor();
     if (await page.getByLabel("Event manager").count()) report("team application", "can be sent twice");
     if (!await page.getByLabel("Moderator").count()) report("team application", "other positions are gone");
   } catch (error) {
@@ -229,11 +230,14 @@ async function checkGuestApplication(browser, origin) {
     await send.click();
     await page.getByText("Sent. The team answers by email.").waitFor();
     await page.goto(`${origin}/team`);
-    await page.locator(".picks label", { hasText: "Caster" }).click();
+    if (await page.getByText("Caster").count()) report("team", "casters are on hold and still offered");
+    await page.getByRole("link", { name: "Join as a moderator" }).click();
+    await page.waitForURL("**/team?as=moderator#form");
+    if (!await page.getByLabel("Moderator").isChecked()) report("team", "the button does not pick its role");
     await page.getByLabel("Why would you like").fill("To bring players together");
-    await page.getByLabel("Which games").fill("Rocket League");
+    await page.getByLabel("How would you help").fill("I listen first");
     await page.getByLabel("Your email address").fill("someone@example.com");
-    await send.click();
+    await page.getByRole("button", { name: "Send to the team" }).click();
     await page.getByText("Sent. The team answers by email.").waitFor();
   } catch (error) {
     report("guest application", error.message.split("\n")[0]);
