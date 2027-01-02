@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FORMS, statusText, type MemberRequests, type RequestKind } from "../lib/member-requests";
+import { chatName } from "../lib/team-application";
 import { sendRequest, type SendResult } from "./send-request";
 
 const UNCONFIRMED = "We could not confirm that your request arrived. Check the list below before you send it again.";
@@ -83,7 +84,7 @@ export function RequestDesk({ requests }: { requests: MemberRequests }) {
         )}
       </div>
       <Own title="Your tickets" empty="You have no tickets." items={requests.tickets.map(({ type, subject, status, createdAt, url }) => (
-        { title: subject, detail: subject === type ? "" : type, status, createdAt, url }))} />
+        { title: subject === type ? chatName(type) : subject, detail: subject === type ? "" : type, status, createdAt, url }))} />
       <Own title="Your suggestions" empty="You have not suggested anything yet." items={requests.suggestions} />
     </div>
   );

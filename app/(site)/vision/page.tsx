@@ -31,7 +31,7 @@ export default async function VisionPage() {
         : <p>Being here is free. We do not take donations at the moment.</p>}
       <div className="buttons">
         <a className="cta" href="/join">Join us on Discord</a>
-        <Link className="ghost" href="/team">Join the team</Link>
+        <Link className="ghost" href="/team">Join our team</Link>
       </div>
     </section>
   );

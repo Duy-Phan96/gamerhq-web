@@ -23,7 +23,7 @@ export default async function SupportPage() {
       </div>
       <p>The button opens the payment provider in a new tab. Its own terms and privacy policy apply there. We cannot issue a donation receipt for your taxes, and you get no rank, role or advantage in return.</p>
       <h2 className="how">Help without money</h2>
-      <p>Bring a friend, <Link className="textlink" href="/vote">vote for us</Link> or <Link className="textlink" href="/team">join the team</Link>.</p>
+      <p>Bring a friend, <Link className="textlink" href="/vote">vote for us</Link> or <Link className="textlink" href="/team">join our team</Link>.</p>
     </section>
   );
 }

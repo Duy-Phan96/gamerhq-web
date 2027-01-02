@@ -24,7 +24,7 @@ export default async function RequestsPage() {
       {result.state === "ok" ? (
         <>
           <h1>Your requests</h1>
-          <p>Get help, share an idea or join the team. Your request goes to the GamerHQ team in Discord.</p>
+          <p>Get help, share an idea or join our team. Your request goes to the GamerHQ team in Discord.</p>
           <RequestDesk requests={result.requests} />
         </>
       ) : <MemberRefusal code={result.code} />}

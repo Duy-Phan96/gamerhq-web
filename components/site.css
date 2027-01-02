@@ -481,6 +481,8 @@ html:has(.site) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .site .order { counter-reset: order; }
 .site .order h3::before { content: counter(order) ". "; counter-increment: order; }
 .site .lists .cta { align-self: flex-start; margin-top: 16px; }
+.site .cards li > .cta { align-self: flex-start; margin-top: auto; }
+.site .cards p:has(+ .cta) { margin-bottom: 20px; }
 .site .cards h2 a::after { content: ""; position: absolute; inset: 0; }
 .site .cards p { margin: 8px 0 0; }
 .site .cards h2 + p { margin-top: 2px; }
