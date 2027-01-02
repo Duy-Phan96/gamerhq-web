@@ -13,6 +13,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - The ranks show what each one adds: hosting events from Silver, more monster hits from Gold, a boss from Platinum, an own monster from Diamond, card colour and title from Master. The Daily for messages names 2 instead of 10, as in the bot.
 - Private messages from the bot have a page of their own, `/me/notifications`, with a button on the home page of My GamerHQ: one
   switch per topic, which messages always come, and a short guide. New topics are off until a member switches them on.
+- New members can join with their games already chosen, `/join/games`: they pick the games, allow it on Discord, and the bot adds them
+  and opens the channels. Hidden until the bot offers it. The normal invite stays.
 - "Join as a streamer" replaces "Apply as a streamer". The home page has that button and quick links to its sections at the top, and shows the streamers right after the first cards. Our channels on Twitch, YouTube, TikTok and Reddit are linked in the footer and at the end of the home page.
 - The benefits for streamers stand out: four with pictures on the home page, all six on "Join as a streamer". Clips, ideas, streamers to team up with and people to play with come first.
 - On the home page no text or button lies on the houses any more, and a game without a cover shows only its name there. "About the game covers" in the footer says why covers are missing.

@@ -57,7 +57,7 @@ const EDIT_PATHS = new Set(["games", "options", "texts", "leaderboard", "events"
 const EDIT_READS = new Set(["/api/me/steam-games"]);
 const EDIT_PAGES = new Set(["/me/profile", "/me/notifications", "/me/events", "/me/requests", "/me/members", "/me/games", "/me/progress", "/me/legends", "/me/recap", "/me/invite", "/me/streamer"]);
 const DETAIL_PAGE = /^\/me\/(members|games)\/\d{1,20}$/;
-const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/callback"]);
+const MEMBER_PATHS = new Set(["/me", "/api/auth/discord/start", "/api/auth/discord/join", "/api/auth/discord/callback"]);
 
 export function isDashboardPath(pathname: string): boolean {
   const path = pathname.toLowerCase();

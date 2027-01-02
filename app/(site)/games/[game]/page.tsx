@@ -12,9 +12,10 @@ import { noCover } from "../../../../lib/game-covers";
 import { gameInfo } from "../../../../lib/game-info";
 import { findGame, slugOf } from "../../../../lib/game-pages";
 import { gameText } from "../../../../lib/game-texts";
+import { JOIN_PAGE } from "../../../../lib/join-games";
 import { kindPages } from "../../../../lib/kind-pages";
 import { getEvents, getGames } from "../../../../lib/public-data";
-import { memberEditEnabled } from "../../../../lib/public-site";
+import { memberEditEnabled, memberLoginEnabled } from "../../../../lib/public-site";
 
 type Props = { params: Promise<{ game: string }> };
 
@@ -66,6 +67,9 @@ export default async function PublicGamePage({ params }: Props) {
             {link && <a className="ghost" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>}
             <ShareLink title={`${game.name} at GamerHQ`} />
           </div>
+          {game.id && memberLoginEnabled(process.env.GAMERHQ_MEMBER_LOGIN_ENABLED) && (
+            <p className="zone">New here? <Link className="textlink" href={`${JOIN_PAGE}?pick=${slugOf(game.name)}`} prefetch={false}>Join with {game.name} already set up</Link></p>
+          )}
         </div>
       </div>
 

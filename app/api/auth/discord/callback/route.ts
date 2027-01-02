@@ -7,6 +7,8 @@ import {
   DiscordApiUnavailableError,
   discordApiFetch,
 } from "../../../../../lib/auth/discord-api";
+import { JOIN_COOKIE, JOIN_PAGE, type JoinAnswer } from "../../../../../lib/join-games";
+import { joinWithGames } from "../../../../../lib/member-profile";
 import { dashboardEnabled, memberLoginEnabled } from "../../../../../lib/public-site";
 import {
   OAUTH_COOKIE,
@@ -53,8 +55,20 @@ function redirectToApp(result: Parameters<typeof appLoginUrl>[0]) {
   return response;
 }
 
+/** Back to the page for joining, which shows what happened. */
+function redirectToJoin(request: NextRequest, answer: JoinAnswer) {
+  const response = NextResponse.redirect(publicUrl(request, `${JOIN_PAGE}?done`));
+  response.cookies.delete(OAUTH_COOKIE);
+  response.cookies.set(JOIN_COOKIE, sealJson(answer, getDiscordOAuthConfig().sessionSecret), {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: JOIN_PAGE, maxAge: 10 * 60,
+  });
+  return response;
+}
+
 function redirectWithError(request: NextRequest, code: string) {
-  if (readAttempt(request)?.appChallenge) return redirectToApp({ error: code });
+  const attempt = readAttempt(request);
+  if (attempt?.appChallenge) return redirectToApp({ error: code });
+  if (attempt?.games) return redirectToJoin(request, { games: attempt.games, problem: code });
   const url = publicUrl(request, isDashboard() ? "/login" : "/me");
   url.searchParams.set("error", code);
   const response = NextResponse.redirect(url);
@@ -123,6 +137,9 @@ export async function GET(request: NextRequest) {
   }
 
   const token = (await tokenResponse.json()) as DiscordTokenResponse;
+  // Joining ends here: no session, and nobody keeps the token.
+  if (attempt.games) return redirectToJoin(request, await joinWithGames(attempt.games, token.access_token));
+
   const userResponse = await requestDiscord(
     "https://discord.com/api/v10/users/@me",
     {
