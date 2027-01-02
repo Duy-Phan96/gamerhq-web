@@ -10,6 +10,7 @@ import { parseMessages, type MessageSwitch } from "./member-messages.ts";
 import { parseEvents, type MemberEvents } from "./member-events.ts";
 import { chatLink, parseRequests, type MemberRequests } from "./member-requests.ts";
 import { parseStreamerCard, type StreamerCard } from "./member-streamer.ts";
+import { parseSteamGames, type SteamGame } from "./steam-games.ts";
 import { SECTIONS, TEXT_NAMES, type Profile, type Section, type TextName } from "./profile-changes.ts";
 
 export type ProfileResult = { state: "ok"; profile: Profile } | { state: "refused"; code: string };
@@ -22,6 +23,7 @@ const CODES = new Set([
   "not_streamer", "missing", "link", "contact_missing",
   "resting", "no_monster", "away", "hunt_off", "no_card", "not_offered", "event_limit",
   "not_open", "links_full",
+  "no_game", "steam_unavailable",
 ]);
 
 const STATUS: Record<string, number> = {
@@ -29,7 +31,7 @@ const STATUS: Record<string, number> = {
   changed: 409, full: 409, paused: 409, application: 409, host: 409, events_off: 409,
   game_exists: 409, closed: 409, not_ready: 409, wait: 429, invalid: 400, too_long: 400, too_many: 429,
   not_streamer: 403, missing: 400, link: 400, contact_missing: 400, gone: 404,
-  resting: 409, no_monster: 409, away: 409, hunt_off: 409, no_card: 409, not_offered: 409, event_limit: 409, not_open: 409, links_full: 409,
+  resting: 409, no_monster: 409, away: 409, hunt_off: 409, no_card: 409, not_offered: 409, event_limit: 409, not_open: 409, links_full: 409, no_game: 409,
 };
 /** The HTTP status for a refusal of the bot. */
 export const refusalStatus = (code: string) => STATUS[code] ?? 503;
@@ -120,6 +122,16 @@ export async function getInvite(
   if (!answer.ok) return answer.code === "unavailable" || answer.code === "gone" ? { state: "off" } : { state: "refused", code: answer.code };
   const invite = parseInvite(answer.body);
   return invite ? { state: "ok", invite } : { state: "off" };
+}
+
+/** Steam gets the typed text from the bot, without anything about the member. */
+export async function findSteamGames(
+  text: string, accessToken: string, settings = settingsOf(), fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; games: SteamGame[] } | { ok: false; code: string }> {
+  const answer = await ask(`steam-games?search=${encodeURIComponent(text)}`, accessToken, {}, 12_000, settings, fetchImpl);
+  if (!answer.ok) return answer;
+  const games = parseSteamGames(answer.body);
+  return games ? { ok: true, games } : { ok: false, code: "unavailable" };
 }
 
 export async function getMemberRequests(

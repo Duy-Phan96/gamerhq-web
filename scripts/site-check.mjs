@@ -544,6 +544,32 @@ async function checkInvite(context, origin) {
   await page.close();
 }
 
+/** A search for a game from Steam starts after picking it, links to Steam and can be stopped. */
+async function checkSteamSearch(context, origin) {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/me/members`);
+    const stop = page.getByRole("button", { name: "Stop looking" });
+    await page.locator(".looking").waitFor();
+    if (await stop.isVisible()) await stop.click();
+    await page.getByLabel("Game", { exact: true }).selectOption("steam");
+    const start = page.getByRole("button", { name: "Look for players" });
+    if (await start.isEnabled()) report("steam search", "it can start without a game");
+    await page.getByLabel("Name of the game on Steam").fill("midnight");
+    await page.getByText("Shift at Midnight", { exact: true }).click();
+    await page.getByText("#gaming-chat").waitFor();
+    if (shots) await page.screenshot({ path: `${shots}/steam-search.png`, fullPage: true });
+    await start.click();
+    await stop.waitFor();
+    if (await page.locator(".looking a").getAttribute("href") !== "https://store.steampowered.com/app/100") report("steam search", "no link to Steam");
+    await stop.click();
+    await start.waitFor();
+  } catch (error) {
+    report("steam search", error.message.split("\n")[0]);
+  }
+  await page.close();
+}
+
 /** Choosing a rank shows its steps, and a member sees the own place first. */
 async function checkRanks(context, origin) {
   const page = await context.newPage();
@@ -621,6 +647,7 @@ try {
     await checkGames(context, site.origin);
     await checkNotifications(context, site.origin);
     await checkInvite(context, site.origin);
+    await checkSteamSearch(context, site.origin);
     await checkAchievementLinks(context, site.origin);
     await checkAchievementShare(context, site.origin);
     await checkRecap(context, site.origin);

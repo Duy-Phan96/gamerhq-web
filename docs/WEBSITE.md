@@ -48,7 +48,7 @@ has no database: the bot stays the only place that stores or changes community d
 | `/me/invite` | Own invite link for friends, created on a press, with the numbers joined, stayed for 7 days and in the first 7 days. Never names. A 404 and no link on `/me` while `/public/v1/me/invite` is missing or says `available: false` | Bot, changes too | `components/invite-link.tsx`, `lib/member-invite.ts` |
 | `/me/events` | Join, skip or leave events, invitations, reminders | Bot, changes too | `components/event-board.tsx`, `lib/member-events.ts` |
 | `/me/requests` | Support ticket, event idea, team application, suggestion, game | Bot, changes too | `components/request-desk.tsx`, `lib/member-requests.ts` |
-| `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now; hide the own card | Bot, changes too | `components/card-browser.tsx`, `lib/member-cards.ts` |
+| `/me/members`, `/me/members/<card>` | Browse member cards by name, game and platform; look for players now, also in any game on Steam (owner 2027-01-01) once the bot sends `steam`; hide the own card | Bot, changes too | `components/card-browser.tsx`, `components/steam-game-finder.tsx`, `lib/member-cards.ts`, `lib/steam-games.ts` |
 
 Events and streamer cards show their spoken languages (`components/languages.tsx`, names in
 `lib/languages.ts`, flag pictures in `public/flags`, MIT). The list follows `services/event_languages.py`

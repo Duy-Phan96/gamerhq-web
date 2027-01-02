@@ -7,7 +7,7 @@ import { publicSiteDecision } from "../lib/public-site.ts";
 const arena = { id: "1", name: "Arena", discord: true };
 const chess = { id: "2", name: "Chess", discord: false };
 const card = { id: "7", name: "Nova", rank: null, games: [], platforms: [], lookingFor: "", now: { game: "Arena", until: "2027-01-08T19:00:00Z" } };
-const list: CardList = { visible: true, own: "7", alerts: true, looking: null, games: [arena, chess], cards: [card] };
+const list: CardList = { visible: true, own: "7", alerts: true, steam: null, looking: null, games: [arena, chess], cards: [card] };
 const change = (body: Record<string, unknown> | null, part: Partial<CardList> = {}) => {
   const result = searchChange({ ...list, ...part }, body);
   return "code" in result ? result.code : JSON.parse(result.body);

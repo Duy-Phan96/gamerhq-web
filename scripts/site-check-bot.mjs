@@ -111,7 +111,7 @@ const ANSWERS = {
   },
   "me/xp-history?page=0": { page: 0, more: true, entries: Array.from({ length: 10 }, (_, i) => ({ at: at(-i * 7), source: i % 3 ? "🎙️ Voice" : "🎉 Finishing an event", xp: i % 3 ? 5 : 75 })) },
   "me/xp-history?page=1": { page: 1, more: false, entries: [{ at: at(-90), source: "💬 Chat", xp: 1 }] },
-  "me/members": { visible: true, own: "1", alerts: true, looking: null, games: games.slice(0, 4).map(({ id, name }, i) => ({ id, name, discord: i < 2 })), cards },
+  "me/members": { visible: true, own: "1", alerts: true, steam: { discord: true }, looking: null, games: games.slice(0, 4).map(({ id, name }, i) => ({ id, name, discord: i < 2 })), cards },
 };
 ANSWERS.applications = { applications: ANSWERS["me/requests"].applications };
 for (const card of cards) {
@@ -163,12 +163,15 @@ function applyAsGuest({ position, motivation, contribution, email }, signedIn) {
   return ANSWERS.applications.applications.some((open) => open.position === position) && motivation && contribution && (email || signedIn)
     ? { saved: true } : undefined;
 }
+const STEAM_GAMES = ["Shift at Midnight", "Shift Happens", "Night Shift"].map((name, i) => ({ id: `steam:${100 + i}`, name, url: `https://store.steampowered.com/app/${100 + i}` }));
 /** Starts or ends the own player search, with exactly the fields that the bot expects. */
 function look({ game, hours, discord, informed, ...rest }) {
   const { games: own, cards: all } = ANSWERS["me/members"];
-  const picked = own.find(({ id }) => id === game);
+  const steam = STEAM_GAMES.find(({ id }) => id === game);
+  const picked = steam ? { ...steam, discord: true } : own.find(({ id }) => id === game);
+  if (steam && informed) return undefined;
   if (Object.keys(rest).length || (game !== null && !picked) || (discord && !picked?.discord) || ![undefined, true].includes(informed)) return undefined;
-  all[0].now = picked ? { game: picked.name, until: at(hours) } : null;
+  all[0].now = picked ? { game: picked.name, until: at(hours), ...(steam && { url: steam.url }) } : null;
   return { saved: true };
 }
 const setAlerts = ({ token, on, language, platform }) => (token && typeof on === "boolean" && language && platform === "android" ? { saved: true } : undefined);
@@ -191,6 +194,8 @@ export async function startBot() {
     let answer = request.method === "GET" ? ANSWERS[section] : undefined;
     const month = /^me\/month\?month=(\d{4}-\d{2})$/.exec(section)?.[1];
     if (month) answer = { month, voiceMinutes: 1240, events: 3, xp: 4200 };
+    const typed = new URL(request.url, "http://bot").searchParams.get("search");
+    if (section.startsWith("me/steam-games?")) answer = { games: STEAM_GAMES.filter(({ name }) => name.toLowerCase().includes(typed.toLowerCase())) };
     if (request.method === "PUT") {
       let text = "";
       for await (const part of request) text += part;

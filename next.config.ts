@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
         headers: buildWebSecurityHeaders(),
       },
       { source: BOX_PATH, headers: boxHeaders() },
+      {
+        // Files in public/ keep their name when they change, so a day at most. Without this, every visit asks for each of them again.
+        source: "/:file(logo-\\d+\\.png|(?:pictures|flags|achievements)/.+)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
     ];
   },
 };

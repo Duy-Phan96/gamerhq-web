@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { SearchGame } from "../../../../../components/card-browser";
 import { MemberRefusal, SignIn, SignOut } from "../../../../../components/member-area";
 import { MemberTabs } from "../../../../../components/member-tabs";
 import { AchievementNames } from "../../../../../components/progress-view";
@@ -25,7 +26,7 @@ function Details({ card, found }: { card: Card; found: Set<string> }) {
     <>
       <h1>{card.name}</h1>
       <p className="standing"><strong>{card.rank ?? "No rank yet"}</strong>{card.level !== null && ` Level ${card.level}`}</p>
-      {card.now && <p className="now">Looking for players in {card.now.game} right now</p>}
+      {card.now && <p className="now">Looking for players in <SearchGame search={card.now} /> right now</p>}
       <div className="stats">
         <section className="facts">
           <h2>Member card</h2>
