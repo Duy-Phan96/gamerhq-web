@@ -18,6 +18,17 @@ const MAX_PAINT_MS = 2_500;
 
 const problems = [];
 const report = (where, text) => { problems.push(`${where}: ${text}`); };
+
+/** Opens a slow page of a live site once more: a stalled connection of the computer that checks does not come back, a slow page does. */
+async function slowAgain(context, url) {
+  const page = await context.newPage();
+  await page.goto(url, { waitUntil: "networkidle" });
+  const paint = await page.evaluate(() => new Promise((resolve) => {
+    new PerformanceObserver((list) => resolve(list.getEntries().at(-1).startTime)).observe({ type: "largest-contentful-paint", buffered: true });
+  }));
+  await page.close();
+  return paint > MAX_PAINT_MS;
+}
 const shots = process.env.SITE_CHECK_SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -94,6 +105,7 @@ async function checkPage(context, origin, path, name) {
       title: document.title,
       links: [...document.querySelectorAll("a[href^='/']")].map((link) => link.getAttribute("href").split("#")[0]),
       barriers: (await window.axe.run()).violations.map((item) => `${item.id} (${item.nodes.length}x, first: ${item.nodes[0].target})`),
+      answered: performance.getEntriesByType("navigation")[0].responseStart,
       ...window.siteCheck,
     };
   });
@@ -103,7 +115,11 @@ async function checkPage(context, origin, path, name) {
   if (found.headings !== 1) report(where, `has ${found.headings} main headings`);
   if (!found.title.includes("GamerHQ")) report(where, "has no proper title");
   if (found.shift > MAX_SHIFT) report(where, `moves while loading (${found.shift.toFixed(2)}): ${found.moved.slice(0, 5).join("; ")}`);
-  if (found.paint > MAX_PAINT_MS) report(where, `shows its main content after ${Math.round(found.paint)} ms`);
+  if (found.paint > MAX_PAINT_MS) {
+    const text = `shows its main content after ${Math.round(found.paint)} ms (first answer after ${Math.round(found.answered)} ms)`;
+    if (!target || await slowAgain(context, origin + path)) report(where, text);
+    else console.log(`Slow only once, ${where}: ${text}`);
+  }
   if (bytes > MAX_KB * 1024) report(where, `loads ${Math.round(bytes / 1024)} KB`);
   for (const barrier of found.barriers) report(where, `accessibility: ${barrier}`);
   if (shots) await page.screenshot({ path: `${shots}/${name}${path.replaceAll("/", "_")}.png`, fullPage: true });
