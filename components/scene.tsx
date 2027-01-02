@@ -8,9 +8,10 @@ const SCENES = {
 
 export type SceneName = keyof typeof SCENES;
 
-/** One of our own pictures: evening blue, white shapes, yellow only as light. Decoration, the text next to it says it all. */
-export function Scene({ name }: { name: SceneName }) {
+/** One of our own pictures: evening blue, white shapes, yellow only as light. Decoration, the text next to it says it all.
+ * `first` is for a picture that is visible without scrolling: it loads at once. */
+export function Scene({ name, first = false }: { name: SceneName; first?: boolean }) {
   const [width, height] = SCENES[name];
   // eslint-disable-next-line @next/next/no-img-element -- a small SVG file
-  return <img className="scene" src={`/pictures/${name}.svg`} alt="" width={width} height={height} loading="lazy" />;
+  return <img className="scene" src={`/pictures/${name}.svg`} alt="" width={width} height={height} {...(first ? { fetchPriority: "high" } : { loading: "lazy" })} />;
 }

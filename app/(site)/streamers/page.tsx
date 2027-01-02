@@ -20,7 +20,7 @@ export default async function StreamersPage() {
       <h1>Our streamers</h1>
       <p>They play with the community. Watch their streams, or join their slots in the event calendar.</p>
       <div className="invite">
-        <Scene name="streaming" />
+        <Scene name="streaming" first />
         <div>
           <h2>Do you stream?</h2>
           <p>{streamerPromise} Every streamer is welcome.</p>

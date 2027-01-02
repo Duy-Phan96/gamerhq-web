@@ -31,6 +31,8 @@ This changelog records product and engineering outcomes. Pull requests and GitHu
 - Members can create their own invite link for friends at `/me/invite` and see how many of them joined and stayed, never who. The page
   and the link to it stay hidden until the bot offers the links. The privacy page covers them.
 - The look back at December 2026 says that voice time, events and XP count from 17 December.
+- On phones, the long lists of games are drawn bit by bit, the first picture of a page loads at once, pictures stay on the device for a
+  day, and the names of games and the links in the footer are easier to tap.
 - Every game has a page of its own with a text about playing it together. "How you find a group" shows pictures and leads to the
   games, the members and the event ideas; the sign-in returns to the page wanted. Numbers of members per game are gone everywhere.
 - The leaderboard is off the website for now. The choices of members are kept, and who agreed to be listed can still switch

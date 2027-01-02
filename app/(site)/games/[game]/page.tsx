@@ -50,7 +50,7 @@ export default async function PublicGamePage({ params }: Props) {
     <section className="page">
       <p className="back"><Link className="textlink" href="/games">All games</Link></p>
       <div className="game-head">
-        <GamePicture name={game.name} />
+        <GamePicture name={game.name} first />
         <div>
           <h1>Find people to play {game.name} with</h1>
           <p>{[...kinds, ...(coop ? ["Co-op"] : [])].map((kind, index) => {
